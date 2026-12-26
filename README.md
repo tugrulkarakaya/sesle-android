@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/sesle.svg" width="80" height="80" alt="Sesle speech bubble"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.6.0 · MIT</p>
+<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.6.1 · MIT</p>
 <p align="center"><a href="docs/features.md">Features</a> · <a href="docs/testing.md">Phone test guide</a> · <a href="PRIVACY.md">Privacy</a> · <a href="docs/architecture.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
 Speak into the floating microphone in a chat, email or note. Sesle tries to insert the finished text at your cursor. You decide when to send. You can also record in **Dictate**, compare the edited and original text, and save the version you want.

@@ -2,6 +2,7 @@ package app.sesle
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.text.InputType
 import android.view.View
@@ -48,6 +49,50 @@ private val Model.description get() = when (this) {
     Model.LIVE -> R.string.stream_mode
 }
 
+private data class Mark(val image: Int, val color: Int, val tint: Int)
+
+private val Provider.mark get() = when (this) {
+    Provider.GROQ -> Mark(R.drawable.provider_groq, 0xFFD14924.toInt(), 0xFFFFE7DD.toInt())
+    Provider.OPENAI -> Mark(R.drawable.provider_openai, ink, mint)
+    Provider.GEMINI -> Mark(R.drawable.provider_gemini, 0xFF5857BD.toInt(), 0xFFE9E9FF.toInt())
+    Provider.WORKER -> Mark(R.drawable.provider_cloudflare, 0xFFAC570B.toInt(), 0xFFFFECCE.toInt())
+}
+
+internal fun Context.providerBadge(provider: Provider) = badge(provider.mark, 40)
+
+private fun Context.badge(mark: Mark, size: Int, inverted: Boolean = false) =
+    icon(mark.image, mark.color).apply {
+        background = shape(if (inverted) white else mark.tint, size / 3)
+        pad(size / 4)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+/** Provider names remain visible everywhere. The check marks a saved or active choice. */
+private fun Context.pickerRow(
+    title: String, detail: String, checked: Boolean, active: Boolean = checked,
+    mark: Mark? = null, onTap: () -> Unit
+) = row().apply {
+    val compact = resources.configuration.run { screenWidthDp < 355 || fontScale > 1.25f }
+    val gap = if (compact) 9 else 12
+    val size = if (compact) 36 else 44
+    pad(if (compact) 12 else 15, 15)
+    background = if (active) shape(mint, 20, green) else shape(white, 20, rule)
+    if (mark != null) put(badge(mark, size, active), size, size)
+    put(column().apply {
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        put(label(title, if (mark == null) 16 else 17, ink, true).apply { letterSpacing = -.015f })
+        put(label(detail, 14, if (active) green else dim), top = 4)
+    }, 0, weight = 1f, left = if (mark == null) 0 else gap)
+    val end = if (checked) icon(R.drawable.check, white).apply {
+        background = shape(green, 12)
+        pad(3)
+    } else icon(R.drawable.right, muted)
+    put(end, 22, 22, left = gap)
+    contentDescription = if (checked) "$title. $detail. ${getString(R.string.complete)}" else "$title. $detail"
+    isSelected = active
+    press(20, onTap)
+}
+
 internal fun Panels.setupProvider() = providerPicker(guided = true)
 internal fun Panels.models() = providerPicker(guided = false)
 
@@ -68,16 +113,12 @@ private fun Panels.providerPicker(guided: Boolean): Unit =
                     Provider.WORKER -> R.string.worker_hint
                 })
             }
-            val recommended = guided && provider == Provider.GROQ && !prefs.hasKey
-            put(option(if (provider == Provider.WORKER) R.drawable.settings else R.drawable.waveform,
-                provider.title, description, selected, recommended) {
+            put(pickerRow(provider.title, description, selected, mark = provider.mark) {
                 when {
                     !guided || provider == Provider.WORKER -> chooseModel(provider, here)
                     prefs.connected(provider) -> activate(provider.defaultModel)
                     else -> key(provider.defaultModel, back = here)
                 }
-            }.apply {
-                background = if (selected) shape(mint, 18, green) else shape(white, 18, rule)
             }, top = 10)
         }
         if (!guided || Provider.entries.any { prefs.connected(it) }) {
@@ -96,16 +137,13 @@ private fun Panels.chooseModel(provider: Provider, back: () -> Unit): Unit = pan
     explain(getString(R.string.choose_model))
     for (choice in Model.entries.filter { it.provider == provider }) {
         val selected = prefs.model == choice && prefs.connected(provider)
-        put(option(R.drawable.waveform, choice.title, getString(choice.description), selected) {
+        put(pickerRow(choice.title, getString(choice.description), selected) {
             when {
                 selected -> close()
                 choice.worker -> workerNotice(choice, here)
                 prefs.connected(provider) -> activate(choice)
                 else -> key(choice, back = here)
             }
-        }.apply {
-            background = if (selected) shape(mint, 18, green) else shape(white, 18, rule)
-            isSelected = selected
         }, top = 10)
     }
     if (provider != Provider.WORKER) {
@@ -136,9 +174,9 @@ internal fun Panels.connections(back: () -> Unit = ::close): Unit =
                 connected -> getString(R.string.stored)
                 else -> getString(R.string.no_key)
             }
-            put(option(R.drawable.key, provider.title, hint, connected) {
+            put(pickerRow(provider.title, hint, connected, connected && active, provider.mark) {
                 key(choice, activate = active || !prefs.hasKey, back = here, after = here)
-            }.apply { background = shape(white, 18, rule) }, top = 10)
+            }, top = 10)
         }
         put(prose(getString(R.string.guide_manage), dim, 14), top = 14)
     }
@@ -153,10 +191,12 @@ private fun Context.input(title: String, placeholder: String, secret: Boolean) =
         if (secret) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
     setTextColor(ink)
     setHintTextColor(muted)
+    typeface = Typeface.DEFAULT
     contentDescription = title
     textSize = 16f
     minimumHeight = dp(52)
     background = shape(white, 14, muted)
+    setOnFocusChangeListener { _, focused -> background = shape(white, 14, if (focused) green else muted) }
     pad(14)
     hint = placeholder
 }
@@ -165,29 +205,38 @@ private fun Context.input(title: String, placeholder: String, secret: Boolean) =
 private fun Context.modelControl(initial: Model, update: (Model) -> Unit): LinearLayout = column().apply {
     val description = getString(R.string.guide_change)
     val title = label(initial.title, 15, ink, true)
+    val arrow = icon(R.drawable.down, dim)
     val options = column().apply { visibility = View.GONE }
+    fun expand(open: Boolean) {
+        options.visibility = if (open) View.VISIBLE else View.GONE
+        arrow.rotation = if (open) 180f else 0f
+    }
     val button = row().apply {
         pad(14, 12)
         background = shape(white, 16, rule)
         put(column().apply {
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             put(title)
             put(label(description, 14, green), top = 4)
         }, 0, weight = 1f)
-        put(icon(R.drawable.down, dim), 20, 20, left = 8)
+        put(arrow, 20, 20, left = 8)
         contentDescription = "${initial.title}. $description"
-        press {
-            options.visibility = if (options.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
+        press(16) { expand(options.visibility != View.VISIBLE) }
     }
     put(button)
-    for (model in Model.entries.filter { it.provider == initial.provider }) {
-        options.put(option(R.drawable.waveform, model.title, getString(model.description)) {
-            title.text = model.title
-            button.contentDescription = "${model.title}. $description"
-            options.visibility = View.GONE
-            update(model)
-        }.apply { background = shape(mint, 16) }, top = 6)
+    fun choices(selected: Model) {
+        options.removeAllViews()
+        for (model in Model.entries.filter { it.provider == initial.provider }) {
+            options.put(pickerRow(model.title, getString(model.description), selected == model) {
+                title.text = model.title
+                button.contentDescription = "${model.title}. $description"
+                expand(false)
+                choices(model)
+                update(model)
+            }, top = 6)
+        }
     }
+    choices(initial)
     put(options)
 }
 
@@ -204,32 +253,46 @@ internal fun Panels.key(
         var model = choice
         val modelControl = if (activate && !worker) home.modelControl(choice) { model = it } else null
         val host = home.input(getString(R.string.worker_url), "https://sesle.example.workers.dev", false)
-        if (worker) {
-            explain(getString(R.string.worker_instructions))
-            put(prose(getString(R.string.worker_warning), dim, 14), top = 8)
-            host.setText(prefs.workerUrl.orEmpty())
-            put(host, top = 14)
-        } else {
-            val url = requireNotNull(provider.keyUrl)
-            put(column().apply {
-                pad(14)
-                background = shape(mint, 18)
-                put(prose(getString(when (provider) {
-                    Provider.OPENAI -> R.string.openai_billing
-                    Provider.GEMINI -> R.string.gemini_billing
-                    else -> R.string.groq_billing
-                }), ink, 14))
+        val info = when (provider) {
+            Provider.OPENAI -> R.string.openai_billing
+            Provider.GEMINI -> R.string.gemini_billing
+            Provider.GROQ -> R.string.groq_billing
+            Provider.WORKER -> R.string.worker_instructions
+        }
+        val mark = provider.mark
+        put(column().apply {
+            pad(14)
+            background = shape(mark.tint, 20)
+            put(row().apply {
+                if (resources.configuration.run { screenWidthDp >= 350 && fontScale <= 1.3f }) {
+                    put(badge(mark, 36, inverted = true), 36, 36)
+                }
+                put(prose(getString(info), ink, 14), 0, weight = 1f, left = if (childCount == 0) 0 else 11)
+            })
+            if (!worker) {
+                val url = requireNotNull(provider.keyUrl)
                 put(action(getString(R.string.get_key, provider.title), true) {
                     runCatching { home.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                         .onFailure { toast(url) }
-                }.apply { background = shape(white, 15) }, top = 10)
-            }, top = 12)
+                }.apply {
+                    minimumHeight = dp(48)
+                    background = shape(white, 15)
+                    pad(12)
+                }, top = 12)
+            }
+        }, top = 10)
+        if (worker) {
+            put(prose(getString(R.string.worker_warning), dim, 14), top = 12)
+            host.setText(prefs.workerUrl.orEmpty())
+            put(host, top = 14)
         }
         val name = if (worker) "SESLE_TOKEN" else getString(R.string.key_label, provider.title)
         put(label(name, 14, ink, true), top = 16)
         val field = home.input(name, if (worker) "SESLE_TOKEN" else getString(R.string.show_key_hint), true)
         put(field, top = 7)
         val feedback = prose("", rust, 14).apply {
+            background = shape(0xFFFFE9E1.toInt(), 13)
+            pad(12, 10)
             visibility = View.GONE
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -250,12 +313,20 @@ internal fun Panels.key(
         fun busy(pending: Boolean) {
             host.isEnabled = !pending
             save.isEnabled = !pending
+            save.alpha = if (pending) .78f else 1f
             field.isEnabled = !pending
             modelControl?.visibility = if (pending) View.GONE else View.VISIBLE
             save.text = getString(if (pending) R.string.checking else R.string.verify)
         }
         val target = if (worker) "Cloudflare Worker" else provider.title
-        put(prose(getString(R.string.verify_help, target) + " " + choice.notice(home, prefs.cleanup), dim, 13), top = 12)
+        put(row().apply {
+            if (resources.configuration.screenWidthDp >= 350) {
+                put(icon(R.drawable.shield, green), 18, 18, top = 1)
+                gravity = android.view.Gravity.TOP
+            }
+            put(prose(getString(R.string.verify_help, target) + " " + choice.notice(home, prefs.cleanup), dim, 13),
+                0, weight = 1f, left = if (childCount == 0) 0 else 8)
+        }, top = 14)
         save = action(getString(R.string.verify)) {
             val key = field.text.toString().trim()
             val url = if (worker) host.text.toString().trim().trimEnd('/') else null

@@ -60,7 +60,7 @@
     <string name="home_cancel">Cancelar</string>
     <string name="home_live_limit">En directo · Hasta %1$d minutos</string>
     <string name="home_limit">Hasta %1$d minutos</string>
-    <string name="home_listening">Escuchando %1$02d:%2$02d</string>
+    <string name="home_listening">Escuchando…</string>
     <string name="home_permissions">Puedes dar permiso desde los ajustes del teléfono.</string>
     <plurals name="home_remaining">
         <item quantity="one">Queda %1$d segundo</item>

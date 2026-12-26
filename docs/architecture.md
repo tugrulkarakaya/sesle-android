@@ -1,4 +1,4 @@
-# Sesle 0.6.0 architecture
+# Sesle 0.6.1 architecture
 
 Sesle has two Gradle modules and an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
 

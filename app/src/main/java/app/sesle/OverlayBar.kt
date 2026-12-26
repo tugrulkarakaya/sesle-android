@@ -26,7 +26,7 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
         layoutDirection = LAYOUT_DIRECTION_LTR
         gravity = Gravity.CENTER_VERTICAL
         pad(10)
-        background = context.shape(ink, 36)
+        background = context.wash(0xFF1C5047.toInt(), 0xFF0E312E.toInt(), 36)
         clipChildren = false
     }
 
@@ -62,6 +62,9 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
         private val normalDp = 36 + size.coerceIn(0, 3) * 8
         private val smallDp = if (dot) 14 else (normalDp * .65f).roundToInt()
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val shading = android.graphics.LinearGradient(
+            0f, 0f, 0f, context.dp(60).toFloat(), 0xFF24594E.toInt(), 0xFF0B2A28.toInt(),
+            android.graphics.Shader.TileMode.CLAMP)
         private val glyph = requireNotNull(context.getDrawable(R.drawable.mic)).mutate().apply {
             setTint(white)
         }
@@ -98,8 +101,9 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
             val radius = diameter / 2f
             paint.color = coral
             canvas.drawCircle(x, y, radius, paint)
-            paint.color = ink
+            paint.shader = shading
             canvas.drawCircle(x, y, radius - context.dp(1), paint)
+            paint.shader = null
             if (diameter <= context.dp(18)) {
                 paint.color = coral
                 canvas.drawCircle(x, y, radius * .47f, paint)
@@ -126,7 +130,7 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
     fun recording(onStop: () -> Unit, cancel: () -> Unit) {
         val stop = context.icon(R.drawable.stop, ink, context.getString(R.string.overlay_stop)).apply {
             pad(10)
-            background = context.shape(coral, 24)
+            background = context.speechButton()
             press(24, onStop)
         }
         val wave = AudioLevel(context)
@@ -150,7 +154,7 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
         holding = true
         for (i in childCount - 1 downTo 0) if (getChildAt(i) !== button) removeViewAt(i)
         pad(4)
-        background = context.shape(ink, 34)
+        background = context.wash(0xFF1C5047.toInt(), 0xFF0E312E.toInt(), 34)
         button.isPressed = false
         button.alpha = 1f
         button.layoutParams = LayoutParams(context.dp(60), context.dp(60))

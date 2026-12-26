@@ -1,4 +1,4 @@
-# Sesle 0.6.0 · Google Play submission checklist
+# Sesle 0.6.1 · Google Play submission checklist
 
 Use this checklist to prepare a release. It does not indicate that the app has been submitted, reviewed or published.
 

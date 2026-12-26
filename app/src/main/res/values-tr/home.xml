@@ -60,7 +60,7 @@
     <string name="home_cancel">İptal et</string>
     <string name="home_live_limit">Canlı aktarım · En fazla %1$d dakika</string>
     <string name="home_limit">En fazla %1$d dakika</string>
-    <string name="home_listening">Dinliyorum %1$02d:%2$02d</string>
+    <string name="home_listening">Dinliyorum…</string>
     <string name="home_permissions">Telefonun Ayarlar uygulamasından izinleri açabilirsin.</string>
     <plurals name="home_remaining">
         <item quantity="one">%1$d saniye kaldı</item>

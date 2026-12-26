@@ -11,8 +11,8 @@ android {
         applicationId 'app.sesle'
         minSdk 33
         targetSdk 36
-        versionCode 8
-        versionName "0.6.0"
+        versionCode 9
+        versionName "0.6.1"
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }
@@ -22,6 +22,12 @@ android {
     }
     testOptions {
         unitTests.includeAndroidResources = true
+        if (System.getenv("GITHUB_ACTIONS") == "true") {
+            // Robolectric resolves instrumented SDKs independently of Gradle.
+            unitTests.all {
+                systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+            }
+        }
     }
 }
 kotlin {

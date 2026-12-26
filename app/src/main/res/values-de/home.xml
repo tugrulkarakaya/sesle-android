@@ -41,7 +41,7 @@
     <string name="home_timing_description">Zeit vom Aufnahmestopp bis zum Ergebnis. %1$s</string>
     <string name="home_share">Text teilen</string>
     <string name="home_share_failed">Das Teilen-Menü konnte nicht geöffnet werden.</string>
-    <string name="home_auto">Automatisch</string>
+    <string name="home_auto">Auto</string>
     <string name="home_language_description">Gesprochene Sprache, %1$s</string>
     <string name="home_smart_edit">Intelligente Korrektur</string>
     <string name="home_raw">Originaltext</string>
@@ -60,7 +60,7 @@
     <string name="home_cancel">Abbrechen</string>
     <string name="home_live_limit">Live · Maximal %1$d Minuten</string>
     <string name="home_limit">Maximal %1$d Minuten</string>
-    <string name="home_listening">Ich höre zu %1$02d:%2$02d</string>
+    <string name="home_listening">Ich höre zu…</string>
     <string name="home_permissions">Du kannst den Zugriff in den Einstellungen deines Telefons erlauben.</string>
     <plurals name="home_remaining">
         <item quantity="one">Noch %1$d Sekunde</item>

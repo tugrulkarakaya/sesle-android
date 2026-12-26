@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Sesle and Android versions
-      placeholder: Sesle 0.6.0, Android 15
+      placeholder: Sesle 0.6.1, Android 15
     validations:
       required: true
   - type: dropdown

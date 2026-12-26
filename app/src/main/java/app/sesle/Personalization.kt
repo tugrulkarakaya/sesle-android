@@ -233,7 +233,7 @@ internal fun Panels.demo(back: () -> Unit = ::close) = panel(getString(R.string.
         put(guide)
     }
     val wave = Wave(home)
-    val button = icon(R.drawable.mic, ink).apply { pad(22); background = shape(coral, 44) }
+    val button = icon(R.drawable.mic, ink).apply { pad(22); background = speechButton(); touchFeedback() }
     stage.put(FrameLayout(home).apply {
         addView(wave, FrameLayout.LayoutParams(FILL, FILL))
         addView(button, FrameLayout.LayoutParams(dp(84), dp(84), Gravity.CENTER))

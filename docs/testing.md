@@ -1,4 +1,4 @@
-# Sesle 0.6.0 · Android device testing
+# Sesle 0.6.1 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 

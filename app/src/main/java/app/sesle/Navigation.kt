@@ -25,8 +25,8 @@ internal fun Context.navigation(selected: Page, select: (Page) -> Unit) = row().
             minimumHeight = dp(60)
             isSelected = active
             contentDescription = title
-            put(icon(item.image, if (active) ink else dim).apply {
-                if (active) background = shape(mint, 20)
+            put(icon(item.image, if (active) white else dim).apply {
+                if (active) background = shape(ink, 20)
                 pad(10, 5)
             }, 60, 33)
             put(label(title, 13, if (active) ink else dim, active).apply {
@@ -34,24 +34,35 @@ internal fun Context.navigation(selected: Page, select: (Page) -> Unit) = row().
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, top = 3)
             press { select(item) }
+            touchFeedback()
         }, 0, weight = 1f)
     }
 }
 
 internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
+    var tone = green
+    var tint = mint
     fun group(title: Int, block: LinearLayout.() -> Unit) {
-        put(label(getString(title), 14, green, true).apply {
+        val palette = when (title) {
+            R.string.nav_personal -> 0xFF904025.toInt() to 0xFFFFE7DB.toInt()
+            R.string.nav_services -> 0xFF4D528A.toInt() to 0xFFE9ECFF.toInt()
+            R.string.nav_general -> 0xFF4B6378.toInt() to 0xFFE5ECF2.toInt()
+            else -> green to mint
+        }
+        tone = palette.first
+        tint = palette.second
+        put(label(getString(title), 15, dim, true).apply {
             isAccessibilityHeading = true
-            pad(4, 0)
+            pad(3, 0)
         }, top = 20)
         put(column().apply { background = shape(white, 22, rule); block() }, top = 8)
     }
     fun LinearLayout.item(image: Int, name: Int, detail: String, tap: () -> Unit) {
-        if (childCount > 0) divider(58)
+        if (childCount > 0) divider(63)
         put(row().apply {
             minimumHeight = dp(56)
-            pad(13, 11)
-            put(icon(image, green).apply { background = shape(mint, 12); pad(8) }, 35, 35)
+            pad(14, 12)
+            put(icon(image, tone).apply { background = shape(tint, 13); pad(9) }, 38, 38)
             put(column().apply {
                 put(label(getString(name), 16, ink, true))
                 if (detail.isNotEmpty()) put(label(detail, 13, dim), top = 3)

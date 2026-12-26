@@ -81,6 +81,7 @@ class MainActivity : Activity(), Listener {
     private lateinit var recordingHint: TextView
     private lateinit var taking: LinearLayout
     private lateinit var clock: TextView
+    private lateinit var dial: RecordingClock
     private lateinit var recordingMessage: TextView
     private lateinit var menus: LinearLayout
     private lateinit var below: LinearLayout
@@ -237,7 +238,7 @@ class MainActivity : Activity(), Listener {
             // Notes, search queries and history are private even outside a sheet.
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             body.put(label(getString(if (selected == Page.LIBRARY) R.string.journal_title else R.string.home_settings),
-                28, ink, true).apply { letterSpacing = -.03f; isAccessibilityHeading = true; pad(1, 5) })
+                30, ink, true).apply { letterSpacing = -.038f; isAccessibilityHeading = true; pad(2, 6) })
             if (selected == Page.LIBRARY) return archive.renderPage(body, ::restore)
             settingsPage(body)
         }
@@ -271,22 +272,35 @@ class MainActivity : Activity(), Listener {
                     contentDescription = getString(R.string.app_language) + ", " + current
                     press { dialogs.appLanguage() }
                 }, WRAP)
-                put(tool(R.drawable.help, getString(R.string.home_help)) { if (idle) dialogs.help() }, 48, 48)
+                put(tool(R.drawable.help, getString(R.string.home_help)) { if (idle) dialogs.help() }.apply {
+                    background = shape(white, 24, rule)
+                    pad(12)
+                }, 48, 48, left = 8)
             }
             put(menus, WRAP)
         })
         below = column()
         taking = column().apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            clock = label("00:00", 52, ink, true).apply {
+            val diameter = if (compact) 136 else 212
+            clock = label("00:00", if (compact) 31 else 52, ink, true).apply {
+                maxLines = 1
+                // Fit the dial even with accessibility font scaling or wider system typefaces.
+                val maxWidth = dp(diameter - 50).toFloat()
+                val measured = paint.measureText("00:00")
+                if (measured > maxWidth) setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                    textSize * maxWidth / measured)
                 gravity = Gravity.CENTER
                 letterSpacing = -.03f
                 fontFeatureSettings = "tnum"
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_NONE
             }
-            put(clock, top = if (compact) 12 else 48)
+            dial = RecordingClock(context).apply {
+                addView(clock, FrameLayout.LayoutParams(dp(diameter - 46), dp(diameter / 2), Gravity.CENTER))
+            }
+            put(dial, diameter, diameter, top = if (compact) 8 else 30)
             recordingMessage = prose("", dim, 17).apply { gravity = Gravity.CENTER }
-            put(recordingMessage, top = 12)
+            put(recordingMessage, top = if (compact) 6 else 20)
             visibility = View.GONE
         }
         if (showMic) {
@@ -317,17 +331,21 @@ class MainActivity : Activity(), Listener {
                     if (!bubbleReady && prompt) bubbleCard()
                     else {
                         put(column().apply {
-                            background = shape(white, 22, rule)
-                            pad(17)
-                            put(icon(R.drawable.note, green), 24, 24)
-                            put(label(getString(R.string.nav_result_hint), 19, ink, true), top = 12)
-                            put(prose(getString(R.string.nav_result_copy)), top = 6)
+                            gravity = Gravity.CENTER_HORIZONTAL
+                            pad(4, if (compact) 4 else 16)
+                            put(VoiceArt(context, dark = false), FILL, if (compact) 64 else 96)
+                            put(label(getString(R.string.nav_result_hint), 20, ink, true).apply {
+                                gravity = Gravity.CENTER
+                            }, top = 10)
+                            put(prose(getString(R.string.nav_result_copy), size = 14).apply {
+                                gravity = Gravity.CENTER
+                            }, top = 5)
                         }, top = 10)
                     }
                 }
-                put(modelRow().apply { background = shape(white, 20, rule) }, top = 12)
+                put(modelRow(), top = 12)
             }
-            put(privacy(), top = 12)
+            put(privacy(), top = if (showMic) 8 else 14)
         }
         if (showMic) phaseChanged(engine.phase)
         if (engine.phase == Phase.RECORDING && take.second >= 0) meter(take.second, 0f)
@@ -337,23 +355,29 @@ class MainActivity : Activity(), Listener {
         gravity = Gravity.TOP
         pad(4, 4)
         put(icon(R.drawable.shield, dim), 18, 18, top = 1)
-        val message = if (prefs.hasKey) prefs.model.notice(context, prefs.cleanup) else getString(R.string.provider_help)
+        val message = if (prefs.hasKey) prefs.model.notice(context, prefs.cleanup) else getString(R.string.guide_intro)
         val notice = if (ready) message else "$message ${getString(R.string.journal_default)}"
         put(prose(notice, dim, 13), 0, weight = 1f, left = 8)
     }
 
     private fun welcome() = column().apply {
         background = forest()
-        pad(18, 18)
-        put(label(getString(R.string.home_welcome), 26, white, true).apply { letterSpacing = -.035f })
-        put(prose(getString(R.string.home_welcome_body), light, 16), top = 6)
-        put(FrameLayout(context).apply {
-            addView(Wave(context).apply { gap = 82 }, FrameLayout.LayoutParams(FILL, FILL))
-            addView(primary(getString(R.string.home_demo), R.drawable.play) { dialogs.demo() }.apply {
-                background = shape(coral, 30)
-            }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
-        }, FILL, 74, top = 6)
-        put(label(getString(R.string.home_demo_hint), 13, light).apply { gravity = Gravity.CENTER })
+        pad(if (compact) 16 else 21, if (compact) 14 else 19)
+        gravity = Gravity.CENTER_HORIZONTAL
+        if (!compact) put(VoiceArt(context, dark = true), FILL, 90)
+        put(label(getString(R.string.home_welcome), if (compact) 25 else 28, white, true).apply {
+            letterSpacing = -.035f
+            gravity = Gravity.CENTER
+        }, top = if (compact) 0 else 10)
+        put(prose(getString(R.string.home_welcome_body), light, 15).apply {
+            gravity = Gravity.CENTER
+        }, top = 7)
+        put(primary(getString(R.string.home_demo), R.drawable.play) { dialogs.demo() }.apply {
+            background = wash(0xFFFFAC8F.toInt(), coral, 17)
+        }, top = if (compact) 12 else 18)
+        put(label(getString(R.string.home_demo_hint), 13, light).apply {
+            gravity = Gravity.CENTER
+        }, top = 10)
     }
 
     private fun LinearLayout.setup() {
@@ -373,10 +397,9 @@ class MainActivity : Activity(), Listener {
             divider()
             put(micOption())
         }, top = 11)
-
     }
 
-    internal fun keyOption() = if (prefs.hasKey) {
+    private fun keyOption() = if (prefs.hasKey) {
         option(R.drawable.key, getString(R.string.home_api_keys), getString(R.string.home_manage_connections),
             done = true) { dialogs.connections() }
     } else {
@@ -384,29 +407,41 @@ class MainActivity : Activity(), Listener {
             highlight = true) { dialogs.setupProvider() }
     }
 
-    internal fun micOption() = option(R.drawable.mic, getString(R.string.home_microphone),
+    private fun micOption() = option(R.drawable.mic, getString(R.string.home_microphone),
         getString(if (hasMic()) R.string.home_mic_granted else R.string.home_mic_allow),
         hasMic(), prefs.hasKey) { microphone() }
 
-    internal fun modelRow() = option(R.drawable.waveform, prefs.model.title,
-        getString(if (prefs.model.worker) R.string.home_model_worker else R.string.home_model_direct)) { dialogs.models() }
+    private fun modelRow() = row().apply {
+        background = shape(white, 20, rule)
+        pad(14, 11)
+        val model = prefs.model
+        put(providerBadge(model.provider), 40, 40)
+        put(column().apply {
+            put(label(model.title, 15, ink, true))
+            put(label(getString(if (model.worker) R.string.home_model_worker else R.string.home_model_direct),
+                13, dim), top = 3)
+        }, 0, weight = 1f, left = 11)
+        put(icon(R.drawable.down, dim), 19, 19, left = 6)
+        press { dialogs.models() }
+    }
 
     private fun LinearLayout.bubbleCard() {
         put(column().apply {
-            background = shape(0xFFE1F0E9.toInt(), 22)
-            pad(15, 10)
+            background = wash(0xFFDAF1E6.toInt(), 0xFFE6F1E7.toInt())
+            pad(16, if (compact) 8 else 13)
             put(row().apply {
-                put(icon(R.drawable.bubble, green), 23, 23)
-                val hide = tool(R.drawable.close, getString(R.string.nav_hide_tip), dim) {
+                put(label(getString(R.string.home_bubble_card_title), 20, ink, true), 0, weight = 1f)
+                put(tool(R.drawable.close, getString(R.string.nav_hide_tip), dim) {
                     getPreferences(MODE_PRIVATE).edit().putBoolean("bubbleTipDismissed", true).apply()
                     drawPage()
-                }
-                put(label(getString(R.string.home_bubble_card_title), 17, ink, true), 0, weight = 1f, left = 9)
-                put(hide, 48, 48)
+                }, 48, 48)
             })
-            put(prose(getString(R.string.home_bubble_card_body), dim, 14), top = 2)
-            put(primary(getString(R.string.home_bubble_setup), R.drawable.arrow, white) { dialogs.bubble() }, top = 10)
-        }, top = 16)
+            put(row().apply {
+                put(prose(getString(R.string.home_bubble_card_body), 0xFF375C52.toInt(), 15), 0, weight = 1f)
+                if (!compact) put(BubblePreview(context), 96, 71, left = 8)
+            })
+            put(primary(getString(R.string.home_bubble_setup), R.drawable.bubble, white) { dialogs.bubble() }, top = 13)
+        }, top = 14)
     }
 
     private fun LinearLayout.errorBanner(reason: String) {
@@ -424,25 +459,29 @@ class MainActivity : Activity(), Listener {
         background = shape(white, 22, rule)
         pad(16, 12)
         put(row().apply {
-            put(section(if (result.rawFallback) getString(R.string.home_raw_title) else getString(R.string.home_latest)), 0, weight = 1f)
+            put(icon(R.drawable.waveform, green), 23, 23)
+            put(section(if (result.rawFallback) getString(R.string.home_raw_title) else getString(R.string.home_latest)), 0, weight = 1f, left = 8)
             put(tool(R.drawable.trash, getString(R.string.home_delete), dim) {
                 dialogs.deleteText { take.result = null; take.elapsed = null; drawPage() }
             }, 48, 48)
         })
-        val output = prose(result.text, ink, 18).apply {
+        val output = prose(result.text, ink, 19).apply {
+            letterSpacing = -.009f
             setTextIsSelectable(true)
             isSaveEnabled = false
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         lateinit var acknowledge: () -> Unit
-        val copy = primary(getString(R.string.home_copy), R.drawable.copy, ink, white) {
+        val copy = primary(getString(R.string.home_copy), R.drawable.copy, coral, ink) {
             runCatching { copyPrivate(output.text.toString()) }
                 .onSuccess { acknowledge() }
                 .onFailure { toast(getString(R.string.home_copy_failed)) }
         }
         val copyText = copy.getChildAt(1) as TextView
         val copyIcon = copy.getChildAt(0) as ImageView
+        if (compact) copy.pad(7, 12)
         fun copied(value: Boolean) {
+            copy.background = shape(if (value) mint else coral, 17)
             copyText.text = if (value) getString(R.string.home_copied) else getString(R.string.home_copy)
             copy.contentDescription = copyText.text
             copyIcon.setImageResource(if (value) R.drawable.check else R.drawable.copy)
@@ -476,7 +515,7 @@ class MainActivity : Activity(), Listener {
                     .onFailure { toast(getString(R.string.home_share_failed)) }
             }.apply { background = shape(paper, 17) }, 52, 52, left = 10)
         }, top = 10)
-        put(output, top = 12)
+        put(output, top = 17)
         take.elapsed?.let { (model, ms) ->
             val duration = if (ms < 1000) getString(R.string.home_duration_ms, ms)
                 else getString(R.string.home_duration_seconds, ms / 1000.0)
@@ -496,7 +535,8 @@ class MainActivity : Activity(), Listener {
             fun chip(id: Int, title: String, desc: String, tint: Int, onTap: () -> Unit) = row().apply {
                 minimumHeight = dp(48)
                 gravity = Gravity.CENTER
-                pad(4, 5)
+                pad(5, 6)
+                background = shape(0x18FFFFFF, 17, 0x20FFFFFF)
                 put(icon(id, tint), 17, 17)
                 put(label(title, 14, white, true), WRAP, left = 6)
                 if (!narrow) put(icon(R.drawable.down, light), 15, 15, left = 3)
@@ -505,7 +545,7 @@ class MainActivity : Activity(), Listener {
             }
             val lang = prefs.spokenLanguage.label(context)
             put(chip(R.drawable.globe, lang, getString(R.string.home_language_description, lang), light) { dialogs.language() }, 0, weight = 1f)
-            put(View(context).apply { setBackgroundColor(0x44FFFFFF) }, 1, 16)
+            put(View(context), 8, 1)
             val clean = if (prefs.cleanup) getString(R.string.home_smart_edit) else getString(R.string.home_raw)
             put(chip(R.drawable.spark, if (narrow && prefs.cleanup) getString(R.string.home_smart) else clean,
                 getString(R.string.home_editing_description, clean), if (prefs.cleanup) coral else light) { dialogs.editing() }, 0, weight = if (narrow) 1f else 1.4f)
@@ -518,15 +558,16 @@ class MainActivity : Activity(), Listener {
         wave = Wave(context)
         mic = icon(R.drawable.mic, ink, getString(R.string.home_start)).apply {
             pad(if (compact) 20 else 23)
-            background = shape(coral, 48)
+            background = speechButton()
             press(48) { onMicTap() }
+            touchFeedback()
         }
         val meter = FrameLayout(context).apply {
             addView(wave, FrameLayout.LayoutParams(FILL, FILL))
             val diameter = dp(if (compact) 78 else 88)
             addView(mic, FrameLayout.LayoutParams(diameter, diameter, Gravity.CENTER))
         }
-        status = label("", 21, white, true).apply {
+        status = label("", if (compact) 19 else 23, white, true).apply {
             gravity = Gravity.CENTER
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -581,8 +622,8 @@ class MainActivity : Activity(), Listener {
         below.visibility = if (free) View.VISIBLE else View.GONE
         taking.visibility = if (free) View.GONE else View.VISIBLE
         recordingMessage.text = getString(if (recording) R.string.nav_speak_hint else R.string.nav_result_hint)
-        if (recording) clock.text = timer(0)
-        clock.visibility = if (recording || take.second >= 0) View.VISIBLE else View.GONE
+        if (recording) { dial.second = 0; clock.text = timer(0) }
+        dial.visibility = if (recording || take.second >= 0) View.VISIBLE else View.GONE
         navHost.setBackgroundColor(if (free) white else paper)
         menus.visibility = if (free) View.VISIBLE else View.INVISIBLE
         recordingHint.text = when {
@@ -640,8 +681,9 @@ class MainActivity : Activity(), Listener {
                 View.ACCESSIBILITY_LIVE_REGION_POLITE else View.ACCESSIBILITY_LIVE_REGION_NONE
             status.text = if (remaining <= 10) {
                 resources.getQuantityString(R.plurals.home_remaining, remaining, remaining)
-            } else getString(R.string.home_listening, seconds / 60, seconds % 60)
+            } else getString(R.string.home_listening)
             clock.text = timer(seconds)
+            dial.second = seconds
             wave.seconds = seconds
         }
         wave.amplitude = amplitude

@@ -1,5 +1,8 @@
 package app.sesle
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.StateListAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -21,16 +24,16 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-val paper = Color.parseColor("#F6F7F3")
+val paper = Color.parseColor("#F5F7F3")
 val ink = Color.parseColor("#102F2C")
 val dim = Color.parseColor("#536A65")
-val muted = Color.parseColor("#60716D")
-val rule = Color.parseColor("#E5E8E2")
-val coral = Color.parseColor("#FF8969")
+val muted = Color.parseColor("#5D716B")
+val rule = Color.parseColor("#E2E9E4")
+val coral = Color.parseColor("#FF9070")
 val rust = Color.parseColor("#A93821")
-val mint = Color.parseColor("#DAF4E8")
+val mint = Color.parseColor("#DBF3E8")
 val green = Color.parseColor("#17664C")
-val light = Color.parseColor("#BCD4CB")
+val light = Color.parseColor("#D3E7DE")
 val white = Color.WHITE
 const val FILL = ViewGroup.LayoutParams.MATCH_PARENT
 const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -44,10 +47,23 @@ fun Context.shape(color: Int, radius: Int, border: Int? = null) = GradientDrawab
 }
 fun View.press(radius: Int = 18, onTap: () -> Unit) {
     isFocusable = true
-    if (this is ImageView || this is TextView) accessibilityDelegate = ButtonRole
+    if (this is ImageView || this is TextView || contentDescription != null) accessibilityDelegate = ButtonRole
     foreground = RippleDrawable(ColorStateList.valueOf(0x3377AB9B), null, context.shape(white, radius))
     setOnClickListener { onTap() }
 }
+/** Scale the surface, never the touch bounds. Android handles reduced-motion settings. */
+internal fun View.touchFeedback() {
+    fun scale(value: Float, duration: Long) = AnimatorSet().apply {
+        playTogether(ObjectAnimator.ofFloat(this@touchFeedback, View.SCALE_X, value),
+            ObjectAnimator.ofFloat(this@touchFeedback, View.SCALE_Y, value))
+        setDuration(duration)
+    }
+    stateListAnimator = StateListAnimator().apply {
+        addState(intArrayOf(android.R.attr.state_pressed), scale(.96f, 75))
+        addState(intArrayOf(), scale(1f, 145))
+    }
+}
+
 fun Context.row() = LinearLayout(this).also {
     it.orientation = LinearLayout.HORIZONTAL
     it.gravity = Gravity.CENTER_VERTICAL
@@ -65,7 +81,18 @@ fun Context.label(value: String, size: Int = 15, color: Int = ink, bold: Boolean
     text = value
     textSize = size.toFloat()
     setTextColor(color)
-    typeface = android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, if (bold) 650 else 400, false)
+    val weight = when {
+        !bold -> 400
+        size >= 20 -> 720
+        size <= 14 -> 580
+        else -> 640
+    }
+    typeface = android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, weight, false)
+    letterSpacing = when {
+        size >= 20 -> -.028f
+        bold -> -.012f
+        else -> 0f
+    }
     includeFontPadding = false
     gravity = Gravity.CENTER_VERTICAL
     setLineSpacing(0f, 1.08f)
@@ -79,9 +106,11 @@ fun Context.icon(id: Int, tint: Int, description: String? = null) = ImageView(th
 fun Context.action(text: String, secondary: Boolean = false, onTap: () -> Unit): TextView {
     return label(text, 16, if (secondary) ink else white, true).apply {
         gravity = Gravity.CENTER
-        background = shape(if (secondary) rule else ink, 17)
-        pad(12, 15)
+        minimumHeight = dp(52)
+        background = if (secondary) shape(white, 17, rule) else shape(ink, 17)
+        pad(14, 14)
         press(17, onTap)
+        touchFeedback()
     }
 }
 fun Context.toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
@@ -105,7 +134,7 @@ private val ButtonRole = object : View.AccessibilityDelegate() {
 val peach = Color.parseColor("#FFE2D4")
 val panelTint = Color.parseColor("#234A43")
 fun Context.forest() = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-    intArrayOf(0xFF1C4941.toInt(), ink, 0xFF0B2826.toInt())).apply { cornerRadius = dp(30).toFloat() }
+    intArrayOf(0xFF22594E.toInt(), 0xFF123D37.toInt(), 0xFF0B2A28.toInt())).apply { cornerRadius = dp(30).toFloat() }
 
 fun Context.section(title: String) = label(title, 21, ink, true).apply {
     letterSpacing = -.024f
@@ -124,8 +153,21 @@ fun LinearLayout.divider(inset: Int = 65) {
     put(View(context).apply { setBackgroundColor(rule) }, FILL, 1, left = inset)
 }
 
-fun Context.primary(title: String, symbol: Int, bg: Int = coral, fg: Int = ink, onTap: () -> Unit) =
-    row().apply {
+/** Prefer a single complete action label over a decorative symbol on small screens. */
+private class ActionRow(context: Context) : LinearLayout(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val label = getChildAt(1) as TextView
+        val limit = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED ||
+            label.paint.measureText(label.text.toString()) + context.dp(30) <= limit
+        getChildAt(0).visibility = if (fits) VISIBLE else GONE
+        (label.layoutParams as LayoutParams).marginStart = if (fits) context.dp(9) else 0
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}
+
+fun Context.primary(title: String, symbol: Int, bg: Int = coral, fg: Int = ink, onTap: () -> Unit): LinearLayout =
+    ActionRow(this).apply {
         gravity = Gravity.CENTER
         pad(16, 14)
         minimumHeight = dp(52)
@@ -134,6 +176,7 @@ fun Context.primary(title: String, symbol: Int, bg: Int = coral, fg: Int = ink, 
         put(label(title, 16, fg, true), WRAP, left = 9)
         contentDescription = title
         press(18, onTap)
+        touchFeedback()
     }
 
 fun Context.option(image: Int, name: String, subtitle: String, done: Boolean = false,
@@ -156,14 +199,14 @@ fun Context.option(image: Int, name: String, subtitle: String, done: Boolean = f
 fun Context.tabs(first: String, second: String, secondActive: Boolean, changed: (Boolean) -> Unit) =
     row().apply {
         val band = this
-        background = shape(rule, 16)
-        pad(4)
+        background = shape(0xFFE5EBE6.toInt(), 24)
+        pad(3)
         fun select(secondTab: Boolean) {
             for (i in 0..1) {
                 val v = band.getChildAt(i) as TextView
                 v.isSelected = (i == 1) == secondTab
-                v.background = if (v.isSelected) shape(white, 12) else null
-                v.setTextColor(if (v.isSelected) ink else dim)
+                v.background = if (v.isSelected) shape(ink, 22) else null
+                v.setTextColor(if (v.isSelected) white else dim)
             }
         }
         listOf(first, second).forEachIndexed { i, title ->
@@ -171,7 +214,7 @@ fun Context.tabs(first: String, second: String, secondActive: Boolean, changed: 
                 gravity = Gravity.CENTER
                 minimumHeight = dp(48)
                 pad(6, 8)
-                press(12) {
+                press(22) {
                     if (!isSelected) {
                         select(i == 1)
                         changed(i == 1)
@@ -190,24 +233,26 @@ class Wave(context: Context) : View(context) {
         set(value) { field = value; invalidate() }
     var seconds = 0
         set(value) { field = value; invalidate() }
-    var gap = 58
     private var level = 0f
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f
         val cy = height / 2f
-        val start = context.dp(gap).toFloat()
-        val radius = context.dp(53).toFloat()
+        val start = context.dp(62).toFloat()
+        val radius = context.dp(if (width > context.dp(120)) 54 else 49).toFloat()
         val moving = phase != Phase.IDLE && android.animation.ValueAnimator.areAnimatorsEnabled()
         val time = if (moving) android.os.SystemClock.uptimeMillis() / 150.0 else 0.0
-        if (gap == 58) {
+        run {
             pen.style = Paint.Style.FILL
-            pen.color = 0x28FFB594
+            pen.color = 0x11FFDFC7
+            canvas.drawCircle(cx, cy, radius + context.dp(6), pen)
+            pen.color = 0x27FFB594
             canvas.drawCircle(cx, cy, radius, pen)
             pen.style = Paint.Style.STROKE
-            pen.strokeWidth = context.dp(2).toFloat()
-            pen.color = 0x50FFB594
+            pen.strokeWidth = resources.displayMetrics.density
+            pen.color = 0x6AFFBC9C
             canvas.drawCircle(cx, cy, radius, pen)
             pen.color = coral
+            pen.strokeWidth = context.dp(3).toFloat()
             if (phase == Phase.RECORDING)
                 canvas.drawArc(cx-radius, cy-radius, cx+radius, cy+radius, -90f, seconds * 360f / LIMIT, false, pen)
             else if (phase != Phase.IDLE)
@@ -215,8 +260,11 @@ class Wave(context: Context) : View(context) {
         }
         val count = ((cx - start) / context.dp(5)).roundToInt().coerceIn(5, 33)
         val step = (cx - start) / count
-        if (step <= 0) return
-        pen.strokeWidth = step * .55f
+        if (step <= 0) {
+            if (moving && phase != Phase.RECORDING) postInvalidateOnAnimation()
+            return
+        }
+        pen.strokeWidth = step * .60f
         level += (amplitude - level) * .27f
         for (side in -1..1 step 2) {
             for (i in 0 until count) {
@@ -229,8 +277,7 @@ class Wave(context: Context) : View(context) {
                     else -> .08f + ripple * .36f
                 }
                 val half = (a * cy * .93f * (1f - t * .66f)) + context.dp(2)
-                pen.color = if (phase == Phase.RECORDING || t < .42f) coral else 0xFF99DFCA.toInt()
-                pen.alpha = (245 - t * 165).toInt()
+                pen.color = Color.argb(1f - .66f * t, 1f - t * .46f, .60f + .31f * t, .46f + .32f * t)
                 canvas.drawLine(x, cy - half, x, cy + half, pen)
             }
         }

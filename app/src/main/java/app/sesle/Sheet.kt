@@ -25,7 +25,7 @@ internal fun MainActivity.createSheet(
     window.apply {
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND or WindowManager.LayoutParams.FLAG_SECURE)
-        setDimAmount(.46f)
+        setDimAmount(.40f)
         setDecorFitsSystemWindows(false)
         // Insets below own the entire adjustment. Never resize the window AND subtract the IME.
         setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
@@ -45,7 +45,8 @@ internal fun MainActivity.createSheet(
         if (back != null) put(tool(R.drawable.back, getString(R.string.sheet_back), onTap = back), 48, 48)
         put(heading, 0, weight = 1f)
         put(tool(R.drawable.close, getString(R.string.sheet_close), onTap = closeSheet).apply {
-            background = shape(rule, 24)
+            background = android.graphics.drawable.InsetDrawable(shape(rule, 20), dp(5))
+            pad(14)
         }, 48, 48, left = 6)
     }
     val body = column().apply {
@@ -71,7 +72,7 @@ internal fun MainActivity.createSheet(
     }.apply {
         tag = "sesle-sheet"
         orientation = LinearLayout.VERTICAL
-        background = shape(paper, 26)
+        background = shape(paper, 28)
         clipToOutline = true
         // Absorb blank taps inside the card without adding an extra TalkBack target.
         isClickable = true

@@ -1,4 +1,4 @@
-# Sesle 0.6.0 · Personal Cloudflare Worker
+# Sesle 0.6.1 · Personal Cloudflare Worker
 
 Use a Worker if you want to switch between Groq, Workers AI and ElevenLabs through one connection. **Groq, OpenAI and Gemini also work directly** with their own API keys. The Worker has no OpenAI or Gemini route.
 

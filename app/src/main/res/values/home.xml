@@ -60,7 +60,7 @@
     <string name="home_cancel">Cancel</string>
     <string name="home_live_limit">Live · Up to %1$d minutes</string>
     <string name="home_limit">Up to %1$d minutes</string>
-    <string name="home_listening">Listening %1$02d:%2$02d</string>
+    <string name="home_listening">Listening…</string>
     <string name="home_permissions">You can allow access in your phone’s Settings app.</string>
     <plurals name="home_remaining">
         <item quantity="one">%1$d second left</item>

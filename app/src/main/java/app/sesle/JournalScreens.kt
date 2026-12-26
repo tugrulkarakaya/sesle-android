@@ -3,6 +3,9 @@ package app.sesle
 import android.app.Dialog
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.StateListDrawable
 import android.text.Editable
 import android.text.InputType
 import android.text.TextUtils
@@ -26,7 +29,9 @@ internal class JournalScreens(
 ) : ContextWrapper(home) {
     private val panels get() = home.dialogs
     private val locale get() = resources.configuration.locales[0]
-    private val date by lazy { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
+    private val day by lazy { DateFormat.getDateInstance(DateFormat.MEDIUM, locale) }
+    private val timeOfDay by lazy { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
+    private val stamp by lazy { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
     private fun s(id: Int) = getString(id)
 
     // The activity can retain the selected section. Queries live only in this screen instance.
@@ -88,8 +93,9 @@ internal class JournalScreens(
                     val link = row().apply {
                         minimumHeight = dp(48)
                         gravity = Gravity.CENTER
+                        pad(4, 6)
                         put(icon(image, green), 18, 18)
-                        put(label(s(title), 14, green, true).apply { gravity = Gravity.CENTER }, WRAP, left = 6)
+                        put(label(s(title), 14, green, true).apply { gravity = Gravity.CENTER }, WRAP, left = 7)
                         contentDescription = s(title)
                         press(onTap = tap)
                     }
@@ -109,19 +115,22 @@ internal class JournalScreens(
                 else -> R.string.journal_waiting
             }
             rows.put(column().apply {
-                background = shape(white, 22, rule)
+                background = shape(white, 24, rule)
                 gravity = Gravity.CENTER_HORIZONTAL
-                pad(22, 24)
-                put(icon(if (history) R.drawable.waveform else R.drawable.note, green).apply {
-                    pad(14)
-                    background = shape(mint, 20)
-                }, 54, 54)
-                put(label(s(message), 17, ink, true).apply { gravity = Gravity.CENTER }, top = 15)
+                pad(24, 28)
+                put(ImageView(context).apply {
+                    setImageResource(R.drawable.archive_empty)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, 156, 104)
+                put(label(s(message), 18, ink, true).apply {
+                    gravity = Gravity.CENTER
+                    setLineSpacing(0f, 1.14f)
+                }, top = 16)
                 if (!history || state.historyEnabled) {
                     val help = if (history) s(R.string.journal_scope) else s(R.string.journal_private)
                     put(prose(help, dim, 14).apply { gravity = Gravity.CENTER }, top = 9)
                 }
-            }, top = 8)
+            }, top = if (history) 8 else 16)
         }
     }
 
@@ -140,16 +149,30 @@ internal class JournalScreens(
         hint = s(if (search) R.string.journal_search else R.string.journal_write)
         setText(initial)
         setSelection(initial.length)
-        textSize = 16f
+        textSize = if (search) 16f else 17f
         setTextColor(ink)
         setHintTextColor(dim)
-        pad(14)
-        background = if (search) null else shape(white, 16, rule)
+        setLineSpacing(0f, if (search) 1f else 1.24f)
+        if (search) {
+            background = null
+            pad(15, 10)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.archive_search, 0, 0, 0)
+            compoundDrawablePadding = dp(10)
+        } else {
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), shape(white, 19, green))
+                addState(intArrayOf(), shape(white, 19, rule))
+            }
+            pad(17, 16)
+        }
     }
 
     private fun search(filter: Filter, changed: () -> Unit) = row().apply {
-        background = shape(white, 16, rule)
+        background = shape(white, 18, rule)
         val input = field(true, filter.query)
+        input.setOnFocusChangeListener { _, focused ->
+            background = shape(white, 18, if (focused) green else rule)
+        }
         val clear = tool(R.drawable.close, s(R.string.archive_clear_search)) { input.text.clear() }
         clear.visibility = if (filter.query.isEmpty()) View.GONE else View.VISIBLE
         put(input, 0, weight = 1f)
@@ -173,31 +196,51 @@ internal class JournalScreens(
             put(prose(s(R.string.journal_no_match)).apply { gravity = Gravity.CENTER; pad(12, 18) }, top = 10)
             return
         }
+        var lastDay: String? = null
         for (item in matches.take(filter.limit)) {
-            val stamp = date.format(Date(item.time))
+            val whenSaved = Date(item.time)
+            val calendarDay = day.format(whenSaved)
+            if (history && calendarDay != lastDay) {
+                put(row().apply {
+                    pad(3, 0)
+                    put(label(calendarDay, 14, dim, true).apply { isAccessibilityHeading = true }, WRAP)
+                    put(View(context).apply { setBackgroundColor(rule) }, 0, 1, weight = 1f, left = 12)
+                }, top = if (lastDay == null) 6 else 20)
+                lastDay = calendarDay
+            }
+            val pinned = item.pinned
+            val metadata = when {
+                history -> timeOfDay.format(whenSaved)
+                pinned -> getString(R.string.journal_pinned, stamp.format(whenSaved))
+                else -> stamp.format(whenSaved)
+            }
             put(row().apply {
-                background = shape(white, 18, rule)
-                setPadding(0, 0, dp(8), 0)
+                background = if (pinned) shape(mint, 20) else shape(white, 20, rule)
+                setPadding(0, 0, dp(9), 0)
                 put(column().apply {
-                    pad(15, 13)
-                    put(label(if (item.pinned) getString(R.string.journal_pinned, stamp) else stamp,
-                        13, if (item.pinned) green else dim, item.pinned))
+                    pad(16, 15)
+                    put(row().apply {
+                        if (pinned) put(icon(R.drawable.archive_pin, green), 17, 17)
+                        put(label(metadata, 13, if (pinned || history) green else dim, pinned || history).apply {
+                            fontFeatureSettings = "tnum"
+                        }, 0, weight = 1f, left = if (pinned) 5 else 0)
+                    })
                     put(prose(item.text.take(380), ink, 16).apply {
                         maxLines = 3
                         ellipsize = TextUtils.TruncateAt.END
                         isSaveEnabled = false
                         importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
-                    }, top = 6)
-                    press {
+                    }, top = 7)
+                    press(20) {
                         if (history) detail(item)
                         else editor(item, item.text, panels::close, ::returnAfterChange)
                     }
                 }, 0, weight = 1f)
                 if (history) put(copyButton { item.text }, 48, 48)
-                else put(tool(R.drawable.right, s(R.string.journal_edit), dim) {
+                else put(tool(R.drawable.right, s(R.string.journal_edit), if (pinned) green else dim) {
                     editor(item, item.text, panels::close, ::returnAfterChange)
                 }, 48, 48)
-            }, top = 9)
+            }, top = if (!history && childCount == 0) 14 else 10)
         }
         if (matches.size > filter.limit) {
             put(action(s(R.string.journal_more), true) {
@@ -232,8 +275,14 @@ internal class JournalScreens(
     private fun historySettings(enabled: Boolean) {
         val title = s(if (enabled) R.string.journal_manage else R.string.journal_history)
         panels.panel(title, panels::close) { dialog ->
-            put(prose(s(R.string.journal_scope)), top = 12)
-            put(prose(getString(R.string.journal_retention, HISTORY_LIMIT, HISTORY_DAYS)), top = 12)
+            put(row().apply {
+                pad(15, 14)
+                background = shape(mint, 18)
+                gravity = Gravity.TOP
+                put(icon(R.drawable.shield, green), 21, 21, top = 1)
+                put(prose(s(R.string.journal_scope), ink, 15), 0, weight = 1f, left = 10)
+            }, top = 12)
+            put(prose(getString(R.string.journal_retention, HISTORY_LIMIT, HISTORY_DAYS)), top = 14)
             if (!enabled) {
                 put(action(s(R.string.journal_enable)) {
                     change(dialog, { it.copy(historyEnabled = true) }) { returnAfterChange() }
@@ -259,12 +308,12 @@ internal class JournalScreens(
             val number = NumberFormat.getIntegerInstance(locale)
             val time = String.format(locale, "%d:%02d:%02d", state.seconds / 3600, state.seconds / 60 % 60, state.seconds % 60)
             put(column().apply {
-                pad(16)
+                pad(20)
                 background = forest()
                 for ((title, value) in listOf(R.string.journal_words to number.format(state.words),
                     R.string.journal_wpm to number.format(state.wpm), R.string.journal_time to time)) {
                     put(label(s(title), 14, light), top = if (childCount == 0) 0 else 14)
-                    put(label(value, 21, white, true), top = 3)
+                    put(label(value, 23, white, true).apply { fontFeatureSettings = "tnum" }, top = 3)
                 }
             }, top = 12)
             put(prose(s(R.string.journal_stats_help), dim, 14), top = 14)
@@ -281,17 +330,19 @@ internal class JournalScreens(
     }
 
     private fun copyButton(value: () -> String): ImageView {
-        val button = icon(R.drawable.copy, green, s(R.string.home_copy))
+        val button = icon(R.drawable.archive_copy, green, s(R.string.home_copy))
         fun copied(success: Boolean) {
-            button.setImageResource(if (success) R.drawable.check else R.drawable.copy)
+            button.setImageResource(if (success) R.drawable.check else R.drawable.archive_copy)
+            button.imageTintList = ColorStateList.valueOf(if (success) white else green)
             button.contentDescription = s(if (success) R.string.home_copied else R.string.home_copy)
-            button.background = shape(if (success) mint else paper, 16)
+            // Keep a full 48 dp touch target around the small circular affordance.
+            button.background = InsetDrawable(shape(if (success) green else mint, 20), dp(4))
+            button.pad(13)
         }
         val reset = Runnable { copied(false) }
-        button.pad(13)
         copied(false)
         button.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        button.press(16) {
+        button.press(24) {
             val text = value()
             if (text.isNotBlank()) runCatching { copyPrivate(text) }
                 .onSuccess {
@@ -325,11 +376,13 @@ internal class JournalScreens(
         fun leave() = if (changed) returnAfterChange() else panels.close()
         fun restore() = detail(item, changed)
         panels.panel(s(R.string.journal_history), ::leave, closeOverride = ::leave) {
-            put(label(date.format(Date(item.time)), 14, dim), top = 12)
+            put(label(stamp.format(Date(item.time)), 14, dim, true), top = 12)
             actions(R.string.journal_save_as_note, { item.text }) {
                 editor(null, item.text, ::restore, { detail(item, true) })
             }
             put(prose(item.text, ink, 17).apply {
+                background = shape(white, 19, rule)
+                pad(17, 16)
                 setTextIsSelectable(true)
                 isSaveEnabled = false
                 importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
@@ -358,9 +411,19 @@ internal class JournalScreens(
         }
         panels.panel(s(if (old == null) R.string.journal_new else R.string.journal_edit),
             ::exit, closeOverride = ::exit) { d ->
-            val toggle = switchRow(s(R.string.journal_pin), pin) { pin = it }
-            put(text, top = 10)
-            put(toggle, top = 10)
+            val toggle = switchRow(s(R.string.journal_pin), pin) { pin = it }.apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.archive_pin, 0, 0, 0)
+                compoundDrawablePadding = dp(10)
+                val checked = intArrayOf(android.R.attr.state_checked)
+                compoundDrawableTintList = ColorStateList(arrayOf(checked, intArrayOf()), intArrayOf(green, dim))
+                background = StateListDrawable().apply {
+                    addState(checked, shape(mint, 17))
+                    addState(intArrayOf(), shape(white, 17, rule))
+                }
+                pad(15, 11)
+            }
+            put(text, top = 12)
+            put(toggle, top = 12)
             actions(R.string.personal_save, { text.text.toString() }) {
                 if (saving) return@actions
                 val body = text.text.toString()
