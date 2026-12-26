@@ -1,4 +1,4 @@
-# Sesle 0.7.1 · Google Play submission checklist
+# Sesle 0.8.0 · Google Play submission checklist
 
 ## Before public release
 
@@ -10,7 +10,7 @@ Use this checklist to prepare a release. It does not indicate that the app has b
 
 ## Release and signing
 
-- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 12` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
+- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 13` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
 - [ ] Configure [Play App Signing](https://developer.android.com/studio/publish/app-signing) under the publisher’s account. Track the app signing certificate and upload key separately. Back up the upload key securely. Different signing certificates may prevent an in-place update from a test APK. Uninstalling removes local credentials, notes, history and preferences. JSON export covers only the dictionary and snippets.
 - [ ] Run `./gradlew :speech:test :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`. Verify the AAB signed with the publisher’s upload key. Check for personal API keys, Worker tokens and signing secrets before upload.
 
@@ -27,7 +27,7 @@ Use this checklist to prepare a release. It does not indicate that the app has b
 
 - [ ] For encrypted file sync, review the storage location selected by the user, persistent file access, local key protection and deletion. Use synthetic notes, files and credentials during testing.
 - [ ] Add a working support email to the [store listing](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en). Publish a public [privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) covering the publisher’s identity, privacy contact, data recipients, security, retention and deletion. Link it from both the app and Play Console.
-- [ ] In the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), assess audio, transcripts, drafts, credentials and purposes for each route. Direct connections send audio and text requests to the selected provider. The Worker routes requests through Cloudflare and sends editing and drafting requests to Groq. Live streams audio during recording. Verify any ephemeral processing or service provider exceptions against actual contracts and retention practices.
+- [ ] In the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), assess audio, transcripts, drafts, credentials and purposes for each route. Direct connections send audio and text requests to the selected provider. OpenRouter forwards audio and writing requests to the respective model providers. The Worker sends editing and drafting requests to Workers AI. Scribe audio goes to ElevenLabs through Cloudflare. Live streams audio during recording. Verify any ephemeral processing or service provider exceptions against actual contracts and retention practices.
 - [ ] Check [Compose and Revise](testing.md#compose-and-revise) in Dictate, notes and the bubble. Verify the online editor disclosure with Smart editing off. Confirm revisions send only the current draft versions with the new instructions. Check local Undo, History and stats exclusion, and rejection of stale editor or provider targets.
 - [ ] Review each provider’s terms for mobile clients, regions, charges and data use with personal API keys. Explain that deleting a key locally leaves it valid at the provider. Never ask users to send credentials to the developer.
 - [ ] Provide [review access instructions](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en) in English. The keyless demo uses sample text. Prepare limited, provider-compliant access to real dictation and bubble features for the entire review period, without requiring a reviewer’s personal account or payment. Complete the content rating, audience and advertising declarations.

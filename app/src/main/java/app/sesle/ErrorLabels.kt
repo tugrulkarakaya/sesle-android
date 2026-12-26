@@ -20,6 +20,7 @@ internal fun Context.errorLabel(error: Exception): String {
         SpeechIssue.REJECTED -> R.string.err_rejected
         SpeechIssue.WORKER_KEY -> R.string.err_worker_key
         SpeechIssue.GROQ_KEY -> R.string.err_groq_key
+        SpeechIssue.OPENROUTER_KEY -> R.string.err_openrouter_key
         SpeechIssue.OPENAI_KEY -> R.string.err_openai_key
         SpeechIssue.GEMINI_KEY -> R.string.err_gemini_key
         SpeechIssue.GEMINI_AUTH -> R.string.err_gemini_auth

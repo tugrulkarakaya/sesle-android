@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.7.1 · `app.sesle`
+Android 0.8.0 · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising, remote analytics or developer-operated relay.
 
@@ -13,9 +13,10 @@ With microphone permission, recording starts when you use the microphone, **Star
 | Connection | Who processes audio | Who receives text for Smart editing, Compose and Revise |
 |---|---|---|
 | Direct | Your choice of Groq, OpenAI or Google Gemini | The same provider |
-| Your Cloudflare Worker | Cloudflare and your selected service, which can be Groq, Workers AI or ElevenLabs | Groq through your Worker |
+| OpenRouter | OpenRouter and the provider serving your Whisper request | OpenRouter and the provider serving your chosen writing model |
+| Your Cloudflare Worker | Workers AI for Whisper or Cloudflare and ElevenLabs for Scribe | Cloudflare Workers AI through your Worker |
 
-Requests identify the model and may include a language hint. Smart editing sends the transcript and writing instructions in a second request. Providers may see network and usage information such as IP addresses, request times and billable usage. Sesle does not automatically switch providers after an error.
+Requests identify the model and may include a language hint. Smart editing sends the transcript and writing instructions in a second request. Providers may see network and usage information such as IP addresses, request times and billable usage. Sesle stays on the selected connection. OpenRouter can route each request to a different underlying provider, including when a preferred provider is unavailable. Your OpenRouter data policy and provider settings apply.
 
 **Dictate note** uses the same provider and settings. Sesle sends your new speech and, if Smart editing is on, its transcript for editing. The existing note, selected text and cursor position stay out of these requests. **Stop and insert** updates the draft locally. **Cancel** leaves the draft unchanged. Live audio already sent remains subject to the provider’s policies.
 
@@ -73,6 +74,6 @@ Sesle keeps the document reference, password and most recent shared snapshot enc
 
 ## Provider policies and contact
 
-Provider availability, charges, processing locations, retention and use for service improvement can vary by country, plan and account settings. Review the policies for [Groq](https://console.groq.com/docs/your-data), [OpenAI](https://developers.openai.com/api/docs/guides/your-data), [Google Gemini](https://ai.google.dev/gemini-api/terms), [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and [ElevenLabs](https://elevenlabs.io/privacy-policy) as applicable. Request access to or deletion of provider records through the relevant account or service.
+Provider availability, charges, processing locations, retention and use for service improvement can vary by country, plan and account settings. Review the policies for [OpenRouter](https://openrouter.ai/privacy), [Groq](https://console.groq.com/docs/your-data), [OpenAI](https://developers.openai.com/api/docs/guides/your-data), [Google Gemini](https://ai.google.dev/gemini-api/terms), [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and [ElevenLabs](https://elevenlabs.io/privacy-policy) as applicable. Request access to or deletion of provider records through the relevant account or service.
 
 You can revoke permissions in Android, clear app storage or uninstall Sesle. These actions do not remove external copies. For questions, contact the publisher listed for your build or its distributor. For a security concern, follow the [private reporting instructions](SECURITY.md). Never send credentials, recordings or private transcripts in support requests.

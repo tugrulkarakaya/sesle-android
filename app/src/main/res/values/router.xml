@@ -1,0 +1,21 @@
+<resources>
+    <string name="router_guide">Whisper and a choice of editors with one key</string>
+    <string name="router_notice">OpenRouter forwards audio and any requested text edits to model providers.</string>
+    <string name="router_billing">Use one OpenRouter key for speech and writing. Providers can change if a preferred one is unavailable. Prices vary.</string>
+    <string name="err_openrouter_key">Check your OpenRouter API key. It should start with sk-or-.</string>
+    <string name="key_reuse">Saved · leave empty to reuse</string>
+    <string name="worker_upgrade">Deploy the latest Sesle Worker and verify this model before recording. Your saved token is still available.</string>
+    <string name="router_route">Speech provider preference</string>
+    <string name="router_cost">Prefer lower cost</string>
+    <string name="router_speed">Prefer speed</string>
+    <string name="router_auto_hint">Let OpenRouter choose the provider</string>
+    <string name="router_cost_hint">Try DeepInfra first</string>
+    <string name="router_speed_hint">Try Groq first using OpenRouter credits</string>
+    <string name="router_text">Editing and Compose model</string>
+    <string name="router_custom">Custom model ID</string>
+    <string name="router_id_hint">Enter a chat model from OpenRouter</string>
+    <string name="router_id_error">Enter a text model ID in provider/model format.</string>
+    <string name="router_oss">Low-cost everyday editing</string>
+    <string name="router_luna">OpenAI’s efficient writing model</string>
+    <string name="router_large">Larger model for detailed instructions</string>
+</resources>

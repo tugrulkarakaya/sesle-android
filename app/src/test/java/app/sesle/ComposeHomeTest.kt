@@ -153,12 +153,13 @@ class ComposeHomeTest {
         home.composed(drafts)
         home.selectPage(Page.SETTINGS)
         home.getSharedPreferences("local", 0).edit().putString("workerSecret", "simulated")
-            .putString("workerUrl", "https://worker.example.org").apply()
+            .putString("workerUrl", "https://worker.example.org")
+            .putString("workerV2Model", Model.SCRIBE.name).apply()
         home.prefs.model = Model.SCRIBE
         home.drawPage()
         home.selectPage(Page.DICTATE)
         assertNull(screen.find(drafts.first.text))
-        val provider = home.getString(R.string.compose_provider, "Groq")
+        val provider = home.getString(R.string.compose_provider, "Cloudflare Workers AI")
         assertTrue(screen.hasTextContaining(provider))
         assertTrue(screen.hasTextContaining("Cloudflare"))
         home.prefs.model = Model.TURBO

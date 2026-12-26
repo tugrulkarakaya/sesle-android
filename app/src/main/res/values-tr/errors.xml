@@ -5,7 +5,7 @@
     <string name="err_invalid_response">Yanıt okunamadı. Modeli ve bağlantını kontrol et.</string>
     <string name="err_unknown">İşlem tamamlanamadı. Tekrar dene.</string>
     <string name="err_rejected">İstek reddedildi. Anahtarını ve model ayarlarını kontrol et.</string>
-    <string name="err_worker_key">Worker erişim kodunu ve sağlayıcı anahtarını kontrol et.</string>
+    <string name="err_worker_key">Worker erişim kodunu kontrol et.</string>
     <string name="err_groq_key">Geçerli bir Groq API anahtarı gir.</string>
     <string name="err_openai_key">OpenAI anahtarını kontrol et. Anahtar sk- ile başlamalı.</string>
     <string name="err_gemini_key">Google AI Studio’dan aldığın Gemini anahtarını gir.</string>
@@ -17,7 +17,7 @@
     <string name="err_too_large">Daha kısa bir kayıtla dene.</string>
     <string name="err_rate_limit">Kullanım sınırı doldu. Kotanı kontrol et veya biraz bekle.</string>
     <string name="err_retry">Kullanım sınırı doldu. %1$d saniye sonra tekrar dene.</string>
-    <string name="err_worker_setup">Worker hazır değil. Sağlayıcı anahtarlarını kontrol et.</string>
+    <string name="err_worker_setup">Sesle Worker’ını güncelle ve AI bağlantısını kontrol et. Canlı mod ayrıca ElevenLabs anahtarı gerektirir.</string>
     <string name="err_busy">Hizmet şu an meşgul. Biraz sonra tekrar dene.</string>
     <string name="err_redirect">Yönlendirme engellendi. Bağlantı adresini kontrol et.</string>
     <string name="err_server">Sunucuya erişilemedi. Biraz sonra tekrar dene.</string>

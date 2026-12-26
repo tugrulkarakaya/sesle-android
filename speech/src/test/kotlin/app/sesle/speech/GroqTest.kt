@@ -77,9 +77,12 @@ class GroqTest {
         val transport = Transport { path, _, _, body ->
             assertEquals("models", path)
             assertNull(body)
-            JSONObject().put("data", JSONArray())
+            JSONObject().put("data", JSONArray().put(JSONObject().put("id", Model.TURBO.id)))
         }
         Groq(transport, key).verify()
+        assertEquals(SpeechIssue.MODEL_UNAVAILABLE, assertThrows(UserError::class.java) {
+            Groq(transport, key, Model.FULL).verify()
+        }.issue)
         assertThrows(UserError::class.java) { Groq(transport, "invalid\nheader").verify() }
     }
 }

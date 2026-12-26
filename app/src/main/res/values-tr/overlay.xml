@@ -1,6 +1,6 @@
 <resources>
     <string name="service">Sesle dikte baloncuğu</string>
-    <string name="service_description">Klavye açılınca mikrofonu gösterir. Kaydı sen başlatıp durdurursun. Ses seçtiğin yapay zekâ sağlayıcısına gider. Canlı modda ses kayıt sırasında gönderilir. Akıllı düzenleme için metin doğrudan bağlantıda aynı sağlayıcıya, Worker üzerinden ise Groq’a gider. Sesle sonucu etkin alana ekler. Mesaj göndermez.</string>
+    <string name="service_description">Klavye açılınca mikrofonu gösterir. Kaydı sen başlatıp durdurursun. Ses seçtiğin hizmete gider. Canlı modda ses kayıt sırasında gönderilir. Akıllı düzenleme metni aynı hizmete veya Worker üzerinden Workers AI’a gönderir. OpenRouter istekleri model sağlayıcılarına iletir. Sesle metni etkin alana ekler, mesaj göndermez.</string>
     <string name="sheet_close">Kapat</string>
     <string name="sheet_back">Geri</string>
     <string name="overlay_right">Sağa taşı</string>

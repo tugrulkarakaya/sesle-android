@@ -16,6 +16,7 @@ class RoutingTest {
             val request = transport.buildRequest("models", "test-credential", "", null)
             val url = when (provider) {
                 Provider.OPENAI -> "https://api.openai.com/v1/models"
+                Provider.OPENROUTER -> "https://openrouter.ai/api/v1/models"
                 Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/models"
                 Provider.GROQ -> "https://api.groq.com/openai/v1/models"
                 Provider.WORKER -> "$host/models"
@@ -34,8 +35,10 @@ class RoutingTest {
             val provider = adapter(model, Transport { _,_,_,_ -> error("Unexpected request") }, "fake")
             when (model.provider) {
                 Provider.OPENAI -> assertTrue(provider is OpenAI)
+                Provider.OPENROUTER -> assertTrue(provider is OpenRouter)
                 Provider.GEMINI -> assertTrue(provider is Gemini)
-                Provider.GROQ, Provider.WORKER -> assertTrue(provider is Groq)
+                Provider.GROQ -> assertTrue(provider is Groq)
+                Provider.WORKER -> assertTrue(provider is Worker)
             }
         }
     }

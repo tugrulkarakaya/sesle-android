@@ -163,7 +163,8 @@ class ComposeTest {
         )) {
             val error = assertThrows(UserError::class.java) { read(bad) }
             assertFalse(error.message!!.contains(speech))
-            assertTrue(error.issue == SpeechIssue.INVALID_RESPONSE || error.issue == SpeechIssue.TOO_LARGE)
+            if (bad.isEmpty()) assertEquals(SpeechIssue.INCOMPLETE, error.issue)
+            else assertTrue(error.issue == SpeechIssue.INVALID_RESPONSE || error.issue == SpeechIssue.TOO_LARGE)
         }
     }
 

@@ -2,6 +2,8 @@ package app.sesle
 
 import android.content.Context
 import app.sesle.speech.Model
+import app.sesle.speech.RouterRoute
+import app.sesle.speech.validRouterEditor
 import app.sesle.speech.Provider
 import app.sesle.speech.Style
 import app.sesle.speech.SpokenLanguage
@@ -9,6 +11,15 @@ import app.sesle.speech.validWorker
 import android.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
+
+internal data class RouterOptions(
+    val route: RouterRoute = RouterRoute.AUTO,
+    val editor: String = Model.OR_TURBO.editor
+)
+
+internal data class WritingRoute(
+    val model: Model, val worker: String?, val credentialVersion: String?, val router: RouterOptions?
+)
 
 /** The API credential is user-supplied. Only ciphertext and a fresh IV enter preferences. */
 class Preferences(context: Context) {
@@ -58,26 +69,53 @@ class Preferences(context: Context) {
         get() = settings.getFloat("height", .80f)
         set(value) { settings.edit().putFloat("height", value).apply() }
     var model: Model
-        get() = Model.entries.firstOrNull { it.name == settings.getString("model", null) } ?: Model.TURBO
+        get() = when (val name = settings.getString("model", null)) {
+            "OPENAI_MINI" -> Model.OPENAI_FULL
+            // Keep the saved Worker connection, but require v2 verification before the first upload.
+            "EDGE_TURBO", "EDGE_FULL" -> Model.CF_TURBO
+            else -> Model.entries.firstOrNull { it.name == name } ?: Model.TURBO
+        }
         set(value) { settings.edit().putString("model", value.name).apply() }
     val workerUrl get() = settings.getString("workerUrl", null)
     val hasKey get() = connected(model)
 
-    // Compare the connection locally without reading the credential. Replacing a key changes its IV.
+    internal val routerOptions get() = RouterOptions(
+        RouterRoute.entries.firstOrNull { it.name == settings.getString("routerRoute", null) } ?: RouterRoute.AUTO,
+        settings.getString("routerEditor", null)?.takeIf { validRouterEditor(it) } ?: Model.OR_TURBO.editor
+    )
+
+    // Revisions must not follow a change of editor, routing choice, key or Worker host.
     internal val writingRoute get() = model.let { selected ->
-        Triple(selected, workerUrl.takeIf { selected.worker }, settings.getString(selected.provider.slot.iv, null))
+        WritingRoute(selected, workerUrl.takeIf { selected.worker }, settings.getString(selected.provider.slot.iv, null),
+            if (selected.provider == Provider.OPENROUTER) routerOptions else null)
     }
-    fun connected(choice: Model) = connected(choice.provider)
+
+    internal val needsWorkerUpdate get() = connected(Provider.WORKER) && !settings.contains("workerV2Model")
+
+    fun connected(choice: Model) = connected(choice.provider) &&
+        (!choice.worker || settings.getString("workerV2Model", null) == choice.name)
     fun connected(provider: Provider) = settings.contains(provider.slot.secret) &&
         (provider != Provider.WORKER || workerUrl != null)
 
-    fun saveKey(provider: Provider, key: String, host: String?) {
+    // Never replay a saved Worker token to a different origin, even during verification.
+    internal fun canReuse(provider: Provider, host: String?): Boolean = connected(provider) && when (provider) {
+        Provider.WORKER -> host != null && host == workerUrl
+        Provider.OPENROUTER -> host == null
+        else -> false
+    }
+
+    internal fun saveVerified(choice: Model, key: String, host: String?, router: RouterOptions?, activate: Boolean) {
+        val provider = choice.provider
+        require((provider == Provider.OPENROUTER) == (router != null))
+        require(router == null || validRouterEditor(router.editor))
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, DeviceKeys.get(ALIAS))
         provider.associatedData(host)?.let { cipher.updateAAD(it) }
         val bytes = cipher.doFinal(key.toByteArray())
         val edit = settings.edit()
-        if (host != null) edit.putString("workerUrl", host)
+        if (host != null) edit.putString("workerUrl", host).putString("workerV2Model", choice.name)
+        if (router != null) edit.putString("routerRoute", router.route.name).putString("routerEditor", router.editor)
+        if (activate) edit.putString("model", choice.name)
         val slot = provider.slot
         check(edit.putString(slot.secret, Base64.encodeToString(bytes, Base64.NO_WRAP))
             .putString(slot.iv, Base64.encodeToString(cipher.iv, Base64.NO_WRAP)).commit())
@@ -95,7 +133,8 @@ class Preferences(context: Context) {
 
     fun forget(provider: Provider) {
         val edit = settings.edit().remove(provider.slot.secret).remove(provider.slot.iv)
-        if (provider == Provider.WORKER) edit.remove("workerUrl")
+        if (provider == Provider.WORKER) edit.remove("workerUrl").remove("workerV2Model")
+        if (provider == Provider.OPENROUTER) edit.remove("routerRoute").remove("routerEditor")
         edit.apply()
         if (Provider.entries.none { settings.contains(it.slot.secret) }) {
             runCatching { DeviceKeys.delete(ALIAS) }
@@ -111,6 +150,7 @@ private val Provider.slot get() = when (this) {
     Provider.GROQ -> KeySlot("secret", "iv")
     Provider.WORKER -> KeySlot("workerSecret", "workerIv")
     Provider.GEMINI -> KeySlot("geminiSecret", "geminiIv")
+    Provider.OPENROUTER -> KeySlot("routerSecret", "routerIv")
     Provider.OPENAI -> KeySlot("openaiSecret", "openaiIv")
 }
 

@@ -21,12 +21,11 @@
     <string name="choose_model">Choisir un modèle</string>
     <string name="groq_hint">Whisper Turbo et Whisper V3</string>
     <string name="google_hint">Flash-Lite et Flash</string>
-    <string name="openai_hint">GPT Transcribe et GPT-4o Mini</string>
-    <string name="worker_hint">Ton Worker · Groq, Workers AI ou ElevenLabs</string>
-    <string name="legacy_model">Ancien modèle · Retrait prévu le 26 février 2027</string>
+    <string name="openai_hint">GPT Transcribe · GPT-6 Luna</string>
+    <string name="worker_hint">Votre Worker · Workers AI ou ElevenLabs</string>
     <string name="stream_mode">Expérimental · Envoi pendant la dictée</string>
     <string name="editor_hint">Correction · %1$s</string>
-    <string name="worker_warning">Utilise uniquement un Worker que tu contrôles. Ajoute à ton Worker une clé ElevenLabs pour le mode Live et une clé Groq pour la correction.</string>
+    <string name="worker_warning">Utilisez votre propre Worker. Workers AI traite le texte. Seul le mode en direct nécessite une clé ElevenLabs.</string>
     <string name="choose">Sélectionner ce modèle</string>
     <string name="connect">Configurer la connexion</string>
     <string name="stored">Enregistrée sur cet appareil</string>

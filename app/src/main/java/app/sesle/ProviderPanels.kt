@@ -12,21 +12,24 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.sesle.speech.*
 
-internal val Model.editProvider get() = if (worker) Provider.GROQ.title else provider.title
+internal val Model.editProvider get() = if (worker) "Cloudflare Workers AI" else provider.title
 
 internal fun Model.notice(context: Context, cleanup: Boolean): String = with(context) {
     val route = when {
         this@notice == Model.LIVE -> getString(R.string.live_notice)
+        provider == Provider.OPENROUTER -> getString(R.string.router_notice)
         worker -> getString(R.string.worker_notice, title.substringBefore(" ·"))
         else -> getString(R.string.direct_notice, provider.title)
     }
-    if (cleanup) "$route " + getString(R.string.cleanup_notice, editProvider) else route
+    if (cleanup && provider != Provider.OPENROUTER)
+        "$route " + getString(R.string.cleanup_notice, editProvider) else route
 }
 
 private val Provider.defaultModel get() = when (this) {
     Provider.GROQ -> Model.TURBO
     Provider.GEMINI -> Model.GEMINI_LITE
     Provider.OPENAI -> Model.OPENAI_FULL
+    Provider.OPENROUTER -> Model.OR_TURBO
     Provider.WORKER -> Model.CF_TURBO
 }
 
@@ -34,16 +37,16 @@ private val Provider.introduction get() = when (this) {
     Provider.GROQ -> R.string.guide_groq
     Provider.GEMINI -> R.string.guide_gemini
     Provider.OPENAI -> R.string.guide_openai
+    Provider.OPENROUTER -> R.string.router_guide
     Provider.WORKER -> R.string.guide_worker
 }
 
 private val Model.description get() = when (this) {
-    Model.TURBO, Model.EDGE_TURBO -> R.string.guide_turbo
-    Model.FULL, Model.EDGE_FULL -> R.string.guide_full
+    Model.TURBO, Model.OR_TURBO -> R.string.guide_turbo
+    Model.FULL, Model.OR_FULL -> R.string.guide_full
     Model.GEMINI_LITE -> R.string.guide_lite
     Model.GEMINI_FLASH -> R.string.guide_flash
     Model.OPENAI_FULL -> R.string.guide_transcribe
-    Model.OPENAI_MINI -> R.string.legacy_model
     Model.CF_TURBO -> R.string.guide_cf
     Model.SCRIBE -> R.string.guide_scribe
     Model.LIVE -> R.string.stream_mode
@@ -53,6 +56,7 @@ private data class Mark(val image: Int, val color: Int, val tint: Int)
 
 private val Provider.mark get() = when (this) {
     Provider.GROQ -> Mark(R.drawable.provider_groq, 0xFFD14924.toInt(), 0xFFFFE7DD.toInt())
+    Provider.OPENROUTER -> Mark(R.drawable.provider_openrouter, 0xFF334C98.toInt(), 0xFFE7ECFF.toInt())
     Provider.OPENAI -> Mark(R.drawable.provider_openai, ink, mint)
     Provider.GEMINI -> Mark(R.drawable.provider_gemini, 0xFF5857BD.toInt(), 0xFFE9E9FF.toInt())
     Provider.WORKER -> Mark(R.drawable.provider_cloudflare, 0xFFAC570B.toInt(), 0xFFFFECCE.toInt())
@@ -110,11 +114,15 @@ private fun Panels.providerPicker(guided: Boolean): Unit =
                     Provider.GROQ -> R.string.groq_hint
                     Provider.GEMINI -> R.string.google_hint
                     Provider.OPENAI -> R.string.openai_hint
+                    Provider.OPENROUTER -> R.string.router_guide
                     Provider.WORKER -> R.string.worker_hint
                 })
             }
             put(pickerRow(provider.title, description, selected, mark = provider.mark) {
                 when {
+                    provider == Provider.OPENROUTER -> key(
+                        prefs.model.takeIf { it.provider == provider } ?: provider.defaultModel, back = here
+                    )
                     !guided || provider == Provider.WORKER -> chooseModel(provider, here)
                     prefs.connected(provider) -> activate(provider.defaultModel)
                     else -> key(provider.defaultModel, back = here)
@@ -136,7 +144,7 @@ private fun Panels.chooseModel(provider: Provider, back: () -> Unit): Unit = pan
     val here = { chooseModel(provider, back) }
     explain(getString(R.string.choose_model))
     for (choice in Model.entries.filter { it.provider == provider }) {
-        val selected = prefs.model == choice && prefs.connected(provider)
+        val selected = prefs.model == choice && prefs.connected(choice)
         put(pickerRow(choice.title, getString(choice.description), selected) {
             when {
                 selected -> close()
@@ -156,6 +164,7 @@ private fun Panels.chooseModel(provider: Provider, back: () -> Unit): Unit = pan
 private fun Panels.workerNotice(choice: Model, back: () -> Unit): Unit = panel(choice.title, back) {
     explain(choice.notice(home, prefs.cleanup))
     explain(getString(R.string.worker_warning))
+    if (prefs.needsWorkerUpdate) explain(getString(R.string.worker_upgrade))
     put(action(getString(if (prefs.connected(choice)) R.string.choose else R.string.connect)) {
         if (prefs.connected(choice)) activate(choice)
         else key(choice, back = { workerNotice(choice, back) })
@@ -170,6 +179,7 @@ internal fun Panels.connections(back: () -> Unit = ::close): Unit =
             val active = provider == prefs.model.provider
             val choice = if (active) prefs.model else provider.defaultModel
             val hint = when {
+                connected && active && !prefs.hasKey -> getString(R.string.worker_upgrade)
                 connected && active -> choice.title
                 connected -> getString(R.string.stored)
                 else -> getString(R.string.no_key)
@@ -181,7 +191,7 @@ internal fun Panels.connections(back: () -> Unit = ::close): Unit =
         put(prose(getString(R.string.guide_manage), dim, 14), top = 14)
     }
 
-private fun Context.input(title: String, placeholder: String, secret: Boolean) = EditText(this).apply {
+internal fun Context.providerInput(title: String, placeholder: String, secret: Boolean) = EditText(this).apply {
     inputType = InputType.TYPE_CLASS_TEXT or if (secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_URI
     isSingleLine = true
     isSaveEnabled = false
@@ -202,9 +212,11 @@ private fun Context.input(title: String, placeholder: String, secret: Boolean) =
 }
 
 /** Model changes happen inside the same form so pasted secrets never enter a navigation argument. */
-private fun Context.modelControl(initial: Model, update: (Model) -> Unit): LinearLayout = column().apply {
-    val description = getString(R.string.guide_change)
-    val title = label(initial.title, 15, ink, true)
+internal fun <T> Context.choiceControl(
+    initial: T, values: List<T>, description: String, name: (T) -> String,
+    detail: (T) -> String, update: (T) -> Unit
+): LinearLayout = column().apply {
+    val title = label(name(initial), 15, ink, true)
     val arrow = icon(R.drawable.down, dim)
     val options = column().apply { visibility = View.GONE }
     fun expand(open: Boolean) {
@@ -220,19 +232,19 @@ private fun Context.modelControl(initial: Model, update: (Model) -> Unit): Linea
             put(label(description, 14, green), top = 4)
         }, 0, weight = 1f)
         put(arrow, 20, 20, left = 8)
-        contentDescription = "${initial.title}. $description"
+        contentDescription = "${name(initial)}. $description"
         press(16) { expand(options.visibility != View.VISIBLE) }
     }
     put(button)
-    fun choices(selected: Model) {
+    fun choices(selected: T) {
         options.removeAllViews()
-        for (model in Model.entries.filter { it.provider == initial.provider }) {
-            options.put(pickerRow(model.title, getString(model.description), selected == model) {
-                title.text = model.title
-                button.contentDescription = "${model.title}. $description"
+        for (item in values) {
+            options.put(pickerRow(name(item), detail(item), selected == item) {
+                title.text = name(item)
+                button.contentDescription = "${name(item)}. $description"
                 expand(false)
-                choices(model)
-                update(model)
+                choices(item)
+                update(item)
             }, top = 6)
         }
     }
@@ -251,10 +263,16 @@ internal fun Panels.key(
     val heading = if (worker) getString(R.string.worker_label) else getString(R.string.key_label, provider.title)
     panel(heading, back) { dialog ->
         var model = choice
-        val modelControl = if (activate && !worker) home.modelControl(choice) { model = it } else null
-        val host = home.input(getString(R.string.worker_url), "https://sesle.example.workers.dev", false)
+        val models = Model.entries.filter { it.provider == provider }
+        val modelControl = if (activate && !worker && models.size > 1) home.choiceControl(
+            choice, models, getString(R.string.guide_change),
+            { it.title }, { getString(it.description) }
+        ) { model = it } else null
+        val router = if (provider == Provider.OPENROUTER) RouterControls(home, prefs.routerOptions) else null
+        val host = home.providerInput(getString(R.string.worker_url), "https://sesle.example.workers.dev", false)
         val info = when (provider) {
             Provider.OPENAI -> R.string.openai_billing
+            Provider.OPENROUTER -> R.string.router_billing
             Provider.GEMINI -> R.string.gemini_billing
             Provider.GROQ -> R.string.groq_billing
             Provider.WORKER -> R.string.worker_instructions
@@ -288,7 +306,12 @@ internal fun Panels.key(
         }
         val name = if (worker) "SESLE_TOKEN" else getString(R.string.key_label, provider.title)
         put(label(name, 14, ink, true), top = 16)
-        val field = home.input(name, if (worker) "SESLE_TOKEN" else getString(R.string.show_key_hint), true)
+        val hint = when {
+            prefs.canReuse(provider, if (worker) prefs.workerUrl else null) -> getString(R.string.key_reuse)
+            worker -> "SESLE_TOKEN"
+            else -> getString(R.string.show_key_hint)
+        }
+        val field = home.providerInput(name, hint, true)
         put(field, top = 7)
         val feedback = prose("", rust, 14).apply {
             background = shape(0xFFFFE9E1.toInt(), 13)
@@ -298,6 +321,11 @@ internal fun Panels.key(
         }
         put(feedback, top = 8)
         if (modelControl != null) put(modelControl, top = 12)
+        if (provider == Provider.OPENAI) {
+            put(label(choice.title, 15, ink, true), top = 14)
+            put(prose(getString(R.string.editor_hint, "GPT-6 Luna"), dim, 14), top = 4)
+        }
+        if (router != null) put(router.view, top = 8)
         var request: SpeechSession? = null
         dialog.setOnDismissListener {
             request?.cancel()
@@ -316,6 +344,7 @@ internal fun Panels.key(
             save.alpha = if (pending) .78f else 1f
             field.isEnabled = !pending
             modelControl?.visibility = if (pending) View.GONE else View.VISIBLE
+            router?.view?.visibility = if (pending) View.GONE else View.VISIBLE
             save.text = getString(if (pending) R.string.checking else R.string.verify)
         }
         val target = if (worker) "Cloudflare Worker" else provider.title
@@ -328,12 +357,20 @@ internal fun Panels.key(
                 0, weight = 1f, left = if (childCount == 0) 0 else 8)
         }, top = 14)
         save = action(getString(R.string.verify)) {
-            val key = field.text.toString().trim()
+            val entered = field.text.toString().trim()
             val url = if (worker) host.text.toString().trim().trimEnd('/') else null
             if (url != null && !validWorker(url)) return@action warn(getString(R.string.need_host))
-            if (key.isBlank()) return@action warn(getString(R.string.need_key, provider.title))
+            val key = if (entered.isNotEmpty()) entered else {
+                if (!prefs.canReuse(provider, url)) return@action warn(getString(R.string.need_key, provider.title))
+                runCatching { prefs.readKey(provider, url) }.getOrNull()
+                    ?: return@action warn(getString(R.string.need_key, provider.title))
+            }
             val selected = model
-            val session = SpeechSession(selected, url)
+            val options = router?.options
+            if (options != null && !validRouterEditor(options.editor))
+                return@action warn(getString(R.string.router_id_error))
+            val session = if (options != null) SpeechSession(selected, url, options.route, options.editor)
+                else SpeechSession(selected, url)
             request = session
             feedback.visibility = View.GONE
             busy(true)
@@ -344,10 +381,9 @@ internal fun Panels.key(
                 } catch (e: Exception) { home.errorLabel(e) }
                 home.runOnUiThread {
                     if (current(dialog)) {
-                        val message = error ?: runCatching { prefs.saveKey(provider, key, url); null }
+                        val message = error ?: runCatching { prefs.saveVerified(selected, key, url, options, activate); null }
                             .getOrElse { getString(R.string.store_failed) }
                         if (message == null) {
-                            if (activate) prefs.model = selected
                             home.resetError()
                             after()
                             toast(getString(R.string.connected))
@@ -363,7 +399,7 @@ internal fun Panels.key(
             if (action == EditorInfo.IME_ACTION_DONE && save.isEnabled) save.performClick() else false
         }
         put(save, top = 14)
-        if (prefs.connected(choice)) put(action(getString(R.string.remove), true) {
+        if (prefs.connected(provider)) put(action(getString(R.string.remove), true) {
             val returnToKey = { key(model, activate, back, after) }
             panel(getString(R.string.remove), returnToKey) {
                 explain(getString(R.string.remove_confirm, provider.title))

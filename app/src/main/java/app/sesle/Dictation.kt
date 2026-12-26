@@ -50,12 +50,12 @@ class Dictation(
 
     val composing: Boolean get() = current?.writing == true
 
-    private class Session(val host: String?, model: Model, compose: Boolean) {
+    private class Session(val host: String?, model: Model, compose: Boolean, router: RouterOptions) {
         @Volatile var writing = compose
         var captured = false
         @Volatile var stop = false
         @Volatile var cancelled = false
-        val speech = SpeechSession(model, host)
+        val speech = SpeechSession(model, host, router.route, router.editor)
         @Volatile var stoppedAt = 0L
         var duration = 0
     }
@@ -80,7 +80,7 @@ class Dictation(
         val host = if (model.worker) prefs.workerUrl ?: return listener.failed(context.getString(R.string.err_worker_address)) else null
         if (host != null && !validWorker(host)) return listener.failed(context.getString(R.string.err_worker_address))
         val route = prefs.writingRoute
-        val session = Session(host, model, compose)
+        val session = Session(host, model, compose, route.router ?: RouterOptions())
         val language = prefs.spokenLanguage
         val clean = prefs.cleanup
         val style = prefs.styleFor(packageName)

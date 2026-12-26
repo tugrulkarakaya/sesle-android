@@ -1,6 +1,6 @@
 <resources>
     <string name="service">Bulle de dictée Sesle</string>
-    <string name="service_description">Affiche un micro quand le clavier s’ouvre. Vous contrôlez l’enregistrement. L’audio est envoyé au fournisseur d’IA choisi, dès l’enregistrement en mode Live. Pour la correction intelligente, le texte est envoyé au même fournisseur en connexion directe ou à Groq via votre Worker. Sesle insère le résultat dans le champ actif et n’envoie aucun message.</string>
+    <string name="service_description">Affiche un micro à l’ouverture du clavier. Vous contrôlez l’enregistrement. Le service choisi reçoit le son, pendant l’enregistrement en mode direct. La correction intelligente envoie le texte à ce service ou à Workers AI via votre Worker. OpenRouter transmet les requêtes aux fournisseurs de modèles. Sesle insère le texte dans le champ actif sans envoyer de messages.</string>
     <string name="sheet_close">Fermer</string>
     <string name="sheet_back">Retour</string>
     <string name="overlay_right">Déplacer vers la droite</string>

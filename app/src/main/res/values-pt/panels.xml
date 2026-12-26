@@ -21,12 +21,11 @@
     <string name="choose_model">Escolha um modelo</string>
     <string name="groq_hint">Whisper Turbo e Whisper V3</string>
     <string name="google_hint">Flash-Lite e Flash</string>
-    <string name="openai_hint">GPT Transcribe e GPT-4o Mini</string>
-    <string name="worker_hint">Seu Worker · Groq, Workers AI ou ElevenLabs</string>
-    <string name="legacy_model">Versão anterior · Desativação prevista para 26 de fevereiro de 2027</string>
+    <string name="openai_hint">GPT Transcribe · GPT-6 Luna</string>
+    <string name="worker_hint">Seu Worker · Workers AI ou ElevenLabs</string>
     <string name="stream_mode">Experimental · Transmissão enquanto você fala</string>
     <string name="editor_hint">Editor · %1$s</string>
-    <string name="worker_warning">Use apenas um Worker sob seu controle. Configure nele uma chave da ElevenLabs para usar o modo Live e uma chave da Groq para a edição.</string>
+    <string name="worker_warning">Use seu próprio Worker. O Workers AI edita o texto. Apenas o modo ao vivo exige uma chave da ElevenLabs.</string>
     <string name="choose">Selecionar modelo</string>
     <string name="connect">Configurar conexão</string>
     <string name="stored">Salvo neste dispositivo</string>

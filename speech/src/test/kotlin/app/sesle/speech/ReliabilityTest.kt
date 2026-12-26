@@ -31,18 +31,44 @@ class ReliabilityTest {
         }
     }
 
+    @Test fun workerOnlyReceivesItsOwnEditorAndMessages() {
+        for (model in Model.entries.filter { it.worker }) {
+            val client = adapter(model, Transport { path, _, _, bytes ->
+                assertEquals("chat/completions", path)
+                val request = JSONObject(String(requireNotNull(bytes)))
+                assertEquals(2, request.length())
+                assertEquals("@cf/openai/gpt-oss-20b", request.getString("model"))
+                assertEquals(2, request.getJSONArray("messages").length())
+                JSONObject("""{"choices":[{"finish_reason":"stop","message":{"content":"Output"}}]}""")
+            }, "x".repeat(32))
+            assertEquals("Output", client.revise("Input", "Instructions"))
+            assertEquals("Output", client.draft("Input", "Instructions"))
+        }
+    }
+
     @Test fun workerMustIdentifyItselfBeforeSaving() {
         val reply = JSONObject().put("data", JSONArray())
-        val worker = Groq(Transport { _, _, _, _ -> reply }, "x".repeat(32), Model.SCRIBE)
+        val worker = Worker(Transport { _, _, _, _ -> reply }, "x".repeat(32), Model.SCRIBE)
         assertThrows(UserError::class.java) { worker.verify() }
+        val supported = reply.getJSONArray("data")
+        supported.put(JSONObject().put("id", Model.SCRIBE.id))
         reply.put("sesle", 1)
+        assertThrows(UserError::class.java) { worker.verify() }
+        reply.put("sesle", 2).put("editor", "openai/gpt-oss-20b")
+        assertThrows(UserError::class.java) { worker.verify() }
+        reply.put("editor", "@cf/openai/gpt-oss-20b")
         worker.verify()
+        val live = Worker(Transport { _, _, _, _ -> reply }, "x".repeat(32), Model.LIVE)
+        val unsupported = assertThrows(UserError::class.java) { live.verify() }
+        assertEquals(SpeechIssue.MODEL_UNAVAILABLE, unsupported.issue)
+        supported.put(JSONObject().put("id", "scribe_v3_live"))
+        live.verify()
     }
 
     @Test fun providerSecretsDoNotReachWorker() {
         for (prefix in listOf("gsk_", "sk_", "sk-", "bad\n")) {
             assertThrows(UserError::class.java) {
-                Groq(Transport { _, _, _, _ -> error("Should not send") }, prefix + "x".repeat(32), Model.LIVE)
+                Worker(Transport { _, _, _, _ -> error("Should not send") }, prefix + "x".repeat(32), Model.LIVE)
                     .verify()
             }
         }

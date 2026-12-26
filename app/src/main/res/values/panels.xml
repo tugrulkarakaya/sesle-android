@@ -21,12 +21,11 @@
     <string name="choose_model">Choose a model</string>
     <string name="groq_hint">Whisper Turbo and Whisper V3</string>
     <string name="google_hint">Flash-Lite and Flash</string>
-    <string name="openai_hint">GPT Transcribe and GPT-4o Mini</string>
-    <string name="worker_hint">Your Worker · Groq, Workers AI or ElevenLabs</string>
-    <string name="legacy_model">Legacy · Scheduled to retire on 26 February 2027</string>
+    <string name="openai_hint">GPT Transcribe · GPT-6 Luna</string>
+    <string name="worker_hint">Your Worker · Workers AI or ElevenLabs</string>
     <string name="stream_mode">Experimental · Stream while speaking</string>
     <string name="editor_hint">Editor · %1$s</string>
-    <string name="worker_warning">Only use a Worker you control. Live needs an ElevenLabs key on the Worker. Editing requires a Groq key on the Worker.</string>
+    <string name="worker_warning">Use a Worker you control. Workers AI handles writing. Only Live needs an ElevenLabs key.</string>
     <string name="choose">Select model</string>
     <string name="connect">Set up connection</string>
     <string name="stored">Saved on this device</string>
@@ -38,7 +37,7 @@
     <string name="openai_billing">OpenAI API billing is separate from ChatGPT subscriptions. Check your API credit and limits.</string>
     <string name="gemini_billing">Use a Gemini API key from Google AI Studio. Depending on your plan and region, Google may use free-tier content to improve its products.</string>
     <string name="groq_billing">Create an API key in the Groq console. Copy it and paste it here.</string>
-    <string name="get_key">Get a %1$s key ↗</string>
+    <string name="get_key">Get %1$s key ↗</string>
     <string name="show_key_hint">Paste your key</string>
     <string name="need_key">Enter your %1$s key or access token.</string>
     <string name="need_host">Enter an HTTPS Worker address without a path.</string>

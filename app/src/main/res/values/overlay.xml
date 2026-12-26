@@ -1,6 +1,6 @@
 <resources>
     <string name="service">Sesle dictation bubble</string>
-    <string name="service_description">Shows a microphone when the keyboard opens. You control recording. Audio goes to your selected AI provider, during recording in Live mode. For smart editing the transcript goes to the same provider with a direct connection or to Groq via your Worker. Sesle inserts the result into the active field. It never sends messages.</string>
+    <string name="service_description">Shows a microphone when the keyboard opens. You control recording. Audio goes to the selected service, during recording in Live mode. Smart editing sends text to that service or to Workers AI via your Worker. OpenRouter forwards requests to model providers. Sesle inserts text into the active field and never sends messages.</string>
     <string name="sheet_close">Close</string>
     <string name="sheet_back">Back</string>
     <string name="overlay_right">Move right</string>

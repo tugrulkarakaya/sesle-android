@@ -1,6 +1,6 @@
 <resources>
     <string name="service">Sesle-Diktierblase</string>
-    <string name="service_description">Zeigt ein Mikrofon an, wenn sich die Tastatur öffnet. Du steuerst die Aufnahme. Der Ton geht an deinen KI-Anbieter, im Live-Modus schon während der Aufnahme. Zur intelligenten Bearbeitung geht der Text bei direkter Verbindung an denselben Anbieter, über deinen Worker an Groq. Sesle fügt das Ergebnis ins aktive Feld ein und sendet keine Nachrichten.</string>
+    <string name="service_description">Zeigt beim Öffnen der Tastatur ein Mikrofon an. Du steuerst die Aufnahme. Audio geht an den gewählten Dienst, im Live-Modus schon während der Aufnahme. Die intelligente Bearbeitung sendet Text an diesen Dienst oder über deinen Worker an Workers AI. OpenRouter leitet Anfragen an Modellanbieter weiter. Sesle fügt Text ins aktive Feld ein und sendet keine Nachrichten.</string>
     <string name="sheet_close">Schließen</string>
     <string name="sheet_back">Zurück</string>
     <string name="overlay_right">Nach rechts</string>

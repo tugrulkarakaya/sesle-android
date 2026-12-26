@@ -1,121 +1,165 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {handle} from './index.mjs'
-const env={SESLE_TOKEN:'a'.repeat(40),GROQ_KEY:'private',ELEVENLABS_KEY:'private2'}
+
+const whisper='@cf/openai/whisper-large-v3-turbo'
+const scribe='elevenlabs/scribe-v3'
+const editor='@cf/openai/gpt-oss-20b'
+const env={SESLE_TOKEN:'a'.repeat(40),ELEVENLABS_KEY:'live-test',AI:{run:async()=>assert.fail('Unexpected inference')}}
 const headers={Authorization:'Bearer '+env.SESLE_TOKEN}
-const base='https://example.org'
-function upload(model, language, bytes=15677){
+const base='https://example.invalid'
+const models=()=>new Request(base+'/models',{headers})
+const live=(lang)=>new Request(base+'/live'+(lang?'?language='+lang:''),{headers:{...headers,Upgrade:'websocket'}})
+function upload(model, language, bytes=15677, value=0){
   const body=new FormData()
-  body.set('file',new Blob([new Uint8Array(bytes)],{type:'audio/wav'}),'a.wav')
+  body.set('file',new Blob([new Uint8Array(bytes).fill(value)],{type:'audio/wav'}),'a.wav')
   body.set('model',model)
   if(language) body.set('language',language)
   return new Request(base+'/audio/transcriptions',{method:'POST',body,headers:{...headers,'Content-Length':String(bytes+500)}})
 }
-test('denies unauthorized requests and unknown models',async()=>{
- assert.equal((await handle(new Request(base+'/models'),env)).status,401)
- assert.equal((await handle(upload('other'),env)).status,400)
-})
-test('WebSocket upgrade uses only the ElevenLabs credential and fixed endpoint',async()=>{
- const res=await handle(new Request(base+'/live',{headers:{...headers,Upgrade:'websocket'}}),env,async(url,options)=>{
-  assert.equal(new URL(url).hostname,'api.elevenlabs.io')
-  assert.equal(new URL(url).searchParams.get('model_id'),'scribe_v3_live')
-  assert.equal(new URL(url).searchParams.get('multilang_mode'),'true')
-  assert.deepEqual(options.headers,{Upgrade:'websocket','xi-api-key':'private2'})
-  return {status:101}
- })
- assert.equal(res.status,101)
-})
-test('Live, transcription and editing reject upstream redirects without following or relaying them',async()=>{
- const body=JSON.stringify({messages:[{content:'Compose'},{content:'Write a note'}]})
- const chat=()=>new Request(base+'/chat/completions',{method:'POST',body,headers:{...headers,
-   'Content-Length':String(Buffer.byteLength(body)),'Content-Type':'application/json'}})
- const live=()=>new Request(base+'/live',{headers:{...headers,Upgrade:'websocket'}})
- for(const makeRequest of [live,()=>upload('whisper-large-v3'),chat]){
-  for(const status of [301,302,303,307,308]){
-   let calls=0
-   const res=await handle(makeRequest(),env,async(url,opts)=>{
-    calls++
-    assert.equal(opts.redirect,'manual')
-    assert.equal(new URL(url).hostname,makeRequest===live?'api.elevenlabs.io':'api.groq.com')
-    return new Response('private',{status,headers:{Location:'https://redirect.invalid/'}})
-   })
-   assert.equal(calls,1)
-   assert.equal(res.status,502)
-   assert.equal(res.headers.get('Location'),null)
-   assert.equal(await res.text(),'')
+function chat(text='Write a note',overrides={}){
+  const body=JSON.stringify({messages:[{role:'system',content:'Compose'},{role:'user',content:text}],...overrides})
+  return new Request(base+'/chat/completions',{method:'POST',body,headers:{...headers,
+    'Content-Length':String(Buffer.byteLength(body)),'Content-Type':'application/json'}})
+}
+const message=(text='Draft')=>({type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text}]})
+const final={status:'completed',output:[message()]}
+function fixture(response){
+  const calls=[]
+  const AI={run:async(...args)=>{calls.push(args); return response}}
+  return {calls,request:req=>handle(req,{...env,AI})}
+}
+async function empty(res,status){
+  assert.equal(res.status,status)
+  assert.equal(res.headers.get('Cache-Control'),'no-store')
+  assert.equal(res.headers.get('Location'),null)
+  assert.equal(await res.text(),'')
+}
+
+test('v2 advertises only supported speech models and a single editor, without running inference',async()=>{
+  await empty(await handle(new Request(base+'/models'),env),401)
+  await empty(await handle(models(),{...env,SESLE_TOKEN:'short'}),401)
+  for(const req of [models(),chat(),upload(whisper),live()]) await empty(await handle(req,{...env,AI:undefined}),503)
+  for(const enabled of [false,true]){
+    const {calls,request}=fixture(null)
+    const data=(enabled?[whisper,scribe,'scribe_v3_live']:[whisper,scribe]).map(id=>({id}))
+    const res=enabled?await request(models()):await handle(models(),{...env,ELEVENLABS_KEY:''})
+    assert.deepEqual(await res.json(),{sesle:2,editor,data})
+    assert.equal(calls.length,0)
   }
- }
 })
-test('30 independent requests stay separate, no queue or batch submission',async()=>{
- const requests=Array.from({length:30},(_,n)=>handle(upload(n%2?'whisper-large-v3':'whisper-large-v3-turbo'),env,async (url,opts)=>{
-  assert.equal(url,'https://api.groq.com/openai/v1/audio/transcriptions')
-  assert.equal(opts.body.get('model'),n%2?'whisper-large-v3':'whisper-large-v3-turbo')
-  assert.equal(opts.headers.Authorization,'Bearer private')
-  return Response.json({text:String(n)})
- }))
- for(const [i,res] of (await Promise.all(requests)).entries()) assert.equal((await res.json()).text,String(i))
+test('unsupported routes and old speech model IDs never call inference',async()=>{
+  const {calls,request}=fixture(null)
+  for(const id of ['other','whisper-large-v3','whisper-large-v3-turbo','scribe_v3_live',editor])
+    await empty(await request(upload(id)),400)
+  await empty(await request(new Request(base+'/other',{headers})),404)
+  await empty(await request(upload(whisper,'invalid')),400)
+  await empty(await request(live('invalid')),400)
+  assert.equal(calls.length,0)
 })
-test('Cloudflare models receive audio in their native formats',async()=>{
- for(const model of ['@cf/openai/whisper-large-v3-turbo','elevenlabs/scribe-v3']){
+test('Live uses only the dedicated credential, fixed host and manual redirects',async()=>{
+  await empty(await handle(live(),{...env,ELEVENLABS_KEY:''}),503)
+  await empty(await handle(new Request(base+'/live',{headers}),env),426)
+  for(const status of [101,301,302,303,307,308,403]){
+    const calls=[]
+    const result=await handle(live(),env,async(url,opts)=>{
+      calls.push([new URL(url),opts])
+      return status===101?{status}:new Response('private',{status,headers:{Location:'https://redirect.invalid/'}})
+    })
+    assert.equal(calls.length,1)
+    const [[url,opts]]=calls
+    assert.equal(url.origin+url.pathname,'https://api.elevenlabs.io/v1/speech-to-text/realtime')
+    assert.equal(url.searchParams.get('model_id'),'scribe_v3_live')
+    assert.equal(url.searchParams.get('multilang_mode'),'true')
+    assert.deepEqual(opts,{headers:{Upgrade:'websocket','xi-api-key':'live-test'},redirect:'manual'})
+    if(status===101) assert.equal(result.status,101)
+    else await empty(result,status===403?403:502)
+  }
+})
+test('30 concurrent uploads stay separate and return only the corresponding transcript',async()=>{
   const AI={run:async(id,input)=>{
-    assert.equal(id,model)
-    const b64=id.startsWith('@')?input.audio:input.file.split(',')[1]
-    assert.equal(Buffer.from(b64,'base64').length,15677)
-    return {text:'sample'}
+    const bytes=Buffer.from(id===whisper?input.audio:input.file.split(',')[1],'base64')
+    return {text:String(bytes[0]),segments:['sensitive']}
   }}
-  assert.equal((await (await handle(upload(model),{...env,AI})).json()).text,'sample')
- }
+  const requests=Array.from({length:30},(_,n)=>handle(upload(n%2?whisper:scribe,null,15677,n),{...env,AI}))
+  for(const [i,res] of (await Promise.all(requests)).entries()) assert.deepEqual(await res.json(),{text:String(i)})
 })
-test('Turkish Live forces one language and skips mixed mode',async()=>{
- await handle(new Request(base+'/live?language=tr',{headers:{...headers,Upgrade:'websocket'}}),env,async url=>{
-  const params = new URL(url).searchParams
-  assert.equal(params.get('language_code'),'tr')
-  assert.equal(params.has('multilang_mode'),false)
-  return {status:101}
- })
+test('both audio bindings accept native formats and final result envelopes, including silence',async()=>{
+  const data=Buffer.alloc(15677).toString('base64')
+  for(const [id,input,output] of [
+    [whisper,{audio:data,task:'transcribe'},{text:'sample'}],
+    [scribe,{file:'data:audio/wav;base64,'+data,tag_audio_events:false,diarize:false,timestamps_granularity:'none'},
+      {state:'Completed',result:{text:'sample'}}]
+  ]){
+    const {calls,request}=fixture(output)
+    assert.deepEqual(await (await request(upload(id))).json(),{text:'sample'})
+    assert.deepEqual(calls,[[id,input,{rejectIfBusy:true}]])
+  }
+  assert.deepEqual(await (await fixture({text:''}).request(upload(whisper))).json(),{text:''})
+  for(const value of [{state:'Pending',result:{text:'partial'}},{success:false,text:'partial'},{text:1},null])
+    await empty(await fixture(value).request(upload(scribe)),502)
 })
-test('language hints reach Groq, Workers AI, Scribe and Live',async()=>{
- for (const lang of ['en','tr','es','de','fr','pt','it','nl','ar','ru','hi','ja','ko','zh',
-  'pl', 'sv', 'no', 'da', 'fi', 'el', 'cs', 'hu', 'ro', 'uk', 'bg', 'hr', 'sr', 'sk', 'ca', 'he', 'id', 'ms', 'vi', 'th', 'ta', 'ur']) {
-  const AI={run: async (id,body)=>{
-    assert.equal(id.startsWith('@cf') ? body.language : body.language_code,lang)
-    return {text:'ok'}
-  }}
-  for (const id of ['@cf/openai/whisper-large-v3-turbo','elevenlabs/scribe-v3'])
-    assert.equal((await handle(upload(id,lang),{...env,AI})).status,200)
-  await handle(upload('whisper-large-v3',lang),env,async (url,opts)=>{
-    assert.equal(opts.body.get('language'),lang)
-    return Response.json({text:'ok'})
-  })
-  const req=new Request(base+'/live?language='+lang,{headers:{...headers,Upgrade:'websocket'}})
-  const res=await handle(req,env,async url=>{
-    assert.equal(new URL(url).searchParams.get('language_code'),lang)
-    return {status:101}
-  })
-  assert.equal(res.status,101)
- }
- assert.equal((await handle(upload('whisper-large-v3','invalid'),env)).status,400)
+test('all 36 manual hints reach Whisper, Scribe and Live',async()=>{
+  for(const lang of ['en','tr','es','de','fr','pt','it','nl','ar','ru','hi','ja','ko','zh',
+    'pl','sv','no','da','fi','el','cs','hu','ro','uk','bg','hr','sr','sk','ca','he','id','ms','vi','th','ta','ur']){
+    const {calls,request}=fixture({text:'ok'})
+    for(const id of [whisper,scribe]) assert.equal((await request(upload(id,lang))).status,200)
+    assert.equal(calls[0][1].language,lang)
+    assert.equal(calls[1][1].language_code,lang)
+    let params
+    assert.equal((await handle(live(lang),env,async url=>{params=new URL(url).searchParams;return {status:101}})).status,101)
+    assert.equal(params.get('language_code'),lang)
+    assert.equal(params.has('multilang_mode'),false)
+  }
 })
-test('five minute WAV accepted and larger recordings rejected before forwarding',async()=>{
- const limit=44+300*16000*2
- const res=await handle(upload('whisper-large-v3','tr',limit),env,async (_,opts)=>{
-   assert.equal(opts.body.get('file').size,limit)
-   return Response.json({text:'okay'})
- })
- assert.equal(res.status,200)
- const reject=()=>assert.fail('oversize requests must stay local')
- assert.equal((await handle(upload('whisper-large-v3','tr',limit+2),env,reject)).status,413)
- assert.equal((await handle(upload('@cf/openai/whisper-large-v3-turbo','tr',limit+10000),env,reject)).status,413)
+test('five minutes of PCM WAV fit, oversized requests are rejected before inference',async()=>{
+  const limit=44+300*16000*2
+  const {calls,request}=fixture({text:'ok'})
+  assert.equal((await request(upload(whisper,'tr',limit))).status,200)
+  assert.equal(Buffer.from(calls[0][1].audio,'base64').length,limit)
+  await empty(await request(upload(whisper,'tr',limit+2)),413)
+  await empty(await request(upload(scribe,null,limit+10000)),413)
+  assert.equal(calls.length,1)
 })
-test('editing budgets are bounded and follow transcript length',async()=>{
- for(const [count,budget] of [[35,2048],[1600,4096],[22000,8192],[32769,null]]){
-  const body=JSON.stringify({messages:[{content:'cleanup'},{content:'あ'.repeat(count)}]})
-  const req=new Request(base+'/chat/completions',{method:'POST',headers:{...headers,
-    'Content-Length':String(Buffer.byteLength(body)), 'Content-Type':'application/json'},body})
-  const res=await handle(req,env,async(_,opts)=>{
-    assert.equal(JSON.parse(opts.body).max_completion_tokens,budget)
-    return Response.json({})
-  })
-  assert.equal(res.status,budget ? 200 : 400)
- }
+test('Responses request uses a fixed editor, no tools and bounded output, even for custom client options',async()=>{
+  for(const [count,budget] of [[35,2048],[1600,4096],[22000,8192],[32768,8192]]){
+    const {calls,request}=fixture(final)
+    const input='あ'.repeat(count)
+    const res=await request(chat(input,{model:'custom',tools:[{}],stream:true,max_output_tokens:999999}))
+    assert.deepEqual(calls,[[editor,{instructions:'Compose',input,stream:false,reasoning:{effort:'low'},
+      max_output_tokens:budget,temperature:0.1},{rejectIfBusy:true}]])
+    assert.deepEqual(await res.json(),{choices:[{message:{role:'assistant',content:'Draft'},finish_reason:'stop'}]})
+  }
+  const {calls,request}=fixture(null)
+  for(const req of [chat(' '),chat('a'.repeat(32769)),chat('',{messages:[]}),chat('',{messages:[{},{}]})])
+    await empty(await request(req),400)
+  await empty(await request(chat('a'.repeat(131072))),413)
+  assert.equal(calls.length,0)
+})
+test('only the completed assistant text reaches the client, with JSON drafts and line breaks intact',async()=>{
+  const text='{"drafts":[{"language":"en","text":"Good morning!"}]}'
+  const parts=[text.slice(0,10),text.slice(10)].map(text=>({type:'output_text',text}))
+  const output=[{type:'reasoning',summary:[{text:'private'}]},{...message(),content:parts}]
+  for(const value of [{status:'completed',output,output_text:'ignore'}, {state:'Completed',result:{output}},
+    {status:'completed',output_text:text},{status:'completed',output:[message('Summary\n- Action')]}]){
+    const res=await fixture(value).request(chat())
+    const expected=value.output?.[0].type==='message'?'Summary\n- Action':text
+    assert.deepEqual(await res.json(),{choices:[{message:{role:'assistant',content:expected},finish_reason:'stop'}]})
+  }
+})
+test('partial, refused, malformed or non-text Responses never leak or appear successful',async()=>{
+  for(const value of [null,{},{...final,status:'incomplete'},{...final,status:'queued'},{...final,error:{message:'private'}},
+    {...final,incomplete_details:{reason:'max_output_tokens'}},{state:'Pending',result:final},
+    {output:[{type:'reasoning',status:'incomplete'},message()]},{output:[{type:'reasoning',text:'private'}]},{output:[message(),message()]},
+    {output:[{...message(),role:'user'}]},{output:[{...message(),status:'incomplete'}]},
+    {output:[message(),{type:'function_call'}]},{output:[{...message(),content:[{type:'refusal'}]}]},
+    {output:[message('<think>private</think>')]},{output:[message('<|channel|>analysis')]},
+    {output:[message('  ')]},{output:[message('a'.repeat(32769))]},{output_text:'missing completion status'}])
+    await empty(await fixture(value).request(chat()),502)
+})
+test('binding exceptions expose only safe status codes',async()=>{
+  for(const [failure,status] of [[{code:3040},429],[{code:3036},429],[{httpStatusCode:403},403],[{status:503},503],[{},502]]){
+    const AI={run:async()=>{throw Object.assign(new Error('sensitive upstream details'),failure)}}
+    for(const req of [chat(),upload(whisper)]) await empty(await handle(req,{...env,AI}),status)
+  }
 })

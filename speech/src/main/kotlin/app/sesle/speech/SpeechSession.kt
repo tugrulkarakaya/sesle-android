@@ -1,7 +1,12 @@
 package app.sesle.speech
 
 /** One recording or verification. The provider and host are fixed for the entire session. */
-class SpeechSession(private val model: Model, private val workerHost: String? = null) {
+class SpeechSession(
+    private val model: Model,
+    private val workerHost: String? = null,
+    private val routerRoute: RouterRoute = RouterRoute.AUTO,
+    private val routerEditor: String = Model.OR_TURBO.editor
+) {
     private val http = HttpTransport(model.provider, workerHost)
     private val live = if (model == Model.LIVE) Live() else null
     private lateinit var provider: SpeechProvider
@@ -9,12 +14,15 @@ class SpeechSession(private val model: Model, private val workerHost: String? = 
 
     val streaming get() = live != null
 
-    fun verify(key: String) = adapter(model, http, key).verify()
+    fun verify(key: String) = adapter(model, http, key, routerRoute, routerEditor).verify()
 
     fun begin(key: String, language: SpokenLanguage) {
         check(!::provider.isInitialized)
+        // Also protect credentials saved by previous versions, before making any request.
+        if (model.provider == Provider.OPENAI && key.startsWith("sk-or-")) throw UserError(SpeechIssue.OPENAI_KEY)
+        if (model.provider == Provider.OPENROUTER && !validRouterKey(key)) throw UserError(SpeechIssue.OPENROUTER_KEY)
         this.language = language
-        provider = adapter(model, http, key)
+        provider = adapter(model, http, key, routerRoute, routerEditor)
         live?.connect(requireNotNull(workerHost), key, language)
     }
 
@@ -38,9 +46,15 @@ class SpeechSession(private val model: Model, private val workerHost: String? = 
     }
 }
 
-internal fun adapter(model: Model, transport: Transport, key: String): SpeechProvider =
+@JvmOverloads
+internal fun adapter(
+    model: Model, transport: Transport, key: String,
+    routerRoute: RouterRoute = RouterRoute.AUTO, routerEditor: String = Model.OR_TURBO.editor
+): SpeechProvider =
     when (model.provider) {
         Provider.OPENAI -> OpenAI(transport, key, model)
+        Provider.OPENROUTER -> OpenRouter(transport, key, model, routerRoute, routerEditor)
         Provider.GEMINI -> Gemini(transport, key, model)
-        Provider.GROQ, Provider.WORKER -> Groq(transport, key, model)
+        Provider.GROQ -> Groq(transport, key, model)
+        Provider.WORKER -> Worker(transport, key, model)
     }

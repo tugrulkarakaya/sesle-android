@@ -5,7 +5,7 @@
     <string name="err_invalid_response">Réponse illisible. Vérifie le modèle et la connexion.</string>
     <string name="err_unknown">Une erreur est survenue. Réessaie.</string>
     <string name="err_rejected">Requête refusée. Vérifie ta clé et les paramètres du modèle.</string>
-    <string name="err_worker_key">Vérifie le code d’accès du Worker et la clé du fournisseur.</string>
+    <string name="err_worker_key">Vérifiez le jeton d’accès du Worker.</string>
     <string name="err_groq_key">Saisis une clé API Groq valide.</string>
     <string name="err_openai_key">Vérifie ta clé OpenAI. Elle doit commencer par sk-.</string>
     <string name="err_gemini_key">Saisis ta clé Gemini de Google AI Studio.</string>
@@ -17,7 +17,7 @@
     <string name="err_too_large">Essaie avec un enregistrement plus court.</string>
     <string name="err_rate_limit">Limite atteinte. Vérifie ton quota ou réessaie plus tard.</string>
     <string name="err_retry">Limite atteinte. Réessaie dans %1$d s.</string>
-    <string name="err_worker_setup">Worker indisponible. Vérifie les clés des fournisseurs.</string>
+    <string name="err_worker_setup">Mettez à jour votre Worker Sesle et vérifiez la liaison AI. Le direct nécessite aussi une clé ElevenLabs.</string>
     <string name="err_busy">Service occupé. Réessaie dans un instant.</string>
     <string name="err_redirect">Redirection bloquée. Vérifie l’adresse de connexion.</string>
     <string name="err_server">Serveur indisponible. Réessaie plus tard.</string>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="router_guide">Whisper und mehrere Textmodelle mit einem Schlüssel</string>
+    <string name="router_notice">OpenRouter leitet Audio und gewünschte Textänderungen an Modellanbieter weiter.</string>
+    <string name="router_billing">Ein OpenRouter-Schlüssel für Sprache und Text. Bei Ausfällen kann ein anderer Anbieter einspringen. Preise variieren.</string>
+    <string name="err_openrouter_key">Prüfe deinen OpenRouter-Schlüssel. Er muss mit sk-or- beginnen.</string>
+    <string name="key_reuse">Gespeichert · zur Wiederverwendung leer lassen</string>
+    <string name="worker_upgrade">Veröffentliche den aktuellen Sesle-Worker und bestätige dieses Modell vor der Aufnahme. Dein Token bleibt gespeichert.</string>
+    <string name="router_route">Bevorzugter Sprachanbieter</string>
+    <string name="router_cost">Kosten bevorzugen</string>
+    <string name="router_speed">Tempo bevorzugen</string>
+    <string name="router_auto_hint">OpenRouter wählt den Anbieter</string>
+    <string name="router_cost_hint">Zuerst DeepInfra versuchen</string>
+    <string name="router_speed_hint">Zuerst Groq mit OpenRouter-Guthaben versuchen</string>
+    <string name="router_text">Modell zum Bearbeiten und Schreiben</string>
+    <string name="router_custom">Eigene Modell-ID</string>
+    <string name="router_id_hint">Ein Chatmodell von OpenRouter eingeben</string>
+    <string name="router_id_error">Textmodell-ID im Format Anbieter/Modell eingeben.</string>
+    <string name="router_oss">Günstig für den Alltag</string>
+    <string name="router_luna">Effizientes Textmodell von OpenAI</string>
+    <string name="router_large">Größeres Modell für detaillierte Anweisungen</string>
+</resources>

@@ -5,7 +5,7 @@
     <string name="err_invalid_response">Antwort nicht lesbar. Prüfe Modell und Verbindung.</string>
     <string name="err_unknown">Etwas ist schiefgelaufen. Versuche es erneut.</string>
     <string name="err_rejected">Anfrage abgelehnt. Prüfe Schlüssel und Modelleinstellungen.</string>
-    <string name="err_worker_key">Prüfe den Worker-Zugangscode und den Anbieterschlüssel.</string>
+    <string name="err_worker_key">Prüfe den Zugangstoken deines Workers.</string>
     <string name="err_groq_key">Gib einen gültigen Groq-API-Schlüssel ein.</string>
     <string name="err_openai_key">Prüfe deinen OpenAI-Schlüssel. Er muss mit sk- beginnen.</string>
     <string name="err_gemini_key">Gib deinen Gemini-Schlüssel aus Google AI Studio ein.</string>
@@ -17,7 +17,7 @@
     <string name="err_too_large">Versuche es mit einer kürzeren Aufnahme.</string>
     <string name="err_rate_limit">Nutzungslimit erreicht. Prüfe dein Kontingent oder versuche es später erneut.</string>
     <string name="err_retry">Nutzungslimit erreicht. Versuche es in %1$d s erneut.</string>
-    <string name="err_worker_setup">Worker nicht verfügbar. Prüfe die Anbieterschlüssel.</string>
+    <string name="err_worker_setup">Aktualisiere den Sesle-Worker und prüfe die AI-Bindung. Live benötigt zusätzlich einen ElevenLabs-Schlüssel.</string>
     <string name="err_busy">Dienst ausgelastet. Versuche es gleich noch einmal.</string>
     <string name="err_redirect">Weiterleitung blockiert. Prüfe die Verbindungsadresse.</string>
     <string name="err_server">Server nicht verfügbar. Versuche es später erneut.</string>

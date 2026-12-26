@@ -24,7 +24,7 @@ TOKEN = re.compile(
     rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
     rb"|\b(?:gsk_|sk[-_]|gh[pousr]_|github_pat_)[a-zA-Z0-9_-]{28,}"
     rb"|\b(?:AIza[a-zA-Z0-9_-]{35}|AQ\.[a-zA-Z0-9_.-]{32,})"
-    rb"|\b(?:SESLE_TOKEN|(?:GROQ|OPENAI|GEMINI|ELEVENLABS)(?:_API)?_KEY|CLOUDFLARE_API_TOKEN|storePassword|keyPassword)"
+    rb"|\b(?:SESLE_TOKEN|(?:GROQ|OPENAI|OPENROUTER|GEMINI|ELEVENLABS)(?:_API)?_KEY|CLOUDFLARE_API_TOKEN|storePassword|keyPassword)"
     rb"""["']?\s*[:=]\s*["']?[a-zA-Z0-9_.-]{16,}""",
     re.I,
 )

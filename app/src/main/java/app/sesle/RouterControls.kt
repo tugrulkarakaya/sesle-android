@@ -1,0 +1,49 @@
+package app.sesle
+
+import android.content.Context
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import app.sesle.speech.RouterRoute
+
+private enum class Editor(val id: String?, val title: String?, val detail: Int) {
+    OSS("openai/gpt-oss-20b", "GPT-OSS 20B", R.string.router_oss),
+    LUNA("openai/gpt-6-luna", "GPT-6 Luna", R.string.router_luna),
+    LARGE("openai/gpt-oss-120b", "GPT-OSS 120B", R.string.router_large),
+    CUSTOM(null, null, R.string.router_id_hint)
+}
+
+/** Keep unsaved options in the dialog. Switching a row never persists a partial connection. */
+internal class RouterControls(context: Context, initial: RouterOptions) {
+    private var route = initial.route
+    private var editor = Editor.entries.firstOrNull { it.id == initial.editor } ?: Editor.CUSTOM
+    private val custom = context.providerInput(context.getString(R.string.router_custom), "provider/model", false).apply {
+        imeOptions = imeOptions and EditorInfo.IME_MASK_ACTION.inv() or EditorInfo.IME_ACTION_DONE
+        if (editor == Editor.CUSTOM) setText(initial.editor) else visibility = View.GONE
+    }
+    val options get() = RouterOptions(route, editor.id ?: custom.text.toString().trim())
+
+    val view = with(context) {
+        column().apply {
+            put(choiceControl(route, RouterRoute.entries, getString(R.string.router_route), { value ->
+                getString(when (value) {
+                    RouterRoute.AUTO -> R.string.home_auto
+                    RouterRoute.CHEAPEST -> R.string.router_cost
+                    RouterRoute.FASTEST -> R.string.router_speed
+                })
+            }, { value ->
+                getString(when (value) {
+                    RouterRoute.AUTO -> R.string.router_auto_hint
+                    RouterRoute.CHEAPEST -> R.string.router_cost_hint
+                    RouterRoute.FASTEST -> R.string.router_speed_hint
+                })
+            }) { route = it })
+            put(choiceControl(editor, Editor.entries, getString(R.string.router_text),
+                { it.title ?: getString(R.string.router_custom) }, { getString(it.detail) }) {
+                editor = it
+                custom.visibility = if (it == Editor.CUSTOM) View.VISIBLE else View.GONE
+                if (it == Editor.CUSTOM) custom.requestFocus()
+            }, top = 8)
+            put(custom, top = 8)
+        }
+    }
+}

@@ -1,8 +1,8 @@
-# Sesle 0.7.1 · Android features and limits
+# Sesle 0.8.0 · Android features and limits
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 
-**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Connect directly to Groq, OpenAI or Gemini, or set up a [personal Cloudflare Worker](cloudflare.md) for selected models.
+**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Connect directly to Groq, OpenRouter, OpenAI or Gemini, or set up a [personal Cloudflare Worker](cloudflare.md) for selected models.
 
 ## Where to start
 
@@ -46,7 +46,7 @@ Only the new recording goes to speech recognition. Smart editing, when enabled, 
 | Writing style by app | Choose capitalization and punctuation for Personal, Work, Email and Other. Sesle matches the app on the device. A browser uses its own group even when you open webmail. |
 | [History and stats](https://docs.wisprflow.ai/articles/5096240724-navigating-the-wispr-flow-app-desktop-ios-and-android) | New installations enable encrypted local history. Updates preserve the saved setting. History keeps up to 30 results of at most 8,192 characters each. Entries at least seven days old are removed on the next journal access. Use **Library → History → Manage history → Turn off and clear** to opt out. Word and duration totals start on and can be paused or reset separately. |
 
-File models receive audio when recording stops. Scribe V3 Live streams while you speak. Cancelling cannot recall audio already sent. Sesle warns after four minutes and stops at five. Smart editing sends the transcript to the direct provider, or to Groq through your Worker. Review the [privacy policy](../PRIVACY.md) before recording.
+File models receive audio when recording stops. Scribe V3 Live streams while you speak. Cancelling cannot recall audio already sent. Sesle warns after four minutes and stops at five. Smart editing sends the transcript to the selected provider, or to Workers AI through your Worker. OpenRouter can use different providers for speech and writing. See [routing and costs](models.md). Review the [privacy policy](../PRIVACY.md) before recording.
 
 ## Sync between two Android devices
 

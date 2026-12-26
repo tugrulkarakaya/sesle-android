@@ -21,12 +21,11 @@
     <string name="choose_model">Model seç</string>
     <string name="groq_hint">Whisper Turbo ve Whisper V3</string>
     <string name="google_hint">Flash-Lite ve Flash</string>
-    <string name="openai_hint">GPT Transcribe ve GPT-4o Mini</string>
-    <string name="worker_hint">Kendi Worker’ın · Groq, Workers AI veya ElevenLabs</string>
-    <string name="legacy_model">Eski sürüm · 26 Şubat 2027’de kullanımdan kalkması planlanıyor</string>
+    <string name="openai_hint">GPT Transcribe · GPT-6 Luna</string>
+    <string name="worker_hint">Kendi Worker’ın · Workers AI veya ElevenLabs</string>
     <string name="stream_mode">Deneysel · Konuşurken ses aktarımı</string>
     <string name="editor_hint">Düzenleyici · %1$s</string>
-    <string name="worker_warning">Yalnızca kendi yönettiğin Worker’ı kullan. Live modu için ElevenLabs anahtarını, düzenleme için Groq anahtarını Worker’a ekle.</string>
+    <string name="worker_warning">Kendi Worker’ını kullan. Metni Workers AI düzenler. Yalnızca Canlı mod için ElevenLabs anahtarı gerekir.</string>
     <string name="choose">Bu modeli seç</string>
     <string name="connect">Bağlantıyı kur</string>
     <string name="stored">Bu cihazda kayıtlı</string>

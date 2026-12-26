@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /** Stable categories only. Do not forward exception text or provider messages to the UI. */
 enum class SpeechIssue {
     TIMEOUT, NETWORK, INVALID_RESPONSE, UNKNOWN, REJECTED,
-    WORKER_KEY, GROQ_KEY, OPENAI_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
+    WORKER_KEY, GROQ_KEY, OPENAI_KEY, OPENROUTER_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
     WORKER_ADDRESS, MODEL_UNAVAILABLE, TOO_LARGE, RATE_LIMIT, WORKER_SETUP,
     BUSY, REDIRECT, SERVER, NO_SPEECH, INCOMPLETE,
     LIVE_CONNECTION, LIVE_ACCESS, LIVE_QUOTA, LIVE_LIMIT, LIVE_SETTINGS, LIVE_EXPIRED
@@ -42,6 +42,7 @@ internal fun serverError(code: Int, provider: Provider, retryAfter: String? = nu
             Provider.WORKER -> SpeechIssue.WORKER_KEY
             Provider.GROQ -> SpeechIssue.GROQ_KEY
             Provider.OPENAI -> SpeechIssue.OPENAI_KEY
+            Provider.OPENROUTER -> SpeechIssue.OPENROUTER_KEY
             Provider.GEMINI -> SpeechIssue.GEMINI_AUTH
         }
         402 -> SpeechIssue.CREDIT
@@ -54,6 +55,13 @@ internal fun serverError(code: Int, provider: Provider, retryAfter: String? = nu
         else -> return UserError(SpeechIssue.SERVER, statusCode = code)
     }
     return UserError(issue)
+}
+
+internal fun requireSpeechModel(response: JSONObject, id: String) {
+    val available = response.optJSONArray("data") ?: throw UserError(SpeechIssue.INVALID_RESPONSE)
+    if ((0 until available.length()).none { available.optJSONObject(it)?.opt("id") == id }) {
+        throw UserError(SpeechIssue.MODEL_UNAVAILABLE)
+    }
 }
 
 internal fun interface Transport {
@@ -80,6 +88,7 @@ internal class HttpTransport(private val provider: Provider, host: String?) : Tr
     private val base = when (provider) {
         Provider.GROQ -> "https://api.groq.com/openai/v1"
         Provider.OPENAI -> "https://api.openai.com/v1"
+        Provider.OPENROUTER -> "https://openrouter.ai/api/v1"
         Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta"
         Provider.WORKER -> requireNotNull(host)
     }

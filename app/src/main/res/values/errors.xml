@@ -5,7 +5,7 @@
     <string name="err_invalid_response">Couldn’t read the response. Check your model and connection.</string>
     <string name="err_unknown">Something went wrong. Please try again.</string>
     <string name="err_rejected">Request rejected. Check your key and model settings.</string>
-    <string name="err_worker_key">Check the Worker access code and provider key.</string>
+    <string name="err_worker_key">Check the access token for your Worker.</string>
     <string name="err_groq_key">Enter a valid Groq API key.</string>
     <string name="err_openai_key">Check your OpenAI key. It must start with sk-.</string>
     <string name="err_gemini_key">Enter your Gemini key from Google AI Studio.</string>
@@ -17,7 +17,7 @@
     <string name="err_too_large">Try a shorter recording.</string>
     <string name="err_rate_limit">Usage limit reached. Check your quota or try again later.</string>
     <string name="err_retry">Usage limit reached. Try again in %1$d s.</string>
-    <string name="err_worker_setup">Worker unavailable. Check your provider keys.</string>
+    <string name="err_worker_setup">Update your Sesle Worker and check its AI binding. Live also needs an ElevenLabs key.</string>
     <string name="err_busy">The service is busy. Try again in a moment.</string>
     <string name="err_redirect">Redirect blocked. Check the connection address.</string>
     <string name="err_server">Server unavailable. Try again later.</string>

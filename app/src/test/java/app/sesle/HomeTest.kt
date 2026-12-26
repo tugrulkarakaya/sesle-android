@@ -72,7 +72,7 @@ class HomeTest {
         captureSheet("providers")
         panel.tap("Groq")
         assertNotNull(panel.find("Groq API key"))
-        assertNotNull(panel.find("Get a Groq key ↗"))
+        assertNotNull(panel.find("Get Groq key ↗"))
         captureSheet("key")
         panel.tap("Verify and save")
         assertNotNull(panel.find("Enter your Groq key or access token."))
@@ -190,6 +190,78 @@ class HomeTest {
         other.pause().stop().destroy()
     }
 
+    @Test fun openRouterSurfacesEditorAndRoutingWithoutChangingTheProvider() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        home.window.decorView.tap("Choose provider")
+        panel.tap("OpenRouter")
+        assertNotNull(panel.find(Model.OR_TURBO.title))
+        assertNotNull(panel.find("GPT-OSS 20B"))
+        captureSheet("openrouter")
+        panel.tap("Speech provider preference")
+        assertNotNull(panel.find("Prefer speed"))
+        captureSheet("openrouter-routing")
+        panel.tap("Prefer speed")
+        panel.tap("Editing and Compose model")
+        captureSheet("openrouter-writing")
+        panel.tap("GPT-6 Luna")
+        panel.tap("Close")
+        assertFalse(home.prefs.hasKey)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun providerMigrationNeverReassignsAnOldCredentialToGroq() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val prefs = home.prefs
+        val local = home.getSharedPreferences("local", 0)
+        local.edit().putString("model", "OPENAI_MINI").putString("openaiSecret", "old")
+            .putString("secret", "other").apply()
+        assertEquals(Model.OPENAI_FULL, prefs.model)
+        assertTrue(prefs.hasKey)
+        assertEquals("gpt-6-luna", prefs.model.editor)
+        for (legacy in listOf("EDGE_FULL", "EDGE_TURBO", "CF_TURBO")) {
+            local.edit().putString("model", legacy).putString("workerSecret", "old")
+                .putString("workerUrl", "https://worker.example.org").apply()
+            assertEquals(Model.CF_TURBO, prefs.model)
+            assertFalse(prefs.hasKey)
+        }
+        local.edit().putString("workerV2Model", "CF_TURBO").apply()
+        assertTrue(prefs.hasKey)
+        assertFalse(prefs.connected(Model.LIVE))
+        assertEquals("Cloudflare Workers AI", prefs.model.editProvider)
+        assertFalse(prefs.model.notice(home, true).contains("Groq"))
+        prefs.forget(Provider.WORKER)
+        assertFalse(local.contains("workerV2Model"))
+        assertTrue(prefs.connected(Provider.GROQ))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun openRouterCredentialAndWritingContextAreIndependent() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val prefs = home.prefs
+        val local = home.getSharedPreferences("local", 0)
+        local.edit().putString("openaiSecret", "first").putString("routerSecret", "second").apply()
+        prefs.model = Model.OR_TURBO
+        assertTrue(prefs.hasKey)
+        assertFalse(Provider.OPENROUTER.associatedData(null).contentEquals(Provider.OPENAI.associatedData(null)))
+        assertFalse(prefs.canReuse(Provider.OPENROUTER, "https://worker.example.org"))
+        assertTrue(prefs.canReuse(Provider.OPENROUTER, null))
+        val start = prefs.writingRoute
+        local.edit().putString("routerRoute", "CHEAPEST").apply()
+        assertNotEquals(start, prefs.writingRoute)
+        val cost = prefs.writingRoute
+        local.edit().putString("routerEditor", "openai/gpt-6-luna").apply()
+        assertNotEquals(cost, prefs.writingRoute)
+        assertEquals("openai/gpt-6-luna", prefs.routerOptions.editor)
+        prefs.forget(Provider.OPENROUTER)
+        assertFalse(prefs.hasKey)
+        assertTrue(prefs.connected(Provider.OPENAI))
+        assertEquals(RouterOptions(), prefs.routerOptions)
+        controller.pause().stop().destroy()
+    }
+
     @Test fun modelsAndCredentialsAreIndependent() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val home = controller.get()
@@ -198,7 +270,7 @@ class HomeTest {
         val local = home.getSharedPreferences("local",0)
         local.edit().putString("secret","saved").apply()
         home.drawPage()
-        for (model in listOf(Model.GEMINI_LITE, Model.GEMINI_FLASH, Model.OPENAI_FULL, Model.OPENAI_MINI)) {
+        for (model in listOf(Model.GEMINI_LITE, Model.GEMINI_FLASH, Model.OPENAI_FULL)) {
             home.openTab("settings")
             view.tap(home.getString(R.string.provider_model))
             panel.tap(model.provider.title)
@@ -210,7 +282,7 @@ class HomeTest {
             panel.tap("Close")
         }
         local.edit().putString("geminiSecret","mock").putString("openaiSecret","mock2").apply()
-        for (model in listOf(Model.OPENAI_MINI, Model.GEMINI_FLASH, Model.OPENAI_FULL, Model.TURBO)) {
+        for (model in listOf(Model.GEMINI_FLASH, Model.OPENAI_FULL, Model.TURBO)) {
             home.openTab("settings")
             view.tap(home.getString(R.string.provider_model))
             panel.tap(model.provider.title)

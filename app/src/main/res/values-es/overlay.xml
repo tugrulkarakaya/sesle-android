@@ -1,6 +1,6 @@
 <resources>
     <string name="service">Burbuja de dictado de Sesle</string>
-    <string name="service_description">Muestra un micrófono al abrir el teclado. Tú controlas la grabación. El audio se envía al proveedor de IA que elijas, durante la grabación en modo Live. Para la edición inteligente, el texto se envía al mismo proveedor en modo directo o a Groq a través de tu Worker. Sesle inserta el resultado en el campo activo. No envía mensajes.</string>
+    <string name="service_description">Muestra un micrófono al abrir el teclado. Tú controlas la grabación. El audio va al servicio elegido, durante la grabación en modo en directo. La edición inteligente envía el texto al mismo servicio o a Workers AI a través de tu Worker. OpenRouter reenvía las solicitudes a los proveedores. Sesle inserta el texto en el campo activo y nunca envía mensajes.</string>
     <string name="sheet_close">Cerrar</string>
     <string name="sheet_back">Atrás</string>
     <string name="overlay_right">Mover a la derecha</string>

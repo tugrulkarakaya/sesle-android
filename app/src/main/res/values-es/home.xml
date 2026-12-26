@@ -11,7 +11,7 @@
     <string name="home_progress">%1$d / 2</string>
     <string name="home_progress_description">Pasos completados, %1$d de 2</string>
     <string name="home_choose_provider">Elegir proveedor</string>
-    <string name="home_provider_list">Groq, OpenAI, Gemini o Cloudflare</string>
+    <string name="home_provider_list">Groq, OpenRouter, OpenAI, Gemini, Cloudflare</string>
     <string name="home_api_keys">Claves de API</string>
     <string name="home_manage_connections">Gestionar conexiones</string>
     <string name="home_microphone">Micrófono</string>

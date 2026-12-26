@@ -22,39 +22,31 @@ class OpenAITest {
     }
 
     @Test fun wrongProviderAndMalformedKeysStayLocal() {
-        for (invalid in listOf("", "gsk_test_key_for_groq", "sk-proj-fixture\nfor-tests")) {
+        for (invalid in listOf("", "gsk_test_key_for_groq", "sk-or-v1-fixture-for-router", "sk-proj-fixture\nfor-tests")) {
             val local = OpenAI(Transport { _, _, _, _ -> error("Unexpected request") },
-                invalid, Model.OPENAI_MINI)
+                invalid, Model.OPENAI_FULL)
             assertThrows(UserError::class.java) { local.verify() }
         }
     }
 
-    @Test fun languageHintsAndParameterNamesMatchEachTranscriptionModel() {
-        for (model in listOf(Model.OPENAI_FULL, Model.OPENAI_MINI)) {
-            for (language in listOf(SpokenLanguage.AUTO, SpokenLanguage.TURKISH)) {
-                val client = OpenAI(Transport { path, token, contentType, bytes ->
-                    assertEquals("audio/transcriptions", path)
-                    assertEquals(key, token)
-                    assertTrue(contentType.startsWith("multipart/form-data; boundary="))
-                    val body = String(bytes!!, Charsets.UTF_8)
-                    assertTrue(body.contains("name=\"file\""))
-                    assertFalse(body.contains(key))
-                    if (model == Model.OPENAI_FULL) {
-                        assertTrue(body.contains("name=\"model\"\r\n\r\ngpt-transcribe\r\n"))
-                        assertFalse(body.contains("name=\"language\""))
-                        assertFalse(body.contains("name=\"temperature\""))
-                        assertFalse(body.contains("name=\"response_format\""))
-                        assertEquals(language == SpokenLanguage.TURKISH, body.contains("name=\"languages[]\"\r\n\r\ntr\r\n"))
-                    } else {
-                        assertTrue(body.contains("name=\"model\"\r\n\r\ngpt-4o-mini-transcribe\r\n"))
-                        assertFalse(body.contains("name=\"languages[]\""))
-                        assertEquals(language == SpokenLanguage.TURKISH, body.contains("name=\"language\"\r\n\r\ntr\r\n"))
-                    }
-                    if (language == SpokenLanguage.AUTO) assertFalse(body.contains("name=\"language"))
-                    JSONObject().put("text", "Bonjour world")
-                }, key, model)
-                assertEquals("Bonjour world", client.transcribe(ByteArray(48), language))
-            }
+    @Test fun transcribeUsesOnlyTheSupportedLanguageHint() {
+        for (language in listOf(SpokenLanguage.AUTO, SpokenLanguage.TURKISH)) {
+            val client = OpenAI(Transport { path, token, contentType, bytes ->
+                assertEquals("audio/transcriptions", path)
+                assertEquals(key, token)
+                assertTrue(contentType.startsWith("multipart/form-data; boundary="))
+                val body = String(bytes!!, Charsets.UTF_8)
+                assertTrue(body.contains("name=\"file\""))
+                assertFalse(body.contains(key))
+                assertTrue(body.contains("name=\"model\"\r\n\r\ngpt-transcribe\r\n"))
+                assertFalse(body.contains("name=\"language\""))
+                assertFalse(body.contains("name=\"temperature\""))
+                assertFalse(body.contains("name=\"response_format\""))
+                assertEquals(language == SpokenLanguage.TURKISH, body.contains("name=\"languages[]\"\r\n\r\ntr\r\n"))
+                if (language == SpokenLanguage.AUTO) assertFalse(body.contains("name=\"language"))
+                JSONObject().put("text", "Bonjour world")
+            }, key, Model.OPENAI_FULL)
+            assertEquals("Bonjour world", client.transcribe(ByteArray(48), language))
         }
     }
 
@@ -71,6 +63,8 @@ class OpenAITest {
             val data = JSONObject(String(bytes!!, Charsets.UTF_8))
             assertEquals("gpt-6-luna", data.getString("model"))
             assertFalse(data.getBoolean("store"))
+            assertFalse(data.has("temperature"))
+            assertEquals(editBudget(raw.length), data.getInt("max_completion_tokens"))
             assertEquals("none", data.getString("reasoning_effort"))
             val messages = data.getJSONArray("messages")
             assertEquals(2, messages.length())

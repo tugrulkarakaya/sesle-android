@@ -5,7 +5,7 @@
     <string name="err_invalid_response">No se pudo leer la respuesta. Comprueba el modelo y la conexión.</string>
     <string name="err_unknown">Algo salió mal. Vuelve a intentarlo.</string>
     <string name="err_rejected">Solicitud rechazada. Comprueba tu clave y los ajustes del modelo.</string>
-    <string name="err_worker_key">Comprueba el código de acceso del Worker y la clave del proveedor.</string>
+    <string name="err_worker_key">Comprueba el token de acceso a tu Worker.</string>
     <string name="err_groq_key">Introduce una clave de API de Groq válida.</string>
     <string name="err_openai_key">Comprueba tu clave de OpenAI. Debe empezar por sk-.</string>
     <string name="err_gemini_key">Introduce la clave de Gemini de Google AI Studio.</string>
@@ -17,7 +17,7 @@
     <string name="err_too_large">Prueba con una grabación más corta.</string>
     <string name="err_rate_limit">Has llegado al límite de uso. Comprueba tu cuota o inténtalo más tarde.</string>
     <string name="err_retry">Límite de uso alcanzado. Vuelve a intentarlo en %1$d s.</string>
-    <string name="err_worker_setup">Worker no disponible. Revisa las claves de los proveedores.</string>
+    <string name="err_worker_setup">Actualiza tu Worker de Sesle y verifica el enlace AI. El modo en directo también requiere una clave de ElevenLabs.</string>
     <string name="err_busy">El servicio está ocupado. Inténtalo más tarde.</string>
     <string name="err_redirect">Redirección bloqueada. Comprueba la dirección de conexión.</string>
     <string name="err_server">Servidor no disponible. Inténtalo más tarde.</string>

@@ -1,4 +1,4 @@
-# Sesle 0.7.1 · Android device testing
+# Sesle 0.8.0 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
@@ -23,7 +23,7 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 
 ## Connect and record
 
-1. On **Dictate**, tap **Choose provider → Groq**. The key form opens directly with **Groq · Whisper Turbo** selected. Use **Get a Groq key** to open the provider’s website. Leave the model as shown or tap **Change model**. OpenAI and Gemini also open their own key forms with a default model.
+1. On **Dictate**, tap **Choose provider → Groq**. The key form opens directly with **Groq · Whisper Turbo** selected. Use **Get Groq key** to open the provider’s website. Leave the model as shown or tap **Change model**. OpenAI and Gemini also open their own key forms with a default model.
 2. Try saving an empty field and check the inline message. Enter your own key for the selected provider and tap **Verify and save**. Verification sends the key to that provider without sending audio. If testing Cloudflare, [deploy your own Worker](cloudflare.md) first. Choose a model, check its route and enter your Worker HTTPS address and `SESLE_TOKEN`. Keep provider keys on the Worker.
 3. Tap **Microphone**. Try denying access once. Then grant access while using the app. If Android no longer prompts, use **Settings → Microphone → Open app info → Permissions → Microphone**. Dictate should work with the bubble disabled.
 4. With **Auto** and **Smart editing** enabled, tap the mic. Wait for **Listening**, say “I won’t send fifteen pounds on Tuesday” and tap the square. Check the amount, day and negation. If the text changed, switch between **Original** and **Edited**. Verify that **Copy** copies the version on screen.
@@ -81,7 +81,7 @@ Use **Settings → Dictation bubble → Bubble controls** for the following chec
 
 ## Compose and revise
 
-Use fictional details. Record your latest History entry and stats first. With Smart editing off, Compose still sends the transcript to the editor. A Worker needs `GROQ_KEY` even when ElevenLabs or Workers AI handles speech.
+Use fictional details. Record your latest History entry and stats first. With Smart editing off, Compose still sends the transcript to the editor. Worker v2 uses the `AI` binding for writing on every speech route.
 
 1. On **Dictate**, select **Compose** above the mic. Tap the mic and say “Tell Alex I might be ten minutes late on Friday. Make it friendly. Also in Spanish.” Stop and check for English and Spanish drafts. Both should preserve the delay, day and uncertainty. The writing directions should be absent.
 2. Select Spanish and use **Copy**. Paste into a test field and confirm that only Spanish appears. Try **Copy both** and check for one blank line between versions. **Save as note** should open the selected language. Close the note without saving.
@@ -117,3 +117,10 @@ Use fictional details. Record your latest History entry and stats first. With Sm
 - Remove disposable connections in **Settings → API keys → provider → Remove connection → Remove from device**. Revoke test credentials separately at the provider. Remove exported and synced test files separately from their storage locations.
 
 For a bug report, include the app and Android versions, phone, keyboard, navigation mode, model and exact steps with fictional data. Keep credentials and private messages out of reports. Use [private reporting](../SECURITY.md) for security or privacy concerns.
+
+## Provider upgrade tests for 0.8.0
+
+- Upgrade over 0.7.1 with saved OpenAI Mini Transcribe. Expect GPT Transcribe, the same provider key and GPT-6 Luna as the editor. Confirm an automatic and a fixed language recording.
+- In **OpenRouter**, switch between both Whisper models, the three speech preferences and the named text editors. Confirm an invalid custom ID stays on the form. Verify with a valid key. Check both Dictate and a bilingual Compose revision. Verify switching the editor invalidates an existing draft for revision.
+- Change only the Worker address with an empty token field. The old token must never go to the new address. An older Worker should fail verification. Upgrade the Worker, verify with the existing address and token, then test Whisper and Compose with no Groq configuration. Confirm Live requires its own ElevenLabs key.
+- Check both new connections with missing credit, offline networking and short and long recordings. Review the billable provider in the dashboard. Use disposable text only and never record keys in logs or screenshots.

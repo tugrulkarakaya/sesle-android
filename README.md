@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/sesle.svg" width="80" height="80" alt="Sesle speech bubble"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.7.1 · MIT</p>
+<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.8.0 · MIT</p>
 <p align="center"><a href="docs/features.md">Features</a> · <a href="docs/testing.md">Phone test guide</a> · <a href="PRIVACY.md">Privacy</a> · <a href="docs/architecture.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
 Dictate into a chat or email with the floating microphone, or use the built-in microphone to write a note in Sesle. **Dictate** keeps your wording and lets you compare the edited and original text. **Compose** turns spoken directions into a draft in one or two languages.
@@ -13,7 +13,7 @@ Dictate into a chat or email with the floating microphone, or use the built-in m
 |---|---|---|
 | <img src="docs/setup.png" width="238" alt="Two setup steps for the provider and microphone"/> | <img src="docs/ready.png" width="238" alt="Dictate with automatic language detection and smart editing"/> | <img src="docs/result.png" width="238" alt="Compare versions and copy, save or share the result"/> |
 
-1. Open **Dictate → Choose provider**. For a simple first run, choose **Groq**, follow the link to create a key, paste it and tap **Verify and save**. Setup selects Whisper Turbo. You can change models later.
+1. Open **Dictate → Choose provider**. For a simple first run, choose **OpenRouter**, create an API key, paste it and tap **Verify and save**. Start with Whisper Turbo, automatic routing and GPT-OSS 20B. Real requests may require credit. You can change providers later.
 2. Tap **Microphone** and allow recording. Tap the coral microphone, wait for **Listening**, then speak. Tap the square to finish. Sesle warns after four minutes and stops at five.
 3. If the text changed, switch between **Edited** and **Original**. Review names, numbers and negations. **Copy**, the note button and Share use the version on screen.
 
@@ -93,11 +93,12 @@ Change models in **Settings → Provider and model**. Manage credentials in **Se
 | Connection | Speech models | Smart editing and Compose | Setup |
 |---|---|---|---|
 | Groq | Whisper Large V3 Turbo or Large V3 | GPT-OSS 20B | [Groq key](https://console.groq.com/keys) |
-| OpenAI | GPT Transcribe or GPT-4o Mini Transcribe (legacy) | GPT-6 Luna | [OpenAI key](https://platform.openai.com/api-keys) |
+| OpenRouter | Whisper Large V3 Turbo or Large V3 | GPT-OSS 20B, GPT-6 Luna, GPT-OSS 120B or custom chat ID | [OpenRouter key](https://openrouter.ai/settings/keys) |
+| OpenAI | GPT Transcribe | GPT-6 Luna | [OpenAI key](https://platform.openai.com/api-keys) |
 | Google Gemini | Gemini 3.5 Flash-Lite or 3.8 Flash | Selected Gemini model | [Google AI Studio key](https://aistudio.google.com/apikey) |
-| Personal Cloudflare Worker | Groq Whisper, Workers AI Whisper Turbo, ElevenLabs Scribe V3 or V3 Live | Groq GPT-OSS 20B | [Worker guide](docs/cloudflare.md) |
+| Personal Cloudflare Worker | Workers AI Whisper Turbo, ElevenLabs Scribe V3 or V3 Live | Workers AI GPT-OSS 20B | [Worker guide](docs/cloudflare.md) |
 
-Verification checks credentials without audio. Model access, quotas and billing depend on your account. API billing is separate from ChatGPT subscriptions. [OpenAI lists a retirement date for the legacy Mini model](https://developers.openai.com/api/docs/deprecations/). Use GPT Transcribe for new OpenAI connections.
+Verification checks credentials without audio. Model access, quotas and billing depend on your account. API billing is separate from ChatGPT subscriptions. See [model choices, routing and costs](docs/models.md) for the differences between speech and text charges.
 
 Standard models receive audio when you stop. Live streams while you speak. Cancelling cannot recall data already sent. Smart editing, Compose and each spoken revision use a second request after transcription and may incur an additional charge. Sesle saves no audio files.
 
@@ -107,7 +108,8 @@ Install over the existing app using the same package and signing certificate. Un
 
 - **Missing bubble?** The Accessibility service was renamed in 0.6.0. Android may require you to enable **Sesle dictation bubble** again through **Settings → Dictation bubble**.
 - **Missing history?** Updates preserve the saved setting. Version 0.5.1 could store the previous default of off even when only notes or counters were saved. Choose **Library → History → Enable history** to keep future results.
-- **Using an older Worker?** [Update it separately](docs/cloudflare.md#update-an-existing-worker) to fix failed Groq requests and Live connections. A successful connection check alone cannot verify these routes.
+- **Using a Worker?** [Deploy Worker v2](docs/cloudflare.md#update-an-existing-worker), then select and verify the model in Sesle. Previous Worker tokens stay available for the exact saved address. Worker v2 uses Workers AI for writing. The retired Groq proxy choices now point to Workers AI Whisper Turbo and remain disconnected until verified. To use your own Groq key choose Groq directly.
+- **Using OpenAI Mini Transcribe?** Existing selections move to GPT Transcribe with the same OpenAI key. Check [current prices](docs/models.md) before recording.
 
 ## Build and test
 

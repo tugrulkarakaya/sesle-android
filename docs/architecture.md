@@ -1,4 +1,4 @@
-# Sesle 0.7.1 architecture
+# Sesle 0.8.0 architecture
 
 Sesle has two Gradle modules and an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
 
@@ -6,7 +6,7 @@ Sesle has two Gradle modules and an optional Cloudflare Worker. The Android clie
 |---|---|
 | [Android app](../app/src/main/java/app/sesle) | Navigation, recording, permissions, accessibility overlay, Android Keystore, local data and file sync |
 | [Speech module](../speech/src/main/kotlin/app/sesle/speech) | Provider catalog, authentication, file and Live transcription, editing checks, draft generation and validation, cancellation |
-| [Personal Worker](../worker) | Optional single-owner gateway with fixed upstream routes and separate provider credentials |
+| [Personal Worker](../worker) | Optional single-owner gateway using Workers AI, with a separate key only for Scribe Live |
 
 ## Navigation and state
 
@@ -32,7 +32,7 @@ The activity retains the Dictate tab’s recording session and latest result in 
 The recorder shares microphone capture and transcription with ordinary dictation. The home dock selects the mode before recording. The note editor starts Compose from **✦**. The bubble can switch a tap recording to Compose once, before Stop. The switch clears the automatic insertion target. A synchronized check in `Dictation` prevents a late switch from racing the recording limit.
 
 - [SpeechSession.compose](../speech/src/main/kotlin/app/sesle/speech/SpeechSession.kt) consumes a file transcript or the final committed Live segments. [Compose.kt](../speech/src/main/kotlin/app/sesle/speech/Compose.kt) sends a separate writing prompt and a JSON user message containing the speech and, for revisions, the current versions. This runs independently of Smart editing and bypasses ordinary editing rules, local phrase expansion and journal updates.
-- Groq and OpenAI use their chat adapters. Worker connections use Groq for writing, including after ElevenLabs transcription. Gemini uses a separate response schema. The bounded parser accepts one or two distinct language versions of up to 8,192 UTF-16 units each. Incomplete, refused or malformed responses fail without exposing spoken instructions as a draft.
+- Groq and OpenAI use their chat adapters. OpenRouter accepts inline WAV through the dedicated transcription API and uses a separate chat model for writing. Its routing preference applies only to speech. Worker v2 uses Workers AI for writing, including after ElevenLabs transcription. Gemini uses a separate response schema. The bounded parser accepts one or two distinct language versions of up to 8,192 UTF-16 units each. Incomplete, refused or malformed responses fail without exposing spoken instructions as a draft.
 - [WritingDraft](../app/src/main/java/app/sesle/DraftReview.kt) holds the current pair, selected language and one prior pair for local Undo. Only the current pair accompanies a revision. The provider model, Worker origin when applicable and stored credential identity must still match. Drafts stay out of saved activity state.
 - The shared preview requires an explicit action to copy, save or insert. The bubble rechecks the original editor, input session and collapsed cursor before insertion. Moving the cursor can leave Copy available. A new input connection clears the preview. A note insertion checks the original editor and draft.
 
@@ -44,7 +44,7 @@ New notes, existing notes and **Save as note** use the same editor. [NoteVoice](
 
 ## Local persistence and upgrades
 
-Provider credentials are encrypted with AES-GCM using Android Keystore. [Preferences](../app/src/main/java/app/sesle/Preferences.kt) preserves the original Groq and Worker credential slots. [SecretStore](../app/src/main/java/app/sesle/SecretStore.kt) uses a separate Keystore alias per collection and writes encrypted files in the app’s no-backup directory.
+Provider credentials are encrypted with AES-GCM using Android Keystore. [Preferences](../app/src/main/java/app/sesle/Preferences.kt) preserves the original Groq and Worker credential slots. The OpenRouter credential has its own slot and provider-specific authenticated data. Older Worker connections require a v2 model check before recording. An editor or routing change invalidates a pending revision. [SecretStore](../app/src/main/java/app/sesle/SecretStore.kt) uses a separate Keystore alias per collection and writes encrypted files in the app’s no-backup directory.
 
 [Journal](../app/src/main/java/app/sesle/Journal.kt) serializes changes from the activity and service. A new journal starts with history and aggregate counting enabled. Existing flags survive upgrades, including the off value saved by 0.5.1 when only notes or counters changed. The old format cannot distinguish that default from an explicit opt-out. History accepts up to 30 results of 8,192 characters each and prunes entries at seven days on journal access. Notes have independent IDs and retention.
 

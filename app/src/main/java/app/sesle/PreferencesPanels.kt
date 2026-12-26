@@ -22,7 +22,7 @@ internal fun Panels.editing(back: () -> Unit = ::close): Unit =
             styles { editing(back) }
         }.apply { background = shape(white, 18, rule) }, top = 14)
         if (prefs.hasKey) {
-            put(prose(getString(R.string.editing_route, prefs.model.editProvider, prefs.model.editor), dim, 14),
+            put(prose(getString(R.string.editing_route, prefs.model.editProvider, prefs.writingRoute.router?.editor ?: prefs.model.editor), dim, 14),
                 top = 12)
         }
         put(action(getString(R.string.personal_done), onTap = back), top = 16)

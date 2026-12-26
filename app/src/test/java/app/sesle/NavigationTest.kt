@@ -160,12 +160,15 @@ class NavigationTest {
 
     @Test fun providerSetupProtectsInputAndBackDistinguishesSetupFromKeyManagement() = activity {
         window.decorView.tap("Choose provider")
-        for (provider in listOf(Provider.GROQ, Provider.OPENAI, Provider.GEMINI)) {
+        for (provider in listOf(Provider.GROQ, Provider.OPENAI, Provider.GEMINI, Provider.OPENROUTER)) {
             panel.tap(provider.title)
             val title = getString(R.string.key_label, provider.title)
             checkSheet(title)
             panel.button(getString(R.string.get_key, provider.title))
-            panel.button("Change model")
+            if (provider == Provider.OPENAI) {
+                assertNull(panel.find("Change model"))
+                assertTrue(panel.find("Editor · GPT-6 Luna")!!.isShown)
+            } else panel.button("Change model")
             val input = panel.findViewWithTag<View>("sesle-sheet-scroll").findInput()
             assertEquals(getString(R.string.show_key_hint), input.hint)
             assertFalse(input.isSaveEnabled)
@@ -194,6 +197,58 @@ class NavigationTest {
         checkSheet("API keys")
         systemBack()
         assertPage("settings")
+    }
+
+    @Test fun openRouterOptionsAreLocalUntilTheConnectionIsVerified() = activity {
+        window.decorView.tap("Choose provider")
+        panel.tap("OpenRouter")
+        checkSheet("OpenRouter API key")
+        panel.button("Get OpenRouter key ↗")
+        val credential = panel.findInput("OpenRouter API key")
+        credential.setText("temporary value")
+        panel.tap("Change model")
+        panel.tap(Model.OR_FULL.title)
+        panel.tap("Speech provider preference")
+        panel.tap("Prefer lower cost")
+        panel.tap("Editing and Compose model")
+        panel.tap("GPT-6 Luna")
+        assertEquals("temporary value", credential.text.toString())
+        assertTrue(panel.find("GPT-6 Luna")!!.isShown)
+        assertTrue(panel.find("Prefer lower cost")!!.isShown)
+        panel.tap("Editing and Compose model")
+        panel.tap("Custom model ID")
+        panel.findInput("Custom model ID").setText("https://example.org")
+        panel.tap("Verify and save")
+        assertTrue(panel.find(getString(R.string.router_id_error))!!.isShown)
+        assertFalse(prefs.hasKey)
+        assertEquals(RouterOptions(), prefs.routerOptions)
+        systemBack()
+        assertTrue(credential.text.isEmpty())
+        checkSheet("Choose provider")
+    }
+
+    @Test fun workerUpgradeOnlyReusesTokensWithTheOriginalAddress() = activity {
+        val original = "https://sesle.example.org"
+        val local = getSharedPreferences("local", 0)
+        local.edit().putString("workerUrl", original).putString("workerSecret", "simulated")
+            .putString("model", "EDGE_FULL").apply()
+        assertFalse(prefs.hasKey)
+        assertTrue(prefs.canReuse(Provider.WORKER, original))
+        assertFalse(prefs.canReuse(Provider.WORKER, "https://other.example.org"))
+        window.decorView.tap("Choose provider")
+        panel.tap("Cloudflare")
+        assertNull(panel.find(Model.TURBO.title))
+        panel.tap(Model.CF_TURBO.title)
+        assertTrue(panel.find(getString(R.string.worker_upgrade))!!.isShown)
+        panel.tap("Set up connection")
+        val address = panel.findInput(getString(R.string.worker_url))
+        assertEquals(original, address.text.toString())
+        address.setText("https://other.example.org")
+        panel.tap("Verify and save")
+        assertTrue(panel.find(getString(R.string.need_key, "Cloudflare"))!!.isShown)
+        assertEquals(original, prefs.workerUrl)
+        systemBack()
+        checkSheet(Model.CF_TURBO.title)
     }
 
     private fun View.findInput(label: String? = null): EditText {
