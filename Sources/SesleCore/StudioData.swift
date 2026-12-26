@@ -20,6 +20,8 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var routerEditor: RouterEditor?
     public var customRouterEditor: String?
     private var verifiedWorker: String?
+    var writingOverrides: [String: WritingRoute]?
+    var workerModels: [String: [String]]?
     public var models: [String: String] = [:]
     public var editors: [String: String] = [:]
     public var language = ""
@@ -73,8 +75,10 @@ public struct Preferences: Codable, Equatable, Sendable {
     }
 
     mutating func verifyConnection(key: String, send: @escaping SpeechTransport) async throws {
-        try await candidate(key: key, send: send).verify()
+        let available = try await candidate(key: key, send: send).capabilities(writing: false)
+        if model.provider == "Groq", !available.contains(defaultWriter.modelID) { throw SpeechError.invalidModel }
         try Task.checkCancellation()
+        if model.isWorker { rememberWorker(account, models: available) }
         verifiedWorker = model.isWorker ? workerStamp : nil
     }
 

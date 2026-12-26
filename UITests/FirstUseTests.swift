@@ -35,6 +35,7 @@ final class FirstUseTests: XCTestCase {
 
     func testOpenRouterSettingsCanBeReviewedWithoutCredentials() {
         tap("Connect a provider")
+        tap("provider.advanced")
         func choose(_ picker: String, _ option: String) {
             let button = app.descendants(matching: .any)[picker].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 5))
@@ -56,6 +57,22 @@ final class FirstUseTests: XCTestCase {
         capture("OpenRouter speech and writing options")
         tap("Done")
         XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
+    }
+
+    func testSeparateWriterAndEstimateBeforeConnecting() {
+        tap("Connect a provider")
+        XCTAssertTrue(app.buttons["provider.advanced"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["provider.model"].exists)
+        tap("provider.estimate")
+        XCTAssertTrue(app.staticTexts["estimate.total"].waitForExistence(timeout: 5))
+        capture("Cost breakdown")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        tap("provider.advanced")
+        app.swipeUp()
+        tap("writer.compose")
+        XCTAssertTrue(app.descendants(matching: .any)["writer.provider"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Verify and save"].isEnabled)
+        capture("Independent writing model")
     }
 
     func testNoteWithoutCredentialsSurvivesRelaunch() {

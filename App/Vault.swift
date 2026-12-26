@@ -71,7 +71,33 @@ enum Vault {
 }
 
 extension Preferences {
+    func writer(_ task: WritingTask) throws -> WritingClient {
+        let name = followsSpeech(task) ? account : route(task).account
+        guard let key = try? Vault.secret(name) else { throw SpeechError.invalidKey }
+        return try writer(task, key: key)
+    }
+
     func client() throws -> SpeechClient {
         try connection(key: Vault.secret(account))
+    }
+}
+
+extension Studio {
+    /// Keychain and the encrypted vault have independent commits. Restore the previous
+    /// credential if the preferences file cannot be saved.
+    func saveConnection(_ preferences: Preferences, key: String, account: String) -> Bool {
+        if key.isEmpty { return update { $0.preferences = preferences } }
+        do {
+            let prior: String?
+            do { prior = try Vault.secret(account) }
+            catch Vault.Failure.missingKey { prior = nil }
+            try Vault.saveSecret(key, name: account)
+            guard update({ $0.preferences = preferences }) else {
+                if let prior { try Vault.saveSecret(prior, name: account) }
+                else { try Vault.remove(account) }
+                return false
+            }
+            return true
+        } catch { report(error); return false }
     }
 }

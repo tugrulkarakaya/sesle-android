@@ -16,6 +16,8 @@ A frequent user needs to speak, check a message and put it at a cursor. A first-
 
 The Voice screen has one central action. The large microphone becomes a stop square with an elapsed timer and listening label. The provider row stays within reach because the user's key determines cost. Live mode carries an extra warning before audio streams. On first use there is a route straight to typing a note. Enabling a keyboard, sharing results, syncing files and granting microphone permission are separate decisions.
 
+The [connection form](Providers.md) starts with a Groq signup link, a secure key field and a single verification action. Advanced opens the audio and writing controls. The price example updates with the selected model, even before verification. Each writing task shows the destination and can return to the default independently. Check the revision destination next to Revise by voice because the current draft also goes there.
+
 Pine text and a light mint surface anchor the interface. Coral draws attention to the microphone. Error text uses a separate higher-contrast color and an icon or label. The palette follows light and dark appearance. The microphone's level halo is supplementary. Recording state must remain readable from the icon and text alone.
 
 ## How to judge the main flows

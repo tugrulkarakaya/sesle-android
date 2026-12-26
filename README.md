@@ -2,7 +2,7 @@
 
 An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.2.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.3.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
@@ -11,16 +11,17 @@ The portable tests run on Linux and Mac. The Apple targets still need their firs
 1. Install Xcode 16.2 or newer with an iOS simulator and Python 3. Open Xcode once to finish installing components.
 2. Open Terminal at the project root and run `./Tools/check.sh`. This includes a simulator build on macOS. [Mac and device checklist](docs/Mac.md).
 3. Open `Sesle.xcodeproj` and select the **Sesle** scheme. Choose a simulator, then Run. For hardware configure your team, unique bundle IDs, shared App Group and Keychain access group first.
-4. Open **Settings → Provider & key**, choose a model, enter its credential and tap **Verify and save**. Verification checks metadata. Provider-specific processing and billing still apply.
+4. Tap **Connect a provider**. [Create a Groq key](https://console.groq.com/keys), paste it and tap **Verify and save**. Whisper Turbo handles audio and GPT-OSS 20B handles text. Choose **Advanced** for another provider. Provider usage fees may apply.
 5. Select **Dictate**, tap the microphone and allow recording. Stop and compare **Edited** and **Original**. Ordinary dictations use a seven-day local history by default. Disable it from Settings if you prefer.
 
 You can write a note, try a dictionary rule, or type with the keyboard without a provider account.
 
-## Provider changes in 0.2.0
+## Provider changes in 0.3.0
 
-- **OpenRouter** connects Whisper Turbo or Whisper V3 to your choice of writing model with one API key. Set speech routing and writing in **Settings → Provider & key**.
-- **Cloudflare Worker v2** uses Workers AI for both Whisper Turbo and writing. [Update your Worker](docs/Providers.md#personal-cloudflare-worker) and verify the connection in Sesle before using it. Credentials stay in Keychain.
-- **OpenAI** now uses GPT Transcribe for previous Mini Transcribe selections. GPT-6 Luna handles text. See the [model and cost comparison](https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/models.md).
+- **One key to start.** New users can connect Groq without picking a model. Existing connections, custom IDs and OpenRouter preferences carry forward.
+- **Separate writing choices.** In **Settings → Provider & key → Writing**, choose a provider and model for Smart editing, Compose including translation, or Revise by voice. Each task follows the speech connection until you explicitly choose another route. Meeting summaries and questions keep the speech connection’s editor.
+- **Claude for text.** Connect Anthropic directly or select Claude through OpenRouter. You can keep Groq for speech and choose a different writer for revisions. [Setup and data flow](docs/Providers.md#separate-writing-models).
+- **Monthly example.** Compare costs for 30 minutes of speech per day. The Groq defaults come to about $0.90 for 30 days at the illustrated rates. [Assumptions and limits](docs/Providers.md#monthly-example).
 
 ## What you can do
 
@@ -40,7 +41,7 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 
 - [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
 - [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.
-- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini and Cloudflare Worker v2.
+- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini, Anthropic and Cloudflare Worker v2.
 - [Sync and recovery](docs/Sync.md) covers stale documents, migration and Android interoperability.
 - [Privacy](PRIVACY.md) describes what stays local, what can reach a provider and what the keyboard can access.
 

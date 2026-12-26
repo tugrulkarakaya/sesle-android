@@ -17,6 +17,8 @@ public enum RouterEditor: String, Codable, CaseIterable, Sendable {
     case standard = "openai/gpt-oss-20b"
     case luna = "openai/gpt-6-luna"
     case large = "openai/gpt-oss-120b"
+    case haiku = "anthropic/claude-haiku-5.5"
+    case sonnet = "anthropic/claude-sonnet-5.6"
     case custom = ""
 }
 
@@ -92,7 +94,7 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
     func endpoint(key: String, workerURL: String) throws -> String {
         guard (12...1024).contains(key.utf8.count),
               key.utf8.allSatisfy({ (33...126).contains($0) }) else { throw SpeechError.invalidKey }
-        if !isRouter && key.lowercased().hasPrefix("sk-or-") { throw SpeechError.invalidKey }
+        if key.lowercased().hasPrefix("sk-ant-") || (!isRouter && key.lowercased().hasPrefix("sk-or-")) { throw SpeechError.invalidKey }
         switch self {
         case .turbo, .full:
             guard key.hasPrefix("gsk_") else { throw SpeechError.invalidKey }

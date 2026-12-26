@@ -593,3 +593,206 @@ extension SpeechClientTests {
         }
     }
 }
+
+extension SpeechClientTests {
+    func testQuickSetupChecksBothGroqModelsInOneRequest() async throws {
+        var preferences = Preferences()
+        let fixture = try Fixture([["data": [
+            ["id": SpeechModel.turbo.transcriptionID], ["id": RouterEditor.standard.rawValue]
+        ]]])
+        try await preferences.verifyConnection(key: fixtureKey(.turbo)) { try await fixture.receive($0) }
+        let request = await fixture.requests
+        XCTAssertEqual(request.count, 1)
+        XCTAssertEqual(request.first?.httpMethod, "GET")
+        XCTAssertEqual(preferences.model, .turbo)
+        XCTAssertEqual(preferences.defaultWriter.title, "Groq · GPT-OSS 20B")
+        XCTAssertTrue(WritingTask.allCases.allSatisfy(preferences.followsSpeech))
+        let noWriting = try Fixture([["data": [["id": SpeechModel.turbo.transcriptionID]]]])
+        await rejects(.invalidModel) {
+            try await preferences.verifyConnection(key: fixtureKey(.turbo)) { try await noWriting.receive($0) }
+        }
+    }
+
+    func testPriorConnectionsAndIndependentChoicesSurviveSpeechChanges() async throws {
+        var original = Preferences()
+        original.model = .routerFull
+        original.routingPriority = .speed
+        original.routerEditor = .custom
+        original.customRouterEditor = "example/private"
+        let old = try JSONEncoder().encode(original)
+        XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("writingOverrides"))
+        var saved = try JSONDecoder().decode(Preferences.self, from: old)
+        XCTAssertEqual(saved.route(.compose).modelID, "example/private")
+        let selected = WritingRoute(.groq, RouterEditor.large.rawValue, separateKey: true)
+        let fixture = try Fixture([["data": [["id": selected.modelID]]], chat("What time is it?")])
+        try await saved.verifyWriter(selected, task: .smart, key: fixtureKey(.full)) { try await fixture.receive($0) }
+        XCTAssertEqual(saved.account, original.account)
+        XCTAssertEqual(saved.model, original.model)
+        XCTAssertEqual(saved.routingPriority, .speed)
+        XCTAssertEqual(saved.route(.smart).account, "writing.provider.Groq")
+        XCTAssertEqual(saved.route(.revise), original.defaultWriter)
+        let client = try saved.writer(.smart, key: fixtureKey(.turbo)) { try await fixture.receive($0) }
+        let result = try await client.edit(text: "what time is it", style: "formal")
+        XCTAssertEqual(result, "What time is it?")
+        let requests = await fixture.requests
+        XCTAssertEqual(try body(requests[1])["model"] as? String, RouterEditor.large.rawValue)
+        XCTAssertNil(try body(requests[1])["input_audio"])
+        let persisted = try JSONEncoder().encode(saved)
+        XCTAssertFalse(String(decoding: persisted, as: UTF8.self).contains(fixtureKey(.turbo)))
+        var restored = try JSONDecoder().decode(Preferences.self, from: persisted)
+        restored.model = .openAIFull
+        XCTAssertEqual(restored.route(.smart), selected)
+        XCTAssertEqual(restored.route(.revise).modelID, "gpt-6-luna")
+        restored.resetWriter(.smart)
+        XCTAssertEqual(restored.route(.smart), restored.defaultWriter)
+    }
+
+    func testAnthropicUsesMessagesAndOnlyReceivesRevisionContext() async throws {
+        var p = Preferences()
+        let key = "sk-ant-" + "test-placeholder"
+        let route = WritingRoute(.anthropic, WritingProvider.sonnet, separateKey: true)
+        let fixture = try Fixture([
+            ["id": route.modelID],
+            ["role": "assistant", "model": route.modelID, "stop_reason": "end_turn", "content": [
+                ["type": "thinking", "thinking": "private"],
+                ["type": "text", "text": #"{"drafts":["Hello","Bonjour"]}"#]
+            ]],
+            ["role": "assistant", "model": route.modelID, "stop_reason": "max_tokens", "content": [["type": "text", "text": "Hi"]]]
+        ])
+        try await p.verifyWriter(route, task: .revise, key: key) { try await fixture.receive($0) }
+        XCTAssertEqual(p.account, "provider.Groq")
+        XCTAssertEqual(p.route(.compose).provider, .groq)
+        XCTAssertEqual(p.route(.revise).account, "writing.provider.Anthropic")
+        let client = try p.writer(.revise, key: key) { try await fixture.receive($0) }
+        let messages = try await client.compose(text: "Include French", previous: ["Hello"])
+        XCTAssertEqual(messages, ["Hello", "Bonjour"])
+        await rejects(.invalidResponse) { _ = try await client.edit(text: "Hi", style: "formal") }
+        let requests = await fixture.requests
+        XCTAssertEqual(requests[0].url?.path, "/v1/models/" + route.modelID)
+        XCTAssertEqual(requests[1].url?.path, "/v1/messages")
+        for request in requests {
+            XCTAssertEqual(request.url?.host, "api.anthropic.com")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), key)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "anthropic-version"), "2023-06-01")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+        }
+        let payload = try body(requests[1])
+        XCTAssertEqual(payload["model"] as? String, route.modelID)
+        XCTAssertNotNil(payload["system"])
+        XCTAssertEqual((payload["output_config"] as? SpeechJSON)?["effort"] as? String, "low")
+        XCTAssertNil(payload["audio"])
+        XCTAssertEqual(try content(requests[1])["previous"] as? [String], ["Hello"])
+        XCTAssertEqual(try content(requests[1])["speech"] as? String, "Include French")
+    }
+
+    func testAnthropicAndOpenRouterCredentialsNeverCrossProviders() async throws {
+        let credential = "sk-ant-" + String(repeating: "x", count: 48)
+        for model in SpeechModel.allCases {
+            XCTAssertThrowsError(try SpeechClient(model: model, key: credential, workerURL: "https://test.invalid"))
+        }
+        for provider in WritingProvider.allCases {
+            let fixture = try Fixture([])
+            var p = Preferences()
+            let route = WritingRoute(provider, provider.presets[0], workerURL: "https://test.invalid")
+            for key in [credential, fixtureKey(.routerFull), fixtureKey(.openAIFull), fixtureKey(.turbo), fixtureKey(.geminiLite)]
+                where !(provider == .anthropic && key == credential) &&
+                    !(provider != .anthropic && key == fixtureKey(provider.service!)) {
+                await rejects(.invalidKey) {
+                    try await p.verifyWriter(route, task: .compose, key: key) { try await fixture.receive($0) }
+                }
+            }
+            let seen = await fixture.requests
+            XCTAssertTrue(seen.isEmpty)
+            XCTAssertTrue(p.followsSpeech(.compose))
+        }
+    }
+
+    func testOpenRouterWriterOnlyVerificationAndCustomChat() async throws {
+        var p = Preferences()
+        let key = fixtureKey(.routerTurbo)
+        for id in [RouterEditor.haiku.rawValue, "test/private", "test/custom:free"] {
+            let route = WritingRoute(.router, id, separateKey: true)
+            let preset = RouterEditor(rawValue: id) != nil
+            let credit = id.hasSuffix(":free") ? 0 : 5
+            var replies: [SpeechJSON] = [["data": ["label": "test", "limit_remaining": credit] as SpeechJSON]]
+            if preset { replies.append(["data": ["id": id, "endpoints": [["provider_name": "Example"]]] as SpeechJSON]) }
+            replies.append(chat(#"{"drafts":["Welcome"]}"#))
+            let fixture = try Fixture(replies)
+            try await p.verifyWriter(route, task: .compose, key: key) { try await fixture.receive($0) }
+            let client = try p.writer(.compose, key: key) { try await fixture.receive($0) }
+            _ = try await client.compose(text: "Write Welcome", previous: [])
+            let calls = await fixture.requests
+            let paths = ["/api/v1/key"] + (preset ? ["/api/v1/models/" + id + "/endpoints"] : []) + ["/api/v1/chat/completions"]
+            XCTAssertEqual(calls.compactMap(\.url?.path), paths)
+            let last = try XCTUnwrap(calls.last)
+            XCTAssertEqual(try body(last)["model"] as? String, id)
+            XCTAssertNil(try body(last)["provider"])
+            XCTAssertEqual(try content(last)["previous"] as? [String], [])
+            XCTAssertEqual(last.value(forHTTPHeaderField: "Authorization"), "Bearer " + key)
+            let effort = try body(last)["reasoning"] as? SpeechJSON
+            XCTAssertEqual(effort?["effort"] as? String, preset ? "low" : nil)
+        }
+        let before = p
+        let exhausted = try Fixture([["data": ["label": "empty", "limit_remaining": 0] as SpeechJSON]])
+        await rejects(.http(402)) {
+            try await p.verifyWriter(WritingRoute(.router, RouterEditor.luna.rawValue), task: .compose, key: key) {
+                try await exhausted.receive($0)
+            }
+        }
+        XCTAssertEqual(p, before)
+        XCTAssertThrowsError(try p.writer(.compose, key: fixtureKey(.turbo)))
+    }
+
+    func testVerifiedWorkerNeedsExplicitLargeModelAndKeepsOrigin() async throws {
+        var p = Preferences()
+        let worker = "https://text.invalid"
+        let key = fixtureKey(.workersAI)
+        let small = SpeechModel.workersAI.editorID
+        let route = WritingRoute(.worker, WritingProvider.largeWorker, workerURL: worker, separateKey: true)
+        let old: SpeechJSON = ["sesle": 2, "editor": small, "data": [["id": SpeechModel.scribe.transcriptionID]]]
+        var new = old
+        new["editors"] = [small, route.modelID]
+        let fixture = try Fixture([old, old, new, chat(#"{"drafts":["Hi"]}"#), old])
+        let send: SpeechTransport = { try await fixture.receive($0) }
+        await rejects(.invalidModel) { try await p.verifyWriter(route, task: .compose, key: key, send: send) }
+        XCTAssertTrue(p.followsSpeech(.compose))
+        let normal = WritingRoute(.worker, small, workerURL: worker, separateKey: true)
+        try await p.verifyWriter(normal, task: .smart, key: key, send: send)
+        XCTAssertEqual(p.workerEditors(route.account), [small])
+        try await p.verifyWriter(route, task: .compose, key: key, send: send)
+        XCTAssertEqual(p.workerEditors(route.account), [small, route.modelID])
+        p.model = .scribe
+        p.workerURL = "https://other.invalid"
+        XCTAssertTrue(p.requiresWorkerVerification)
+        let writer = try p.writer(.compose, key: key, send: send)
+        _ = try await writer.compose(text: "Say hi", previous: [])
+        let calls = await fixture.requests
+        XCTAssertTrue(calls.allSatisfy { $0.url?.host == "text.invalid" })
+        XCTAssertEqual(try body(calls[3])["model"] as? String, route.modelID)
+        try await p.verifyWriter(normal, task: .smart, key: key, send: send)
+        XCTAssertThrowsError(try p.writer(.compose, key: key))
+    }
+
+    func testOpenAIAndGeminiVerifyTextWithoutUsingSpeechEndpoints() async throws {
+        var p = Preferences()
+        let fixture = try Fixture([
+            ["id": "gpt-6-luna"], chat("Hi."),
+            ["name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]],
+            gemini(#"{"text":"Hi."}"#)
+        ])
+        let send: SpeechTransport = { try await fixture.receive($0) }
+        for model in [SpeechModel.openAIFull, .geminiFlash] {
+            let selection = WritingRoute(WritingProvider(rawValue: model.provider)!, model.editorID)
+            try await p.verifyWriter(selection, task: .smart, key: fixtureKey(model), send: send)
+            let client = try p.writer(.smart, key: fixtureKey(model), send: send)
+            _ = try await client.edit(text: "Hi", style: "formal")
+            XCTAssertEqual(p.model, .turbo)
+        }
+        let calls = await fixture.requests
+        XCTAssertEqual(calls[0].url?.path, "/v1/models/gpt-6-luna")
+        XCTAssertEqual(try body(calls[1])["reasoning_effort"] as? String, "none")
+        XCTAssertEqual(calls[2].url?.path, "/v1beta/models/gemini-3.8-flash")
+        XCTAssertEqual(calls[3].url?.path, "/v1beta/models/gemini-3.8-flash:generateContent")
+        XCTAssertEqual(calls[3].value(forHTTPHeaderField: "x-goog-api-key"), fixtureKey(.geminiLite))
+    }
+}

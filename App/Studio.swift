@@ -154,6 +154,10 @@ import SesleCore
             message = t("Choose a file model to record a meeting.")
             return
         }
+        if requested == .compose, (try? prefs.writer(revise ? .revise : .compose)) == nil {
+            message = t("Check the writing key in Provider & key before recording.")
+            return
+        }
         previous = revise ? (inNote ? noteResult : draft)?.results ?? [] : []
         self.inNote = inNote
         take = requested
@@ -396,14 +400,15 @@ import SesleCore
                     tab = .library
                 case .compose:
                     progress = t("Writing")
-                    let variants = try await client.compose(text: raw, previous: previous)
+                    let writer = try requestPrefs.writer(previous.isEmpty ? .compose : .revise)
+                    let variants = try await writer.compose(text: raw, previous: previous)
                     guard !Task.isCancelled, token == current else { return }
                     present(Draft(mode: .compose, results: variants, previous: previous.isEmpty ? nil : previous))
                 case .dictate:
                     var edited: String? = raw
                     if requestPrefs.smart {
                         progress = t("Polishing")
-                        edited = try? await client.edit(text: raw, style: requestPrefs.style)
+                        edited = try? await requestPrefs.writer(.smart).edit(text: raw, style: requestPrefs.style)
                     }
                     guard !Task.isCancelled, token == current else { return }
                     let final = edited.map { data.library.expand($0, original: raw, turkish: requestPrefs.language == "tr") } ?? raw

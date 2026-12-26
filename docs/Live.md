@@ -5,10 +5,10 @@
 ## Setup
 
 1. Use a trusted deployment of the Sesle Worker that supports `GET /live` with a WebSocket upgrade. Configure `SESLE_TOKEN` and `ELEVENLABS_KEY` as Worker secrets. Use Worker v2 with the Workers AI binding named `AI` for writing and editing.
-2. In Sesle, choose **Cloudflare · Scribe Live**. Enter the Worker's HTTPS origin, for example `https://example.workers.dev`, and its private token. Keep provider API keys out of the Worker token field. Use a random token of 32 to 512 printable ASCII characters without spaces.
+2. In **Provider & key**, open **Advanced** if needed. Choose **Cloudflare · Scribe Live**. Enter the Worker's HTTPS origin, for example `https://example.workers.dev`, and its private token. Keep provider API keys out of the Worker token field. Use a random token of 32 to 512 printable ASCII characters without spaces.
 3. Select automatic language detection or a supported spoken language. Verify the connection, then try a short recording. The Worker's model list verifies access to the Worker. Only a real WebSocket handshake and recording test the Live route, credentials and upstream availability.
 
-The Worker and ElevenLabs receive the streamed audio. A request to edit or compose can also send the resulting text to Cloudflare Workers AI. Cancelling stops further work. It cannot withdraw audio already sent, and charges may still apply. Use a file model for long meetings or if you want to wait until Stop before uploading audio.
+The Worker and ElevenLabs receive the streamed audio. A request to edit, compose or revise sends the resulting text to Workers AI by default, or to the [separate writer](Providers.md#separate-writing-models) assigned to that task. Cancelling stops further work. It cannot withdraw audio already sent, and charges may still apply. Use a file model for long meetings or if you want to wait until Stop before uploading audio.
 
 ## Connection contract
 

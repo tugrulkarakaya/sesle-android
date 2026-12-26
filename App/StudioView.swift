@@ -66,7 +66,7 @@ struct StudioView: View {
             Image(systemName: s.mode.symbol).font(.system(size: 44, weight: .medium))
                 .frame(width: 100, height: 100).background(Color.coral, in: Circle())
                 .foregroundStyle(Color.pine).padding(.top, 12)
-            Text(s.t("Connect your first model")).font(.title2.bold()).multilineTextAlignment(.center)
+            Text(s.t("Start dictating")).font(.title2.bold()).multilineTextAlignment(.center)
             Text(s.t("Use your own key. Your chosen provider receives audio and may charge for processing."))
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button(s.t("Connect a provider")) { s.sheet = .provider }.buttonStyle(ActionStyle())
@@ -81,7 +81,14 @@ struct StudioView: View {
             Button { s.sheet = .provider } label: {
                 HStack {
                     Image(systemName: "bolt.horizontal.circle.fill").foregroundStyle(Color.fern)
-                    Text(s.prefs.model.title).multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(s.prefs.model.title)
+                        if s.mode != .dictate || s.prefs.smart {
+                            let path = s.mode == .meeting ? s.prefs.defaultWriter :
+                                s.prefs.route(s.mode == .dictate ? .smart : .compose)
+                            Text(s.t("Text") + " → " + path.title).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }.multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: "chevron.right").foregroundStyle(.secondary)
                 }.frame(minHeight: 44)
@@ -252,6 +259,8 @@ struct ResultView: View {
                 Button { s.begin(.compose, inNote: note, revise: true) } label: {
                     Label(s.t("Revise by voice"), systemImage: "waveform")
                 }.buttonStyle(ActionStyle(prominent: false))
+                Text(s.t("Transcript and current draft") + " → " + s.prefs.route(.revise).title)
+                    .font(.footnote).foregroundStyle(.secondary)
                 if draft.previous != nil {
                     Button(s.t("Undo revision")) {
                         if note { s.noteResult?.undo() } else { s.undoDraft() }

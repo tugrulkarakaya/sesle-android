@@ -90,15 +90,11 @@ struct ConnectionView: View {
     @State private var initialized = false
     @State private var job: Task<Void, Never>?
     @State private var problem: String?
-    private var providerURL: String? {
-        switch options.model.provider {
-        case "OpenAI": return "https://platform.openai.com/api-keys"
-        case "OpenRouter": return "https://openrouter.ai/settings/keys"
-        case "Groq": return "https://console.groq.com/keys"
-        case "Gemini": return "https://aistudio.google.com/apikey"
-        default: return nil
-        }
-    }
+    @State private var advanced = false
+    @State private var reset = false
+    private var blank: Bool { key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var hasOverrides: Bool { WritingTask.allCases.contains { !options.followsSpeech($0) } }
+
     private func refresh() {
         saved = (try? Vault.secret(options.account)) != nil
         key = ""
@@ -116,8 +112,7 @@ struct ConnectionView: View {
                 var verified = chosen
                 try await verified.verifyConnection(key: activeKey)
                 try Task.checkCancellation()
-                if !credential.isEmpty { try Vault.saveSecret(credential, name: chosen.account) }
-                guard s.update({ $0.preferences = verified }) else { return }
+                guard s.saveConnection(verified, key: credential, account: chosen.account) else { return }
                 key = ""
                 if s.phase == .retry { s.checkAccess() } else { s.connectionChanged() }
                 dismiss()
@@ -144,10 +139,9 @@ struct ConnectionView: View {
             Picker(s.t("Writing model"), selection: Binding(
                 get: { options.routerEditor ?? .standard }, set: { options.routerEditor = $0 }
             )) {
-                Text("GPT-OSS 20B").tag(RouterEditor.standard)
-                Text("GPT-6 Luna").tag(RouterEditor.luna)
-                Text("GPT-OSS 120B").tag(RouterEditor.large)
-                Text(s.t("Custom model")).tag(RouterEditor.custom)
+                ForEach(RouterEditor.allCases, id: \.self) { item in
+                    Text(item == .custom ? s.t("Custom model") : WritingProvider.name(item.rawValue)).tag(item)
+                }
             }.accessibilityIdentifier("provider.editor")
             if options.routerEditor == .custom {
                 TextField(s.t("Model ID (provider/model)"), text: Binding(
@@ -156,81 +150,177 @@ struct ConnectionView: View {
                     .accessibilityIdentifier("provider.custom-editor")
             }
         } footer: {
-            Text(s.t("OpenRouter routes audio to a speech provider and text to the writing model for smart editing, Compose and meetings."))
+            Text(s.t("Meetings and tasks set to default use this model."))
+        }
+    }
+
+    private var simple: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Groq", systemImage: "waveform").font(.title2.bold()).foregroundStyle(Color.fern)
+                Text(s.t("One key covers speech and writing.")).font(.headline)
+                Text(s.t("Audio") + " → Whisper Turbo\n" + s.t("Text") + " → GPT-OSS 20B")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }.padding(.vertical, 6)
+            Link(destination: URL(string: "https://console.groq.com/keys")!) {
+                Label(s.t("Sign up and create a Groq key"), systemImage: "arrow.up.right.square")
+            }
+            SecureField("gsk_…", text: $key).accessibilityLabel(s.t("API key or Worker token"))
+                .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
+                .accessibilityIdentifier("provider.key")
+            submit
+        } footer: {
+            Text(s.t("Verification checks model access without sending audio. Your provider may bill for transcription and writing."))
+        }
+    }
+
+    @ViewBuilder private var submit: some View {
+        if let problem { Text(problem).foregroundStyle(Color.ember) }
+        Button(action: verify) {
+            HStack {
+                if validating { ProgressView() }
+                Text(s.t("Verify and save")).fontWeight(.semibold)
+            }.frame(maxWidth: .infinity, minHeight: 38)
+        }.buttonStyle(.borderedProminent).disabled(blank && !saved)
+    }
+
+    private var speech: some View {
+        Section {
+            Picker(s.t("Model"), selection: $options.model) {
+                ForEach(SpeechModel.allCases, id: \.self) { item in Text(item.title).tag(item) }
+            }.pickerStyle(.navigationLink).accessibilityIdentifier("provider.model").disabled(s.phase == .retry)
+            if options.model.isWorker {
+                TextField("https://example.workers.dev", text: $options.workerURL)
+                    .disabled(s.phase == .retry).keyboardType(.URL)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+            }
+            SecureField(s.t(saved ? "Saved · enter to replace" : "API key or Worker token"), text: $key)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
+                .accessibilityIdentifier("provider.key")
+            if let link = WritingProvider(rawValue: options.model.provider)?.keyURL {
+                Link(destination: link) { Label(s.t("Get an API key"), systemImage: "arrow.up.right.square") }
+            }
+        } header: { Text(s.t("Audio")) }
+        footer: {
+            if options.model.isWorker {
+                if s.prefs.requiresWorkerVerification && options.requiresWorkerVerification && saved {
+                    Text(s.t("Update your Sesle Worker to version 2, then verify the connection again."))
+                        .foregroundStyle(Color.ember)
+                }
+                Text(s.t("Worker audio goes to Workers AI or, for Scribe, ElevenLabs."))
+            }
+            if options.model == .live {
+                Text(s.t("Live streams audio while you speak. Cancelling cannot recall it. Verification checks the Worker only."))
+            }
+            if options.model.isRouter {
+                Text(s.t("Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges."))
+            } else {
+                Text(s.t("Verification checks model access without sending audio. Your provider may bill for transcription and writing."))
+            }
+        }
+    }
+
+    @ViewBuilder private var advancedOptions: some View {
+        speech
+        if options.model.isRouter {
+            routerOptions.disabled(s.phase == .retry)
+        } else if !options.model.isWorker && s.phase != .retry {
+            DisclosureGroup(s.t("Custom model IDs")) {
+                TextField(options.model.transcriptionID, text: Binding(
+                    get: { options.models[options.model.rawValue] ?? "" },
+                    set: { options.models[options.model.rawValue] = $0 }
+                )).accessibilityLabel(s.t("Audio"))
+                TextField(options.model.editorID, text: Binding(
+                    get: { options.editors[options.model.rawValue] ?? "" },
+                    set: { options.editors[options.model.rawValue] = $0 }
+                )).accessibilityLabel(s.t("Writing model"))
+                Text(s.t("Use IDs from your provider. Leave blank for defaults.")).font(.footnote)
+            }.textInputAutocapitalization(.never).autocorrectionDisabled()
+        }
+        Section {
+            submit
+            if saved && s.phase != .retry {
+                Button(s.t("Remove connection"), role: .destructive) { confirm = true }
+            }
+        } footer: {
+            Text(s.t("Default") + " · " + options.defaultWriter.title)
+            Text(s.t("Meetings and tasks set to default use this model."))
+        }
+        if s.phase != .retry {
+            Section {
+                ForEach(WritingTask.allCases, id: \.self) { task in
+                    NavigationLink {
+                        WriterView(task: task, options: $options)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(s.t(task.label)).fontWeight(.medium)
+                                if task == .smart && !options.smart {
+                                    Text(s.t("Off")).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            Text(options.route(task).title).foregroundStyle(.secondary).font(.subheadline)
+                            if options.followsSpeech(task) {
+                                Text(s.t("Default")).font(.caption).foregroundStyle(Color.fern)
+                            }
+                        }.padding(.vertical, 3)
+                    }.accessibilityIdentifier("writer." + task.rawValue)
+                }
+                if hasOverrides {
+                    Button(s.t("Reset writing models")) { reset = true }
+                }
+            } header: { Text(s.t("Writing")) }
+            footer: { Text(s.t("Choose a different model for each task. Saving a writing model keeps your audio connection unchanged.")) }
         }
     }
 
     var body: some View {
         Form {
-            Section {
-                Picker(s.t("Model"), selection: $options.model) {
-                    ForEach(SpeechModel.allCases, id: \.self) { item in Text(item.title).tag(item) }
-                }.pickerStyle(.navigationLink).accessibilityIdentifier("provider.model").disabled(s.phase == .retry)
-                if options.model.isWorker {
-                    TextField("https://example.workers.dev", text: $options.workerURL)
-                        .disabled(s.phase == .retry).keyboardType(.URL)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                }
-                SecureField(s.t(saved ? "Saved · enter to replace" : "API key or Worker token"), text: $key)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
-                if let providerURL, let url = URL(string: providerURL) {
-                    Link(destination: url) { Label(s.t("Get an API key"), systemImage: "arrow.up.right.square") }
-                }
-            } footer: {
-                if options.model.isWorker {
-                    if s.prefs.requiresWorkerVerification && options.requiresWorkerVerification && saved {
-                        Text(s.t("Update your Sesle Worker to version 2, then verify the connection again."))
-                            .foregroundStyle(Color.ember)
-                    }
-                    Text(s.t("Workers AI handles writing. For Scribe, your Worker sends audio to ElevenLabs."))
-                }
-                if options.model == .live {
-                    Text(s.t("Live streams audio while you speak. Cancelling cannot recall it. Verification checks the Worker only."))
-                }
-                if options.model.isRouter {
-                    Text(s.t("Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges."))
-                } else {
-                    Text(s.t("Verification checks model access without sending audio. Your provider may bill for transcription and writing."))
-                }
+            if advanced { advancedOptions } else {
+                simple
+                Section {
+                    Button { advanced = true } label: {
+                        HStack {
+                            Label(s.t("Advanced"), systemImage: "slider.horizontal.3")
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.bold())
+                        }.frame(minHeight: 36)
+                    }.accessibilityIdentifier("provider.advanced")
+                } footer: { Text(s.t("Other providers and separate writing models")) }
             }
-            if options.model.isRouter {
-                routerOptions.disabled(s.phase == .retry)
-            } else if !options.model.isWorker && s.phase != .retry {
-                DisclosureGroup(s.t("Custom model IDs")) {
-                    TextField(options.model.transcriptionID, text: Binding(
-                        get: { options.models[options.model.rawValue] ?? "" },
-                        set: { options.models[options.model.rawValue] = $0 }
-                    ))
-                    TextField(options.model.editorID, text: Binding(
-                        get: { options.editors[options.model.rawValue] ?? "" },
-                        set: { options.editors[options.model.rawValue] = $0 }
-                    ))
-                    Text(s.t("Use IDs from your provider. Leave blank for defaults.")).font(.footnote)
-                }.textInputAutocapitalization(.never).autocorrectionDisabled()
-            }
-            Section {
-                if let problem { Text(problem).foregroundStyle(Color.ember) }
-                Button(action: verify) {
-                    if validating { ProgressView() } else { Text(s.t("Verify and save")) }
-                }.disabled(key.isEmpty && !saved)
-                if saved && s.phase != .retry {
-                    Button(s.t("Remove connection"), role: .destructive) { confirm = true }
-                }
-            }
+            if s.phase != .retry { EstimateLink(options: options) }
         }
         .navigationTitle(s.t("Provider & key")).navigationBarTitleDisplayMode(.inline)
-        .disabled(validating)
-        .onAppear { if !initialized { options = s.prefs; refresh(); initialized = true } }
+        .disabled(validating).scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            if !initialized {
+                options = s.prefs
+                refresh()
+                advanced = saved || s.phase == .retry || options.model != .turbo || hasOverrides ||
+                    !options.transcriptionID.isEmpty || !options.editorID.isEmpty
+                initialized = true
+            }
+        }
         .onChange(of: options.model) { old, new in if old.provider != new.provider { refresh() } }
         .onChange(of: options.workerURL) { _, _ in if options.model.isWorker { refresh() } }
-        .onDisappear { job?.cancel(); key = "" }
+        .onDisappear { job?.cancel() }
         .confirmationDialog(s.t("Remove this key from the device?"), isPresented: $confirm) {
             Button(s.t("Remove connection"), role: .destructive) {
                 do { try Vault.remove(options.account); refresh(); s.connectionChanged() }
                 catch { s.report(error) }
             }
             Button(s.t("Cancel"), role: .cancel) {}
-        }
+        } message: { Text(s.t("This affects every task using this key.")) }
+        .confirmationDialog(s.t("Reset writing models"), isPresented: $reset) {
+            Button(s.t("Reset writing models"), role: .destructive) {
+                guard s.update({ state in
+                    for task in WritingTask.allCases { state.preferences.resetWriter(task) }
+                }) else { return }
+                options.copyWriting(from: s.prefs)
+                s.connectionChanged()
+            }
+            Button(s.t("Cancel"), role: .cancel) {}
+        } message: { Text(s.t("Default") + " · " + s.prefs.defaultWriter.title) }
     }
 }
 
