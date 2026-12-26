@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="err_timeout">Se agotó el tiempo de espera. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="err_network">No se pudo contactar con el servidor. Comprueba tu conexión a internet.</string>
+    <string name="err_invalid_response">No se pudo leer la respuesta. Comprueba el modelo y la conexión.</string>
+    <string name="err_unknown">Algo salió mal. Vuelve a intentarlo.</string>
+    <string name="err_rejected">Solicitud rechazada. Comprueba tu clave y los ajustes del modelo.</string>
+    <string name="err_worker_key">Comprueba el código de acceso del Worker y la clave del proveedor.</string>
+    <string name="err_groq_key">Introduce una clave de API de Groq válida.</string>
+    <string name="err_openai_key">Comprueba tu clave de OpenAI. Debe empezar por sk-.</string>
+    <string name="err_gemini_key">Introduce la clave de Gemini de Google AI Studio.</string>
+    <string name="err_gemini_auth">Comprueba tu clave de Gemini. Si es nueva, espera un minuto y vuelve a intentarlo.</string>
+    <string name="err_credit">No tienes saldo. Revisa tu cuenta del proveedor.</string>
+    <string name="err_no_access">No tienes acceso a este modelo. Revisa los permisos del proyecto.</string>
+    <string name="err_worker_address">No se encuentra el Worker de Sesle. Comprueba la dirección.</string>
+    <string name="err_model_unavailable">Modelo no disponible. Elige otro.</string>
+    <string name="err_too_large">Prueba con una grabación más corta.</string>
+    <string name="err_rate_limit">Has llegado al límite de uso. Comprueba tu cuota o inténtalo más tarde.</string>
+    <string name="err_retry">Límite de uso alcanzado. Vuelve a intentarlo en %1$d s.</string>
+    <string name="err_worker_setup">Worker no disponible. Revisa las claves de los proveedores.</string>
+    <string name="err_busy">El servicio está ocupado. Inténtalo más tarde.</string>
+    <string name="err_redirect">Redirección bloqueada. Comprueba la dirección de conexión.</string>
+    <string name="err_server">Servidor no disponible. Inténtalo más tarde.</string>
+    <string name="err_http">Falló la solicitud (HTTP %1$d). Inténtalo más tarde.</string>
+    <string name="err_no_speech">No se detectó voz. Acércate al micrófono y vuelve a intentarlo.</string>
+    <string name="err_incomplete">Respuesta incompleta. Inténtalo de nuevo o elige otro modelo.</string>
+    <string name="err_live_connection">Se perdió la conexión en directo. Revisa la red y el Worker.</string>
+    <string name="err_live_access">Comprueba el acceso a ElevenLabs y la clave en el Worker.</string>
+    <string name="err_live_quota">Has agotado tu cuota de ElevenLabs. Elige otro modelo.</string>
+    <string name="err_live_limit">Demasiadas conexiones en directo. Espera un momento e inténtalo de nuevo.</string>
+    <string name="err_live_settings">Revisa los ajustes del modelo en directo en el Worker.</string>
+    <string name="err_live_expired">La sesión en directo caducó. Inicia otra grabación.</string>
+    <string name="err_mic_permission">Comprueba el permiso de micrófono de Sesle en Ajustes.</string>
+    <string name="err_connection_missing">Primero conecta tu proveedor.</string>
+    <string name="err_key_missing">No se pudo leer tu clave. Vuelve a guardarla en Sesle.</string>
+    <string name="err_mic_busy">Micrófono no disponible. Cierra otras apps de grabación y vuelve a intentarlo.</string>
+    <string name="err_too_short">Grabación demasiado corta. Toca el micrófono y habla.</string>
+    <string name="err_mic_open">Micrófono no disponible. Abre Sesle e inténtalo de nuevo.</string>
+    <string name="err_mic_muted">Micrófono silenciado. Revisa el acceso al micrófono y otras grabaciones.</string>
+    <string name="err_mic_interrupted">Grabación interrumpida. Inténtalo de nuevo.</string>
+</resources>

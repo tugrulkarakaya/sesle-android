@@ -1,0 +1,10 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/brand_coral" />
+    <!-- Fit the original artwork into the 72dp visible part of Android's 108dp layers. -->
+    <foreground>
+        <inset android:drawable="@drawable/mark" android:inset="16.666667%" />
+    </foreground>
+    <monochrome>
+        <inset android:drawable="@drawable/mark_monochrome" android:inset="16.666667%" />
+    </monochrome>
+</adaptive-icon>

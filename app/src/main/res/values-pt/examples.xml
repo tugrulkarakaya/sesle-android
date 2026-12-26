@@ -1,0 +1,24 @@
+<resources>
+    <string name="example_title">O que posso dizer?</string>
+    <string name="example_intro">Tente estes exemplos com suas palavras. Confira o resultado antes de enviar.</string>
+    <string name="example_fix">Corrija um horário</string>
+    <string name="example_at">às</string>
+    <string name="example_cues">desculpa, quer dizer</string>
+    <string name="example_line">Comece outro parágrafo</string>
+    <string name="example_break">novo parágrafo</string>
+    <string name="example_list">Numere uma lista</string>
+    <string name="example_order">primeiro, segundo, terceiro, quarto, quinto</string>
+    <string name="example_restart">Um começo repetido pode ser reduzido</string>
+    <string name="example_pronouns">eu, nós</string>
+    <string name="example_keep">Palavras que mudam o sentido são mantidas</string>
+    <string name="example_important">não, nunca, talvez, muito</string>
+    <string name="example_choice">Ao oferecer opções, os dois horários são mantidos</string>
+    <string name="example_or">ou, e, entre</string>
+    <string name="example_quantity">Quantidades ficam como ditas</string>
+    <string name="example_units">pessoas, por cento</string>
+    <string name="nav_speak_hint">Fale naturalmente. Toque no quadrado ao terminar.</string>
+    <string name="nav_result_hint">Seu texto aparecerá aqui.</string>
+    <string name="nav_result_copy">Copie o resultado ou salve como nota.</string>
+    <string name="example_hours">um, dois, três, quatro, cinco, seis, sete, oito, nove, dez, onze, doze</string>
+    <string name="example_amounts">zero, vinte, trinta, quarenta, cinquenta, sessenta, setenta, oitenta, noventa, cem, mil, milhão</string>
+</resources>

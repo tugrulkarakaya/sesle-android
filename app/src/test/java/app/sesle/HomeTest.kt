@@ -1,0 +1,288 @@
+package app.sesle
+
+import app.sesle.speech.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import android.view.ViewGroup
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
+import java.io.File
+import java.util.Locale
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w390dp-h850dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HomeTest {
+    private fun capture(view: View, name: String, w: Int = 780, h: Int = 1700) {
+        val width = View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY)
+        val height = View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        view.measure(width, height)
+        view.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val file = File("build/test-screens/$name.png")
+        file.parentFile?.mkdirs()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private val panel get() = ShadowDialog.getLatestDialog().window!!.decorView
+    private fun captureSheet(name: String) {
+        val content = panel.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup
+        val view = content.getChildAt(0)
+        val width = view.context.dp(view.resources.configuration.screenWidthDp - 16)
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        view.layout(0,0,width,view.measuredHeight)
+        val bitmap = Bitmap.createBitmap(width,view.height,Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val file = File("build/test-screens/$name.png")
+        file.parentFile?.mkdirs()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun setupAndResult() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val view = home.window.decorView
+        assertNotNull(view.find("Choose provider"))
+        assertNotNull(view.find("0 / 2"))
+        capture(view, "setup")
+        view.tap("Try a demo")
+        panel.tap("Start demo")
+        panel.tap("Stop demo")
+        assertNotNull(panel.find("Okay, see you tomorrow."))
+        captureSheet("demo")
+        panel.tap("Done")
+        assertFalse(home.hasMic())
+        view.tap("Choose provider")
+        panel.tap("Cloudflare")
+        panel.tap("ElevenLabs · Scribe V3 Live")
+        panel.tap("Set up connection")
+        assertNotNull(panel.find("Verify and save"))
+        panel.tap("Close")
+        assertEquals(Model.TURBO,home.prefs.model)
+        view.tap("Choose provider")
+        captureSheet("providers")
+        panel.tap("Groq")
+        assertNotNull(panel.find("Groq API key"))
+        assertNotNull(panel.find("Get a Groq key ↗"))
+        captureSheet("key")
+        panel.tap("Verify and save")
+        assertNotNull(panel.find("Enter your Groq key or access token."))
+        panel.tap("Close")
+        home.getSharedPreferences("local",0).edit().putString("secret","simulated").apply()
+        org.robolectric.Shadows.shadowOf(home.application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        home.drawPage()
+        assertNotNull(view.find("Auto"))
+        assertNotNull(view.find("Smart editing"))
+        capture(view,"ready")
+        view.tap("Groq · Whisper Turbo")
+        panel.tap("Groq")
+        panel.tap("Groq · Whisper V3")
+        assertEquals(Model.FULL, home.prefs.model)
+        home.phaseChanged(Phase.RECORDING)
+        home.meter(LIMIT - 8,.8f)
+        assertNotNull(view.find("8 seconds left"))
+        capture(view,"recording")
+        home.phaseChanged(Phase.IDLE)
+        val first = "let’s meet tomorrow at four i’ll send the link soon"
+        val clean = "Let’s meet tomorrow at four. I’ll send the link soon."
+        home.finished(Transcript(clean, original = first))
+        assertNotNull(view.find(clean))
+        capture(view,"result")
+        view.tap("Original")
+        assertNotNull(view.find(first))
+        view.tap("Copy")
+        assertNotNull(view.find("Copied"))
+        assertEquals(first,home.getSystemService(android.content.ClipboardManager::class.java).primaryClip!!.getItemAt(0).text)
+        view.tap("Delete text")
+        panel.tap("Cancel")
+        assertNotNull(view.find(first))
+        view.tap("Delete text")
+        panel.tap("Delete text")
+        assertNull(view.find(first))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun styleAndBubbleSettings() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val view = home.window.decorView
+        home.openTab("settings")
+        capture(view, "settings")
+        view.tap("Writing styles")
+        panel.tap("Personal")
+        assertNull(panel.find("Enthusiastic"))
+        captureSheet("personal")
+        panel.tap("Very casual")
+        assertEquals(Style.VERY_CASUAL,home.prefs.styleFor("com.whatsapp"))
+        assertEquals(Style.FORMAL,home.prefs.styleFor("com.android.chrome"))
+        panel.tap("Work")
+        assertNull(panel.find("Very casual"))
+        panel.tap("Enthusiastic")
+        assertEquals(Style.EXCITED,home.prefs.styleFor("com.Slack"))
+        panel.tap("Email")
+        panel.tap("Casual")
+        assertEquals(Style.CASUAL,home.prefs.styleFor("com.google.android.gm"))
+        captureSheet("styles")
+        panel.tap("Back")
+        view.tap("Dictation bubble")
+        panel.tap("Bubble appearance")
+        panel.tap("Small")
+        panel.tap("Shrink to a dot")
+        panel.tap("Close")
+        assertFalse(home.prefs.shrinkToDot)
+        assertEquals(2,home.prefs.bubbleSize)
+        home.openTab("settings")
+        view.tap("Dictation bubble")
+        panel.tap("Bubble appearance")
+        panel.tap("Shrink when idle")
+        assertEquals(View.GONE,(panel.find("Shrink to a dot")!!.parent as View).visibility)
+        panel.tap("Shrink when idle")
+        panel.tap("Extra large")
+        panel.tap("Shrink to a dot")
+        (panel.find("Bubble opacity") as android.widget.SeekBar).progress = 75
+        captureSheet("appearance")
+        panel.tap("Save")
+        assertEquals(3,home.prefs.bubbleSize)
+        assertTrue(home.prefs.shrinkToDot)
+        assertEquals(75,home.prefs.opacity)
+        controller.pause().stop().destroy()
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    @Test fun narrowSettingsAndReadyState() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val view = home.window.decorView
+        capture(view,"narrow",640,1280)
+        home.openTab("settings")
+        view.tap("Dictation bubble")
+        panel.tap("Bubble appearance")
+        captureSheet("small-appearance")
+        panel.tap("Close")
+        home.openTab("dictate")
+        home.getSharedPreferences("local",0).edit().putString("secret","simulated").apply()
+        org.robolectric.Shadows.shadowOf(home.application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        home.drawPage()
+        capture(view,"small-ready",640,1280)
+        assertNotNull(view.find("Auto"))
+        assertNotNull(view.find("Smart"))
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun rotationKeepsTranscriptOnlyWithinThisActivity() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val first = controller.get()
+        first.finished(Transcript("A temporary transcript."))
+        controller.recreate()
+        assertNotNull(controller.get().window.decorView.find("A temporary transcript."))
+        controller.pause().stop().destroy()
+        val other = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertNull(other.get().window.decorView.find("A temporary transcript."))
+        other.pause().stop().destroy()
+    }
+
+    @Test fun modelsAndCredentialsAreIndependent() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val view = home.window.decorView
+        val prefs = home.prefs
+        val local = home.getSharedPreferences("local",0)
+        local.edit().putString("secret","saved").apply()
+        home.drawPage()
+        for (model in listOf(Model.GEMINI_LITE, Model.GEMINI_FLASH, Model.OPENAI_FULL, Model.OPENAI_MINI)) {
+            home.openTab("settings")
+            view.tap(home.getString(R.string.provider_model))
+            panel.tap(model.provider.title)
+            captureSheet(model.provider.name.lowercase())
+            panel.tap(model.title)
+            assertNotNull(panel.find("Verify and save"))
+            panel.tap("Verify and save")
+            assertEquals(Model.TURBO,prefs.model)
+            panel.tap("Close")
+        }
+        local.edit().putString("geminiSecret","mock").putString("openaiSecret","mock2").apply()
+        for (model in listOf(Model.OPENAI_MINI, Model.GEMINI_FLASH, Model.OPENAI_FULL, Model.TURBO)) {
+            home.openTab("settings")
+            view.tap(home.getString(R.string.provider_model))
+            panel.tap(model.provider.title)
+            panel.tap(model.title)
+            assertEquals(model,prefs.model)
+        }
+        prefs.forget(Provider.OPENAI)
+        assertFalse(prefs.connected(Provider.OPENAI))
+        assertTrue(prefs.connected(Provider.GEMINI))
+        assertTrue(prefs.connected(Provider.GROQ))
+        assertFalse(prefs.connected(Provider.WORKER))
+        assertFalse(Provider.OPENAI.associatedData(null).contentEquals(Provider.GEMINI.associatedData(null)))
+        assertThrows(IllegalArgumentException::class.java) { Provider.GROQ.associatedData("https://example.org") }
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun interfaceLanguageIsIndependentAndSpokenPreferenceMigrates() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val view = home.window.decorView
+        val local = home.getSharedPreferences("local",0)
+        assertEquals(SpokenLanguage.AUTO,home.prefs.spokenLanguage)
+        local.edit().putBoolean("auto",false).apply()
+        assertEquals(SpokenLanguage.TURKISH,home.prefs.spokenLanguage)
+        home.openTab("settings")
+        view.tap("Spoken language")
+        captureSheet("spoken")
+        panel.tap("English")
+        assertEquals(SpokenLanguage.ENGLISH,home.prefs.spokenLanguage)
+        view.tap("Smart editing")
+        captureSheet("editing")
+        panel.tap("Done")
+        view.tap("App language")
+        captureSheet("languages")
+        val nativeNames = listOf("en", "tr", "es", "de", "fr", "pt").associateWith { tag ->
+            val locale = Locale.forLanguageTag(tag)
+            locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+        }
+        for (name in nativeNames.values) assertNotNull(panel.find(name))
+        panel.tap(nativeNames.getValue("tr"))
+        assertEquals("tr",home.getSystemService(android.app.LocaleManager::class.java).applicationLocales[0].language)
+        assertEquals(SpokenLanguage.ENGLISH,home.prefs.spokenLanguage)
+        controller.pause().stop().destroy()
+    }
+
+    @Test fun localToolsAndSyncFlow() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        val book = Lexicon(listOf(Phrase("Grok", "Groq", false),
+            Phrase("my signature", "Alex Morgan\nProduct team", true)))
+        home.phrases.show(book, false)
+        captureSheet("dictionary")
+        panel.tap("Grok")
+        captureSheet("word")
+        panel.tap("Back")
+        panel.tap("Test locally")
+        (panel.find("Spoken phrase") as android.widget.EditText).setText("hello Grok")
+        assertNotNull(panel.find("hello Groq"))
+        home.phrases.show(book, true)
+        captureSheet("snippets")
+        panel.tap("Add snippet")
+        panel.tap("Save")
+        assertNotNull(panel.find(home.getString(R.string.lex_invalid)))
+        home.fileSync.show(null)
+        captureSheet("sync")
+        home.fileSync.unlock(android.net.Uri.parse("content://example.org/doc"), true)
+        panel.tap("Sync now")
+        val password = panel.find("Sync password") as android.widget.EditText
+        assertNotNull(password.error)
+        assertFalse(password.isSaveEnabled)
+        home.bubbleOptions()
+        captureSheet("controls")
+        controller.pause().stop().destroy()
+    }
+}

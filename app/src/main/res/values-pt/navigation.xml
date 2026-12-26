@@ -1,0 +1,18 @@
+<resources>
+    <string name="nav_dictate">Ditar</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_dictation">Ditado</string>
+    <string name="nav_on">Ativada</string>
+    <string name="nav_off">Desativada</string>
+    <string name="nav_personal">Sua escrita</string>
+    <string name="nav_services">Conexões e permissões</string>
+    <string name="nav_general">App e ajuda</string>
+    <string name="nav_spelling">Nomes e grafias personalizadas</string>
+    <string name="nav_phrases">Insira texto salvo com uma frase</string>
+    <string name="nav_hide_tip">Ocultar dica</string>
+    <string name="nav_discard">Descartar alterações?</string>
+    <string name="nav_discard_detail">Esta entrada tem alterações não salvas.</string>
+    <string name="nav_discard_action">Descartar</string>
+    <string name="nav_continue_edit">Continuar editando</string>
+</resources>

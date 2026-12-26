@@ -1,0 +1,35 @@
+<resources>
+    <string name="lex_dictionary">Sözlük</string>
+    <string name="lex_snippets">Kısayollar</string>
+    <string name="lex_loading">Açılıyor…</string>
+    <string name="lex_failure">Veriler açılamadı veya kaydedilemedi. Kapatıp tekrar dene.</string>
+    <string name="lex_empty">Sonuç yok</string>
+    <string name="lex_sample_snippet">“İş imzam” dediğinde adını, unvanını ve e-postanı ayrı satırlarda ekle.</string>
+    <string name="lex_sample_word">“Groq” kaydederken sıkça “Grok” olarak yazılıyorsa yanlış yazıma “Grok” ekle.</string>
+    <string name="lex_word_hint">İsim ve terimlerin doğru yazımını belirle. Sesle, dökümden sonra cihazında tam kelime eşleşmelerini düzeltir.</string>
+    <string name="lex_snippet_hint">Kayıtlı metni eklemek için ayırt edici bir ifade söyle. Metin cihazında eklenir. Parola ve gizli bilgi kullanma.</string>
+    <string name="lex_new_snippet">Kısayol ekle</string>
+    <string name="lex_new_word">Kelime ekle</string>
+    <string name="lex_search">Ara</string>
+    <string name="lex_try">Cihazda dene</string>
+    <string name="lex_local">Sözlüğü ve kısayolları denemek için bir ifade yaz. Kayıt veya gönderim yapılmaz.</string>
+    <string name="lex_edit">Kaydı düzenle</string>
+    <string name="lex_trigger">Söylenecek ifade</string>
+    <string name="lex_text">Eklenecek metin</string>
+    <string name="lex_term">Doğru yazım</string>
+    <string name="lex_alias">Sık görülen yanlış yazım (isteğe bağlı)</string>
+    <string name="lex_save">Kaydet</string>
+    <string name="lex_delete">Sil</string>
+    <string name="lex_delete_confirm">Bu kayıt silinsin mi?</string>
+    <string name="lex_duplicate">Sözlük veya kısayollarda zaten kullanılıyor.</string>
+    <string name="lex_full">Sınıra ulaştın. 200 kelime ve 200 kısayol kaydedebilirsin.</string>
+    <string name="lex_invalid">Harf veya rakam içeren en fazla 60 karakterlik bir ifade yaz. Kısayol metni 1–4.000 karakter olmalı.</string>
+    <string name="lex_transfer">İçe veya dışa aktar</string>
+    <string name="lex_transfer_info">JSON dosyasında sözlük ve kısayollar düz metin olarak bulunur. Güvenli bir konum seç ve yalnızca güvendiğin dosyaları aç. Anahtarların ve notların dahil edilmez.</string>
+    <string name="lex_export">JSON dışa aktar</string>
+    <string name="lex_import">Kayıtları içe aktar</string>
+    <string name="lex_preview">İçe aktarmadan önce kontrol et. Yeni kayıt · %1$d. Tekrar veya sınır nedeniyle atlanan · %2$d.</string>
+    <string name="lex_exported">Dosya kaydedildi</string>
+    <string name="minute_warning">Son bir dakika. Sesle otomatik olarak durup kaydı gönderecek.</string>
+    <string name="limit_stop">Beş dakika doldu. Yazıya aktarılıyor.</string>
+</resources>

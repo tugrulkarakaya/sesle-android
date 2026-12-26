@@ -1,0 +1,34 @@
+<resources>
+    <string name="service">Burbuja de dictado de Sesle</string>
+    <string name="service_description">Muestra un micrófono al abrir el teclado. Tú controlas la grabación. El audio se envía al proveedor de IA que elijas, durante la grabación en modo Live. Para la edición inteligente, el texto se envía al mismo proveedor en modo directo o a Groq a través de tu Worker. Sesle inserta el resultado en el campo activo. No envía mensajes.</string>
+    <string name="sheet_close">Cerrar</string>
+    <string name="sheet_back">Atrás</string>
+    <string name="overlay_right">Mover a la derecha</string>
+    <string name="overlay_left">Mover a la izquierda</string>
+    <string name="overlay_up">Subir</string>
+    <string name="overlay_down">Bajar</string>
+    <string name="overlay_copy_failed">No se pudo copiar. Inténtalo de nuevo.</string>
+    <string name="overlay_starting">Iniciando…</string>
+    <string name="overlay_transcribing">Transcribiendo…</string>
+    <string name="overlay_editing">Editando…</string>
+    <string name="overlay_raw">Texto original</string>
+    <string name="overlay_paste">Pega el texto</string>
+    <string name="overlay_changed">Campo distinto</string>
+    <string name="overlay_start">Dictar con Sesle</string>
+    <string name="overlay_cancel">Cancelar</string>
+    <string name="overlay_stop">Detener e insertar</string>
+    <string name="overlay_short_time">%1$d s</string>
+    <string name="overlay_copy">Copiar</string>
+    <string name="overlay_copy_last">Copiar el último texto</string>
+    <string name="overlay_copy_note">%1$s. Copiar texto</string>
+    <plurals name="overlay_remaining">
+        <item quantity="one">La grabación termina en %1$d segundo</item>
+        <item quantity="many">La grabación termina en %1$d segundos</item>
+        <item quantity="other">La grabación termina en %1$d segundos</item>
+    </plurals>
+    <plurals name="overlay_elapsed">
+        <item quantity="one">%1$d segundo grabado</item>
+        <item quantity="many">%1$d segundos grabados</item>
+        <item quantity="other">%1$d segundos grabados</item>
+    </plurals>
+</resources>

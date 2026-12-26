@@ -1,0 +1,32 @@
+<resources>
+    <string name="service">Sesle dictation bubble</string>
+    <string name="service_description">Shows a microphone when the keyboard opens. You control recording. Audio goes to your selected AI provider, during recording in Live mode. For smart editing the transcript goes to the same provider with a direct connection or to Groq via your Worker. Sesle inserts the result into the active field. It never sends messages.</string>
+    <string name="sheet_close">Close</string>
+    <string name="sheet_back">Back</string>
+    <string name="overlay_right">Move right</string>
+    <string name="overlay_left">Move left</string>
+    <string name="overlay_up">Move up</string>
+    <string name="overlay_down">Move down</string>
+    <string name="overlay_copy_failed">Couldn’t copy. Try again.</string>
+    <string name="overlay_starting">Starting…</string>
+    <string name="overlay_transcribing">Transcribing…</string>
+    <string name="overlay_editing">Editing…</string>
+    <string name="overlay_raw">Original text</string>
+    <string name="overlay_paste">Paste manually</string>
+    <string name="overlay_changed">Field changed</string>
+    <string name="overlay_start">Dictate with Sesle</string>
+    <string name="overlay_cancel">Cancel</string>
+    <string name="overlay_stop">Stop and insert</string>
+    <string name="overlay_short_time">%1$d s</string>
+    <string name="overlay_copy">Copy</string>
+    <string name="overlay_copy_last">Copy last text</string>
+    <string name="overlay_copy_note">%1$s. Copy text</string>
+    <plurals name="overlay_remaining">
+        <item quantity="one">Recording stops in %1$d second</item>
+        <item quantity="other">Recording stops in %1$d seconds</item>
+    </plurals>
+    <plurals name="overlay_elapsed">
+        <item quantity="one">Recorded %1$d second</item>
+        <item quantity="other">Recorded %1$d seconds</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">Sincronização de arquivo</string>
+    <string name="sync_hint">Google Drive ou outro local</string>
+    <string name="sync_scope">Apenas as notas salvas, o dicionário e os atalhos são sincronizados. Escolha uma pasta com permissão de gravação no Drive ou em outro serviço de armazenamento. Áudio, histórico, estatísticas e chaves de API ficam fora do arquivo.</string>
+    <string name="sync_instructions">Crie o arquivo uma única vez. No outro dispositivo, abra o mesmo arquivo com a mesma senha. Toque em “Sincronizar agora” em um dispositivo por vez. Alterações e exclusões são aplicadas nos dois sentidos.</string>
+    <string name="sync_password">Senha de sincronização</string>
+    <string name="sync_confirm">Repetir senha</string>
+    <string name="sync_protection">Use pelo menos 12 caracteres. A senha é salva de forma criptografada neste dispositivo. Se você a perder, não será possível recuperá-la.</string>
+    <string name="sync_new_file">Criar arquivo criptografado</string>
+    <string name="sync_open">Abrir arquivo existente</string>
+    <string name="sync_mismatch">Digite pelo menos 12 caracteres e repita a mesma senha.</string>
+    <string name="sync_now">Sincronizar agora</string>
+    <string name="sync_disconnect">Desvincular arquivo</string>
+    <string name="sync_forget">Esquecer este arquivo e a senha neste dispositivo? Os dados locais e o arquivo serão mantidos.</string>
+    <string name="sync_working">Sincronizando…</string>
+    <string name="sync_success">Última sincronização · %1$s</string>
+    <string name="sync_error">Não foi possível sincronizar. Confira a senha, o acesso ao arquivo e a conexão. Mantenha os dados locais e tente novamente.</string>
+    <string name="sync_conflict">A mesma frase tem significados diferentes. Renomeie ou remova uma das entradas antes de sincronizar.</string>
+    <string name="sync_full">Não há espaço suficiente para unir as duas bibliotecas. Reduza primeiro o número ou o tamanho das entradas.</string>
+    <string name="sync_changed">O arquivo foi alterado durante a sincronização. Confira os dois dispositivos e tente novamente.</string>
+    <string name="sync_counts">"Notas · %1$d   Palavras · %2$d   Atalhos · %3$d"</string>
+    <string name="sync_no_file">Nenhum arquivo vinculado</string>
+    <string name="sync_saved">Sincronização concluída com o arquivo selecionado.</string>
+    <string name="sync_no_access">A permissão de acesso foi perdida. Desvincule o arquivo e abra-o novamente.</string>
+</resources>

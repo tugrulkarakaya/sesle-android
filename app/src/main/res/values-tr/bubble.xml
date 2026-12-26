@@ -1,0 +1,18 @@
+<resources>
+    <string name="bubble_options">Baloncuk kontrolleri</string>
+    <string name="bubble_options_hint">Hareketler, duraklatma ve gizlenen uygulamalar</string>
+    <string name="bubble_gestures">Başlamak için dokun, bitirmek için kareye bas. İstersen basılı tut, sayaç başlayınca konuş ve yazmak için bırak. İptal etmek için basılı tutarken parmağını uzağa kaydır. Kayda başlamadan sürükleyerek baloncuğu taşıyabilir, duraklatabilir veya o uygulamada gizleyebilirsin.</string>
+    <string name="bubble_resume">Baloncuğu yeniden göster</string>
+    <string name="bubble_pause">10 dk duraklat</string>
+    <string name="bubble_hide">Bu uygulamada gizle</string>
+    <string name="bubble_paused">Baloncuk 10 dakika duraklatıldı. Sesle ayarlarından geri açabilirsin.</string>
+    <string name="bubble_hidden">Baloncuk bu uygulamada gizlendi. Sesle ayarlarından geri açabilirsin.</string>
+    <string name="bubble_require_keyboard">Ekran klavyesi açıkken göster</string>
+    <string name="bubble_keyboard_hint">Fiziksel klavyeyle de göstermek için kapat. Yazı alanı odakta olmalı ve uygulama etkin bir metin bağlantısı sağlamalı.</string>
+    <string name="bubble_hidden_apps">Hariç tutulan uygulamalar</string>
+    <string name="bubble_exclusions_hint">Bir uygulamayı hariç tutmak için baloncuğu “Bu uygulamada gizle” alanına sürükle. Bu cihazda yalnızca uygulamanın paket adı saklanır.</string>
+    <string name="bubble_unhide">Baloncuğu geri getir</string>
+    <string name="bubble_unhide_named">%1$s uygulamasında yeniden göster</string>
+    <string name="bubble_bank_warning">Baloncuk bazı banka ve ödeme uygulamalarında her zaman gizlidir. Tüm uygulamalar ve bankaların web siteleri tanınmaz. Hassas bilgileri dikte etme.</string>
+    <string name="bubble_release">Yazmak için bırak</string>
+</resources>

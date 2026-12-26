@@ -1,0 +1,20 @@
+<resources>
+    <item name="bubble_pause_action" type="id" />
+    <item name="bubble_hide_action" type="id" />
+    <string name="bubble_options">Bubble controls</string>
+    <string name="bubble_options_hint">Gestures, snooze and hidden apps</string>
+    <string name="bubble_gestures">Tap to start and tap the square to finish. Or hold, speak when the timer starts, then release to insert. Slide away while holding to cancel. Drag before recording to move the bubble, pause it or hide it in one app.</string>
+    <string name="bubble_resume">Resume bubble</string>
+    <string name="bubble_pause">Pause 10 min</string>
+    <string name="bubble_hide">Hide in this app</string>
+    <string name="bubble_paused">Bubble paused for 10 minutes. Resume in Sesle settings.</string>
+    <string name="bubble_hidden">Bubble hidden in this app. Restore in Sesle settings.</string>
+    <string name="bubble_require_keyboard">Require on-screen keyboard</string>
+    <string name="bubble_keyboard_hint">Turn off to show the bubble in a focused text field even with a physical keyboard. The app must still provide an active text connection.</string>
+    <string name="bubble_hidden_apps">Excluded apps</string>
+    <string name="bubble_exclusions_hint">Drag the bubble to “Hide in this app” to exclude an app. Only its package ID is saved on this device.</string>
+    <string name="bubble_unhide">Show bubble again</string>
+    <string name="bubble_unhide_named">Show bubble again in %1$s</string>
+    <string name="bubble_bank_warning">The bubble stays hidden in some banking and payment apps. Coverage is limited. Banking websites are not detected. Avoid dictating sensitive information.</string>
+    <string name="bubble_release">Release to insert</string>
+</resources>

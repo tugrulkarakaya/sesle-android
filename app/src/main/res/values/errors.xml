@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="err_timeout">Request timed out. Check your connection and try again.</string>
+    <string name="err_network">Can’t reach the server. Check your internet connection.</string>
+    <string name="err_invalid_response">Couldn’t read the response. Check your model and connection.</string>
+    <string name="err_unknown">Something went wrong. Please try again.</string>
+    <string name="err_rejected">Request rejected. Check your key and model settings.</string>
+    <string name="err_worker_key">Check the Worker access code and provider key.</string>
+    <string name="err_groq_key">Enter a valid Groq API key.</string>
+    <string name="err_openai_key">Check your OpenAI key. It must start with sk-.</string>
+    <string name="err_gemini_key">Enter your Gemini key from Google AI Studio.</string>
+    <string name="err_gemini_auth">Check your Gemini key. If it’s new, wait a minute and try again.</string>
+    <string name="err_credit">Out of credits. Check your provider account.</string>
+    <string name="err_no_access">No access to this model. Check your project permissions.</string>
+    <string name="err_worker_address">Can’t find the Sesle Worker. Check its address.</string>
+    <string name="err_model_unavailable">Model unavailable. Choose a different one.</string>
+    <string name="err_too_large">Try a shorter recording.</string>
+    <string name="err_rate_limit">Usage limit reached. Check your quota or try again later.</string>
+    <string name="err_retry">Usage limit reached. Try again in %1$d s.</string>
+    <string name="err_worker_setup">Worker unavailable. Check your provider keys.</string>
+    <string name="err_busy">The service is busy. Try again in a moment.</string>
+    <string name="err_redirect">Redirect blocked. Check the connection address.</string>
+    <string name="err_server">Server unavailable. Try again later.</string>
+    <string name="err_http">Request failed (HTTP %1$d). Try again later.</string>
+    <string name="err_no_speech">No speech detected. Move closer to the mic and try again.</string>
+    <string name="err_incomplete">Incomplete response. Try again or choose another model.</string>
+    <string name="err_live_connection">Live connection lost. Check your network and Worker.</string>
+    <string name="err_live_access">Check your ElevenLabs access and the key in your Worker.</string>
+    <string name="err_live_quota">ElevenLabs quota reached. Choose another model.</string>
+    <string name="err_live_limit">Too many live connections. Wait a moment and try again.</string>
+    <string name="err_live_settings">Check the live model settings in your Worker.</string>
+    <string name="err_live_expired">Live session expired. Start a new recording.</string>
+    <string name="err_mic_permission">Check Sesle’s microphone permission in Settings.</string>
+    <string name="err_connection_missing">Set up your provider connection first.</string>
+    <string name="err_key_missing">Couldn’t read your API key. Save it again in Sesle.</string>
+    <string name="err_mic_busy">Mic unavailable. Close other recording apps and try again.</string>
+    <string name="err_too_short">Recording too short. Tap the mic and speak.</string>
+    <string name="err_mic_open">Mic unavailable. Open Sesle and try again.</string>
+    <string name="err_mic_muted">Mic muted. Check microphone access and other recordings.</string>
+    <string name="err_mic_interrupted">Recording interrupted. Please try again.</string>
+</resources>

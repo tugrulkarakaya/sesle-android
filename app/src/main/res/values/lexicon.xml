@@ -1,0 +1,35 @@
+<resources>
+    <string name="lex_dictionary">Dictionary</string>
+    <string name="lex_snippets">Snippets</string>
+    <string name="lex_loading">Opening…</string>
+    <string name="lex_failure">Could not open or save this data. Close and try again.</string>
+    <string name="lex_empty">No matches</string>
+    <string name="lex_sample_snippet">Try “my signature” for your name, role and email on separate lines.</string>
+    <string name="lex_sample_word">Save “Groq” and add “Grok” as the misspelling if that happens often.</string>
+    <string name="lex_word_hint">Set the spelling of a name or term. Sesle applies whole-word matches on this device after transcription.</string>
+    <string name="lex_snippet_hint">Say a unique phrase to insert saved text. Expansion happens on this device. Avoid passwords and secrets.</string>
+    <string name="lex_new_snippet">Add snippet</string>
+    <string name="lex_new_word">Add word</string>
+    <string name="lex_search">Search</string>
+    <string name="lex_try">Test locally</string>
+    <string name="lex_local">Type a phrase to try your dictionary and snippets. Nothing is recorded or sent.</string>
+    <string name="lex_edit">Edit entry</string>
+    <string name="lex_trigger">Spoken phrase</string>
+    <string name="lex_text">Text to insert</string>
+    <string name="lex_term">Correct spelling</string>
+    <string name="lex_alias">Frequent misspelling (optional)</string>
+    <string name="lex_save">Save</string>
+    <string name="lex_delete">Delete</string>
+    <string name="lex_delete_confirm">Delete this entry?</string>
+    <string name="lex_duplicate">Already used in your dictionary or snippets.</string>
+    <string name="lex_full">Limit reached. You can save 200 words and 200 snippets.</string>
+    <string name="lex_invalid">Use a phrase with letters or numbers, up to 60 characters. Snippet text must contain 1–4,000 characters.</string>
+    <string name="lex_transfer">Import or export</string>
+    <string name="lex_transfer_info">The JSON file contains your dictionary and snippets in plain text. Choose a private location and only import files you trust. No API keys or notes are included.</string>
+    <string name="lex_export">Export JSON</string>
+    <string name="lex_import">Import entries</string>
+    <string name="lex_preview">Review before importing. New entries · %1$d. Skipped due to duplicates or limits · %2$d.</string>
+    <string name="lex_exported">File saved</string>
+    <string name="minute_warning">One minute left. Sesle will stop and send automatically.</string>
+    <string name="limit_stop">Five minutes reached. Transcribing now.</string>
+</resources>

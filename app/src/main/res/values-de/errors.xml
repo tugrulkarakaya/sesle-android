@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="err_timeout">Zeitüberschreitung. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="err_network">Server nicht erreichbar. Prüfe deine Internetverbindung.</string>
+    <string name="err_invalid_response">Antwort nicht lesbar. Prüfe Modell und Verbindung.</string>
+    <string name="err_unknown">Etwas ist schiefgelaufen. Versuche es erneut.</string>
+    <string name="err_rejected">Anfrage abgelehnt. Prüfe Schlüssel und Modelleinstellungen.</string>
+    <string name="err_worker_key">Prüfe den Worker-Zugangscode und den Anbieterschlüssel.</string>
+    <string name="err_groq_key">Gib einen gültigen Groq-API-Schlüssel ein.</string>
+    <string name="err_openai_key">Prüfe deinen OpenAI-Schlüssel. Er muss mit sk- beginnen.</string>
+    <string name="err_gemini_key">Gib deinen Gemini-Schlüssel aus Google AI Studio ein.</string>
+    <string name="err_gemini_auth">Prüfe deinen Gemini-Schlüssel. Ist er neu, warte eine Minute und versuche es erneut.</string>
+    <string name="err_credit">Guthaben aufgebraucht. Prüfe dein Anbieterkonto.</string>
+    <string name="err_no_access">Kein Zugriff auf dieses Modell. Prüfe deine Projektberechtigungen.</string>
+    <string name="err_worker_address">Sesle-Worker nicht gefunden. Prüfe die Adresse.</string>
+    <string name="err_model_unavailable">Modell nicht verfügbar. Wähle ein anderes.</string>
+    <string name="err_too_large">Versuche es mit einer kürzeren Aufnahme.</string>
+    <string name="err_rate_limit">Nutzungslimit erreicht. Prüfe dein Kontingent oder versuche es später erneut.</string>
+    <string name="err_retry">Nutzungslimit erreicht. Versuche es in %1$d s erneut.</string>
+    <string name="err_worker_setup">Worker nicht verfügbar. Prüfe die Anbieterschlüssel.</string>
+    <string name="err_busy">Dienst ausgelastet. Versuche es gleich noch einmal.</string>
+    <string name="err_redirect">Weiterleitung blockiert. Prüfe die Verbindungsadresse.</string>
+    <string name="err_server">Server nicht verfügbar. Versuche es später erneut.</string>
+    <string name="err_http">Anfrage fehlgeschlagen (HTTP %1$d). Versuche es später erneut.</string>
+    <string name="err_no_speech">Keine Sprache erkannt. Sprich näher am Mikrofon und versuche es erneut.</string>
+    <string name="err_incomplete">Unvollständige Antwort. Versuche es erneut oder wähle ein anderes Modell.</string>
+    <string name="err_live_connection">Live-Verbindung unterbrochen. Prüfe Netzwerk und Worker.</string>
+    <string name="err_live_access">Prüfe deinen ElevenLabs-Zugriff und den Schlüssel im Worker.</string>
+    <string name="err_live_quota">ElevenLabs-Kontingent aufgebraucht. Wähle ein anderes Modell.</string>
+    <string name="err_live_limit">Zu viele Live-Verbindungen. Warte kurz und versuche es erneut.</string>
+    <string name="err_live_settings">Prüfe die Einstellungen des Live-Modells im Worker.</string>
+    <string name="err_live_expired">Live-Sitzung abgelaufen. Starte eine neue Aufnahme.</string>
+    <string name="err_mic_permission">Prüfe in den Einstellungen, ob Sesle aufs Mikrofon zugreifen darf.</string>
+    <string name="err_connection_missing">Verbinde zuerst deinen Anbieter.</string>
+    <string name="err_key_missing">Schlüssel nicht lesbar. Speichere ihn erneut in Sesle.</string>
+    <string name="err_mic_busy">Mikrofon nicht verfügbar. Schließe andere Aufnahme-Apps und versuche es erneut.</string>
+    <string name="err_too_short">Aufnahme zu kurz. Tippe aufs Mikrofon und sprich.</string>
+    <string name="err_mic_open">Mikrofon nicht verfügbar. Öffne Sesle und versuche es erneut.</string>
+    <string name="err_mic_muted">Mikrofon stummgeschaltet. Prüfe Mikrofonzugriff und andere Aufnahmen.</string>
+    <string name="err_mic_interrupted">Aufnahme unterbrochen. Versuche es erneut.</string>
+</resources>

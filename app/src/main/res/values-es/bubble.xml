@@ -1,0 +1,18 @@
+<resources>
+    <string name="bubble_options">Controles de la burbuja</string>
+    <string name="bubble_options_hint">Gestos, pausa y apps excluidas</string>
+    <string name="bubble_gestures">Toca para empezar y pulsa el cuadrado para terminar. También puedes mantener pulsado, hablar cuando empiece el contador y soltar para insertar. Aleja el dedo sin levantarlo para cancelar. Antes de grabar, arrastra la burbuja para moverla, pausarla u ocultarla en una app.</string>
+    <string name="bubble_resume">Reactivar burbuja</string>
+    <string name="bubble_pause">Pausar 10 min</string>
+    <string name="bubble_hide">Ocultar en esta app</string>
+    <string name="bubble_paused">Burbuja en pausa 10 minutos. Reactívala en los ajustes de Sesle.</string>
+    <string name="bubble_hidden">Burbuja oculta en esta app. Recupérala en los ajustes de Sesle.</string>
+    <string name="bubble_require_keyboard">Requerir teclado en pantalla</string>
+    <string name="bubble_keyboard_hint">Desactiva esta opción para ver la burbuja al usar un teclado físico. El campo debe tener el foco y la app debe mantener activa la conexión de texto.</string>
+    <string name="bubble_hidden_apps">Apps excluidas</string>
+    <string name="bubble_exclusions_hint">Arrastra la burbuja a «Ocultar en esta app» para excluir una app. Solo se guarda su identificador de paquete en el dispositivo.</string>
+    <string name="bubble_unhide">Volver a mostrar</string>
+    <string name="bubble_unhide_named">Volver a mostrar la burbuja en %1$s</string>
+    <string name="bubble_bank_warning">La burbuja se oculta en algunas apps bancarias y de pago. La cobertura es limitada y no incluye webs bancarias. Evita dictar datos sensibles.</string>
+    <string name="bubble_release">Suelta para insertar</string>
+</resources>

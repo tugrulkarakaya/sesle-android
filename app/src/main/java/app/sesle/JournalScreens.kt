@@ -1,0 +1,399 @@
+package app.sesle
+
+import android.app.Dialog
+import android.content.ContextWrapper
+import android.content.Intent
+import android.text.Editable
+import android.text.InputType
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
+
+internal fun MainActivity.saveNote(text: String) = archive.compose(text)
+
+internal class JournalScreens(
+    private val home: MainActivity,
+    private val submit: ((JournalState) -> JournalState, (Result<JournalState>) -> Unit) -> Unit =
+        { change, reply -> Journal(home).submit(change, reply) }
+) : ContextWrapper(home) {
+    private val panels get() = home.dialogs
+    private val locale get() = resources.configuration.locales[0]
+    private val date by lazy { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
+    private fun s(id: Int) = getString(id)
+
+    // The activity can retain the selected section. Queries live only in this screen instance.
+    internal var showingNotes = false
+    private class Filter(var query: String = "", var limit: Int = PAGE_SIZE)
+    private val historyFilter = Filter()
+    private val notesFilter = Filter()
+    private var request = 0L
+
+    fun renderPage(body: LinearLayout, onReady: () -> Unit) {
+        val ticket = ++request
+        val target = column()
+        body.put(target)
+        target.put(prose(s(R.string.journal_loading)), top = 14)
+        submit({ it }) { result ->
+            if (ticket != request || target.parent !== body || !home.isPageCurrent(body)) return@submit
+            target.removeAllViews()
+            result.onSuccess { target.render(it) }.onFailure {
+                target.put(prose(s(R.string.journal_error), rust), top = 14)
+                target.put(action(s(R.string.personal_retry), onTap = { home.refreshPage() }), top = 12)
+            }
+            onReady()
+        }
+    }
+
+    private fun LinearLayout.render(state: JournalState) {
+        val section = column()
+        put(tabs(s(R.string.journal_history), s(R.string.journal_notes), showingNotes) { notes ->
+            showingNotes = notes
+            section.renderSection(state)
+        }, top = 12)
+        put(section)
+        section.renderSection(state)
+    }
+
+    private fun LinearLayout.renderSection(state: JournalState) {
+        removeAllViews()
+        val history = !showingNotes
+        val filter = if (history) historyFilter else notesFilter
+        val rows = column()
+        val populated = if (history) state.historyEnabled && state.history.isNotEmpty() else state.notes.isNotEmpty()
+
+        if (!history) {
+            put(primary(s(R.string.journal_new), R.drawable.add) {
+                editor(null, "", panels::close, ::returnAfterChange)
+            }, top = 14)
+        }
+        if (populated) {
+            put(search(filter) { rows.entries(state, history, filter) }, top = 14)
+        } else {
+            filter.query = ""
+            filter.limit = PAGE_SIZE
+        }
+        if (history) {
+            val manage = if (state.historyEnabled) R.string.journal_manage else R.string.journal_enable
+            val stacked = resources.configuration.run { screenWidthDp < 350 || fontScale > 1.2f }
+            put((if (stacked) column() else row()).apply {
+                fun shortcut(image: Int, title: Int, tap: () -> Unit) {
+                    val link = row().apply {
+                        minimumHeight = dp(48)
+                        gravity = Gravity.CENTER
+                        put(icon(image, green), 18, 18)
+                        put(label(s(title), 14, green, true).apply { gravity = Gravity.CENTER }, WRAP, left = 6)
+                        contentDescription = s(title)
+                        press(onTap = tap)
+                    }
+                    if (stacked) put(link) else put(link, 0, weight = 1f)
+                }
+                shortcut(R.drawable.shield, manage) { historySettings(state.historyEnabled) }
+                shortcut(R.drawable.waveform, R.string.journal_stats) { stats(state) }
+            }, top = if (populated) 4 else 10)
+        }
+        put(rows)
+        if (populated) {
+            rows.entries(state, history, filter)
+        } else {
+            val message = when {
+                !history -> R.string.journal_empty
+                !state.historyEnabled -> R.string.journal_off
+                else -> R.string.journal_waiting
+            }
+            rows.put(column().apply {
+                background = shape(white, 22, rule)
+                gravity = Gravity.CENTER_HORIZONTAL
+                pad(22, 24)
+                put(icon(if (history) R.drawable.waveform else R.drawable.note, green).apply {
+                    pad(14)
+                    background = shape(mint, 20)
+                }, 54, 54)
+                put(label(s(message), 17, ink, true).apply { gravity = Gravity.CENTER }, top = 15)
+                if (!history || state.historyEnabled) {
+                    val help = if (history) s(R.string.journal_scope) else s(R.string.journal_private)
+                    put(prose(help, dim, 14).apply { gravity = Gravity.CENTER }, top = 9)
+                }
+            }, top = 8)
+        }
+    }
+
+    private fun field(search: Boolean, initial: String) = EditText(home).apply {
+        isSaveEnabled = false
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        inputType = InputType.TYPE_CLASS_TEXT or if (search) InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        isSingleLine = search
+        imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+            if (search) EditorInfo.IME_ACTION_SEARCH else EditorInfo.IME_ACTION_NONE
+        minLines = if (search) 1 else 5
+        minimumHeight = dp(50)
+        gravity = Gravity.START or if (search) Gravity.CENTER_VERTICAL else Gravity.TOP
+        hint = s(if (search) R.string.journal_search else R.string.journal_write)
+        setText(initial)
+        setSelection(initial.length)
+        textSize = 16f
+        setTextColor(ink)
+        setHintTextColor(dim)
+        pad(14)
+        background = if (search) null else shape(white, 16, rule)
+    }
+
+    private fun search(filter: Filter, changed: () -> Unit) = row().apply {
+        background = shape(white, 16, rule)
+        val input = field(true, filter.query)
+        val clear = tool(R.drawable.close, s(R.string.archive_clear_search)) { input.text.clear() }
+        clear.visibility = if (filter.query.isEmpty()) View.GONE else View.VISIBLE
+        put(input, 0, weight = 1f)
+        put(clear, 48, 48)
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(value: Editable?) {
+                filter.query = value.toString()
+                filter.limit = PAGE_SIZE
+                clear.visibility = if (filter.query.isEmpty()) View.GONE else View.VISIBLE
+                changed()
+            }
+        })
+    }
+
+    private fun LinearLayout.entries(state: JournalState, history: Boolean, filter: Filter) {
+        removeAllViews()
+        val matches = state.entries(history, filter.query)
+        if (matches.isEmpty()) {
+            put(prose(s(R.string.journal_no_match)).apply { gravity = Gravity.CENTER; pad(12, 18) }, top = 10)
+            return
+        }
+        for (item in matches.take(filter.limit)) {
+            val stamp = date.format(Date(item.time))
+            put(row().apply {
+                background = shape(white, 18, rule)
+                setPadding(0, 0, dp(8), 0)
+                put(column().apply {
+                    pad(15, 13)
+                    put(label(if (item.pinned) getString(R.string.journal_pinned, stamp) else stamp,
+                        13, if (item.pinned) green else dim, item.pinned))
+                    put(prose(item.text.take(380), ink, 16).apply {
+                        maxLines = 3
+                        ellipsize = TextUtils.TruncateAt.END
+                        isSaveEnabled = false
+                        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
+                    }, top = 6)
+                    press {
+                        if (history) detail(item)
+                        else editor(item, item.text, panels::close, ::returnAfterChange)
+                    }
+                }, 0, weight = 1f)
+                if (history) put(copyButton { item.text }, 48, 48)
+                else put(tool(R.drawable.right, s(R.string.journal_edit), dim) {
+                    editor(item, item.text, panels::close, ::returnAfterChange)
+                }, 48, 48)
+            }, top = 9)
+        }
+        if (matches.size > filter.limit) {
+            put(action(s(R.string.journal_more), true) {
+                filter.limit += PAGE_SIZE
+                entries(state, history, filter)
+            }, top = 12)
+        }
+    }
+
+    private fun returnAfterChange() {
+        panels.close()
+        home.refreshPage()
+    }
+
+    private fun failure(error: Throwable) = toast(if (error is NotebookFull)
+        getString(R.string.journal_full, MAX_NOTES) else s(R.string.journal_error))
+
+    private fun change(dialog: Dialog, update: (JournalState) -> JournalState, done: (JournalState) -> Unit) {
+        submit(update) { result ->
+            if (panels.current(dialog)) result.fold(done, ::failure)
+        }
+    }
+
+    private fun confirm(
+        title: Int, body: Int, accept: Int, cancel: () -> Unit, proceed: (Dialog) -> Unit
+    ): Unit = panels.panel(s(title), cancel, closeOverride = cancel) { dialog ->
+        put(prose(s(body)), top = 12)
+        put(action(s(accept)) { proceed(dialog) }.apply { background = shape(rust, 17) }, top = 18)
+        put(action(s(R.string.home_cancel), true, cancel), top = 10)
+    }
+
+    private fun historySettings(enabled: Boolean) {
+        val title = s(if (enabled) R.string.journal_manage else R.string.journal_history)
+        panels.panel(title, panels::close) { dialog ->
+            put(prose(s(R.string.journal_scope)), top = 12)
+            put(prose(getString(R.string.journal_retention, HISTORY_LIMIT, HISTORY_DAYS)), top = 12)
+            if (!enabled) {
+                put(action(s(R.string.journal_enable)) {
+                    change(dialog, { it.copy(historyEnabled = true) }) { returnAfterChange() }
+                }, top = 16)
+            } else {
+                for (disable in listOf(false, true)) {
+                    val actionId = if (disable) R.string.journal_disable else R.string.journal_clear
+                    put(action(s(actionId), true) {
+                        confirm(actionId, R.string.journal_clear_warning, actionId, { historySettings(true) }) { d ->
+                            change(d, { it.copy(history = emptyList(), historyEnabled = !disable) }) {
+                                returnAfterChange()
+                            }
+                        }
+                    }.apply { setTextColor(rust) }, top = 12)
+                }
+            }
+        }
+    }
+
+    private fun stats(state: JournalState, changed: Boolean = false) {
+        fun leave() = if (changed) returnAfterChange() else panels.close()
+        panels.panel(s(R.string.journal_stats), ::leave, closeOverride = ::leave) { d ->
+            val number = NumberFormat.getIntegerInstance(locale)
+            val time = String.format(locale, "%d:%02d:%02d", state.seconds / 3600, state.seconds / 60 % 60, state.seconds % 60)
+            put(column().apply {
+                pad(16)
+                background = forest()
+                for ((title, value) in listOf(R.string.journal_words to number.format(state.words),
+                    R.string.journal_wpm to number.format(state.wpm), R.string.journal_time to time)) {
+                    put(label(s(title), 14, light), top = if (childCount == 0) 0 else 14)
+                    put(label(value, 21, white, true), top = 3)
+                }
+            }, top = 12)
+            put(prose(s(R.string.journal_stats_help), dim, 14), top = 14)
+            put(action(s(if (state.countEnabled) R.string.journal_pause else R.string.journal_resume)) {
+                change(d, { it.copy(countEnabled = !state.countEnabled) }) { stats(it, true) }
+            }, top = 14)
+            put(action(s(R.string.journal_reset), true) {
+                confirm(R.string.journal_reset, R.string.journal_reset_warning, R.string.journal_reset,
+                    { stats(state, changed) }) { dialog ->
+                    change(dialog, { it.copy(words = 0, seconds = 0) }) { stats(it, true) }
+                }
+            }.apply { setTextColor(rust) }, top = 10)
+        }
+    }
+
+    private fun copyButton(value: () -> String): ImageView {
+        val button = icon(R.drawable.copy, green, s(R.string.home_copy))
+        fun copied(success: Boolean) {
+            button.setImageResource(if (success) R.drawable.check else R.drawable.copy)
+            button.contentDescription = s(if (success) R.string.home_copied else R.string.home_copy)
+            button.background = shape(if (success) mint else paper, 16)
+        }
+        val reset = Runnable { copied(false) }
+        button.pad(13)
+        copied(false)
+        button.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        button.press(16) {
+            val text = value()
+            if (text.isNotBlank()) runCatching { copyPrivate(text) }
+                .onSuccess {
+                    copied(true)
+                    button.removeCallbacks(reset)
+                    button.postDelayed(reset, 1700)
+                }.onFailure { toast(s(R.string.home_copy_failed)) }
+        }
+        return button
+    }
+
+    private fun LinearLayout.actions(title: Int, value: () -> String, click: () -> Unit) {
+        val main = action(s(title), onTap = click)
+        val compact = resources.configuration.run { screenWidthDp < 355 || fontScale > 1.15f }
+        if (compact) put(main, top = 14)
+        put(row().apply {
+            gravity = Gravity.CENTER
+            if (!compact) put(main, 0, weight = 1f)
+            put(copyButton(value), 48, 48, left = if (compact) 0 else 6)
+            put(tool(R.drawable.share, s(R.string.home_share)) {
+                val text = value()
+                if (text.isNotBlank()) runCatching {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    home.startActivity(Intent.createChooser(send, null))
+                }.onFailure { toast(s(R.string.home_share_failed)) }
+            }, 48, 48, left = 4)
+        }, top = if (compact) 6 else 14)
+    }
+
+    private fun detail(item: JournalItem, changed: Boolean = false) {
+        fun leave() = if (changed) returnAfterChange() else panels.close()
+        fun restore() = detail(item, changed)
+        panels.panel(s(R.string.journal_history), ::leave, closeOverride = ::leave) {
+            put(label(date.format(Date(item.time)), 14, dim), top = 12)
+            actions(R.string.journal_save_as_note, { item.text }) {
+                editor(null, item.text, ::restore, { detail(item, true) })
+            }
+            put(prose(item.text, ink, 17).apply {
+                setTextIsSelectable(true)
+                isSaveEnabled = false
+                importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
+            }, top = 14)
+            put(action(s(R.string.home_delete), true) {
+                confirm(R.string.home_delete, R.string.journal_delete_warning, R.string.home_delete, ::restore) { d ->
+                    change(d, { it.copy(history = it.history - item) }) { returnAfterChange() }
+                }
+            }.apply { setTextColor(rust) }, top = 12)
+        }
+    }
+
+    fun compose(text: String) = editor(null, text, panels::close, panels::close)
+
+    private fun editor(old: JournalItem?, initial: String, leave: () -> Unit, saved: () -> Unit,
+                       draft: String = initial, draftPin: Boolean = old?.pinned ?: false) {
+        val text = field(false, draft)
+        var pin = draftPin
+        var saving = false
+        fun restore() = editor(old, initial, leave, saved, text.text.toString(), pin)
+        fun exit() {
+            if (saving) return
+            if (text.text.toString() == initial && pin == (old?.pinned ?: false)) leave()
+            else confirm(R.string.journal_discard, R.string.journal_discard_warning, R.string.journal_discard,
+                ::restore) { leave() }
+        }
+        panels.panel(s(if (old == null) R.string.journal_new else R.string.journal_edit),
+            ::exit, closeOverride = ::exit) { d ->
+            val toggle = switchRow(s(R.string.journal_pin), pin) { pin = it }
+            put(text, top = 10)
+            put(toggle, top = 10)
+            actions(R.string.personal_save, { text.text.toString() }) {
+                if (saving) return@actions
+                val body = text.text.toString()
+                if (body.isBlank() || body.length > MAX_NOTE_LENGTH) {
+                    text.error = getString(R.string.journal_invalid, MAX_NOTE_LENGTH)
+                    text.requestFocus()
+                    return@actions
+                }
+                saving = true
+                d.setCancelable(false)
+                text.isEnabled = false
+                toggle.isEnabled = false
+                val selectedPin = pin
+                submit({ it.save(body, old, selectedPin, System.currentTimeMillis()) }) { result ->
+                    if (!panels.current(d)) return@submit
+                    saving = false
+                    d.setCancelable(true)
+                    text.isEnabled = true
+                    toggle.isEnabled = true
+                    result.onSuccess {
+                        toast(s(R.string.journal_saved))
+                        saved()
+                    }.onFailure(::failure)
+                }
+            }
+            if (old != null) put(action(s(R.string.home_delete), true) {
+                if (saving) return@action
+                confirm(R.string.home_delete, R.string.journal_delete_warning, R.string.home_delete, ::restore) { confirm ->
+                    change(confirm, { it.copy(notes = it.notes - old) }) { returnAfterChange() }
+                }
+            }.apply { setTextColor(rust) }, top = 10)
+        }
+    }
+
+    private companion object { const val PAGE_SIZE = 12 }
+}

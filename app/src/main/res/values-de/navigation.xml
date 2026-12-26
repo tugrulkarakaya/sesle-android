@@ -1,0 +1,18 @@
+<resources>
+    <string name="nav_dictate">Diktieren</string>
+    <string name="nav_library">Archiv</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_dictation">Diktat</string>
+    <string name="nav_on">Ein</string>
+    <string name="nav_off">Aus</string>
+    <string name="nav_personal">Deine Texte</string>
+    <string name="nav_services">Verbindungen und Zugriff</string>
+    <string name="nav_general">App und Hilfe</string>
+    <string name="nav_spelling">Namen und eigene Schreibweisen</string>
+    <string name="nav_phrases">Per Sprachbefehl Text einfügen</string>
+    <string name="nav_hide_tip">Tipp ausblenden</string>
+    <string name="nav_discard">Änderungen verwerfen?</string>
+    <string name="nav_discard_detail">Dieser Eintrag enthält ungespeicherte Änderungen.</string>
+    <string name="nav_discard_action">Verwerfen</string>
+    <string name="nav_continue_edit">Weiter bearbeiten</string>
+</resources>

@@ -1,0 +1,24 @@
+<resources>
+    <string name="example_title">Que dire ?</string>
+    <string name="example_intro">Essaie ces exemples avec tes propres mots. Vérifie le texte avant de l’envoyer.</string>
+    <string name="example_fix">Corriger une heure</string>
+    <string name="example_at">à</string>
+    <string name="example_cues">je corrige, pardon</string>
+    <string name="example_line">Changer de paragraphe</string>
+    <string name="example_break">nouveau paragraphe</string>
+    <string name="example_list">Numéroter une liste</string>
+    <string name="example_order">premièrement, deuxièmement, troisièmement, quatrièmement, cinquièmement</string>
+    <string name="example_restart">Une reprise peut être raccourcie</string>
+    <string name="example_pronouns">je, nous</string>
+    <string name="example_keep">Les mots qui changent le sens sont conservés</string>
+    <string name="example_important">pas, non, jamais, peut-être, très</string>
+    <string name="example_choice">Les deux heures sont conservées en cas de choix</string>
+    <string name="example_or">ou, et, entre</string>
+    <string name="example_quantity">Les quantités restent inchangées</string>
+    <string name="example_units">personnes, pour cent</string>
+    <string name="nav_speak_hint">Parle naturellement. Touche le carré pour terminer.</string>
+    <string name="nav_result_hint">Ton texte apparaîtra ici.</string>
+    <string name="nav_result_copy">Copie le résultat ou enregistre une note.</string>
+    <string name="example_hours">un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze</string>
+    <string name="example_amounts">zéro, vingt, trente, quarante, cinquante, soixante, soixante-dix, quatre-vingts, quatre-vingt-dix, cent, mille, million</string>
+</resources>

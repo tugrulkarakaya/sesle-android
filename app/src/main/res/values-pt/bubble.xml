@@ -1,0 +1,18 @@
+<resources>
+    <string name="bubble_options">Controles da bolha</string>
+    <string name="bubble_options_hint">Gestos, pausa e apps excluídos</string>
+    <string name="bubble_gestures">Toque para começar e toque no quadrado para terminar. Ou mantenha o dedo na bolha, fale quando o contador começar e solte para inserir. Afaste o dedo sem levantar para cancelar. Antes de gravar, arraste a bolha para mover, pausar ou ocultar em um app.</string>
+    <string name="bubble_resume">Reativar bolha</string>
+    <string name="bubble_pause">Pausar por 10 min</string>
+    <string name="bubble_hide">Ocultar neste app</string>
+    <string name="bubble_paused">Bolha pausada por 10 minutos. Reative nas configurações do Sesle.</string>
+    <string name="bubble_hidden">Bolha oculta neste app. Reative nas configurações do Sesle.</string>
+    <string name="bubble_require_keyboard">Exigir teclado na tela</string>
+    <string name="bubble_keyboard_hint">Desative para usar com um teclado físico. O campo de texto deve estar em foco e o app precisa manter a conexão de texto ativa.</string>
+    <string name="bubble_hidden_apps">Apps excluídos</string>
+    <string name="bubble_exclusions_hint">Arraste a bolha para “Ocultar neste app” para excluir um app. Apenas o identificador do pacote é salvo neste dispositivo.</string>
+    <string name="bubble_unhide">Mostrar novamente</string>
+    <string name="bubble_unhide_named">Mostrar a bolha novamente em %1$s</string>
+    <string name="bubble_bank_warning">A bolha fica oculta em alguns apps bancários e de pagamento. A cobertura é limitada e não inclui sites bancários. Evite ditar dados confidenciais.</string>
+    <string name="bubble_release">Solte para inserir</string>
+</resources>

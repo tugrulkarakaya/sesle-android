@@ -1,0 +1,20 @@
+<resources>
+    <string name="guide_intro">Escolha um serviço para transcrever sua voz. Você vai obter uma chave privada no site do serviço e colá-la aqui.</string>
+    <string name="guide_groq">Uma boa opção para ditados rápidos e econômicos</string>
+    <string name="guide_openai">Use sua conta da API OpenAI</string>
+    <string name="guide_gemini">Obtenha uma chave no Google AI Studio</string>
+    <string name="guide_worker">Avançado · Conecte seu próprio Worker</string>
+    <string name="guide_turbo">Ditado rápido e econômico</string>
+    <string name="guide_full">Whisper completo para gravações difíceis</string>
+    <string name="guide_lite">Modelo leve para o ditado diário</string>
+    <string name="guide_flash">Modelo maior para falas complexas</string>
+    <string name="guide_transcribe">Para gravações enviadas ao terminar</string>
+    <string name="guide_cf">Usa o Cloudflare Workers AI</string>
+    <string name="guide_scribe">Envia a gravação para a ElevenLabs ao terminar</string>
+    <string name="guide_change">Trocar modelo</string>
+    <string name="guide_manage">Escolha um serviço para adicionar, substituir ou remover a chave.</string>
+    <string name="guide_bubble_ready">Balão ativado</string>
+    <string name="guide_enable">Ativar balão</string>
+    <string name="guide_access">Permissão de acessibilidade</string>
+    <string name="guide_privacy">Áudio, texto e armazenamento local</string>
+</resources>

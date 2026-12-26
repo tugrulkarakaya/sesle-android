@@ -1,0 +1,24 @@
+<resources>
+    <string name="example_title">What can I say?</string>
+    <string name="example_intro">Try these patterns in your own words. Check the result before sending.</string>
+    <string name="example_fix">Correct a time</string>
+    <string name="example_at">at</string>
+    <string name="example_cues">sorry, I mean</string>
+    <string name="example_line">Start a new paragraph</string>
+    <string name="example_break">new paragraph</string>
+    <string name="example_list">Number a list</string>
+    <string name="example_order">first, second, third, fourth, fifth</string>
+    <string name="example_restart">A repeated start can be shortened</string>
+    <string name="example_pronouns">I, we</string>
+    <string name="example_keep">Words that change the meaning are kept</string>
+    <string name="example_important">not, no, never, maybe, perhaps, really, very</string>
+    <string name="example_choice">Keep both times when offering choices</string>
+    <string name="example_or">or, and, between</string>
+    <string name="example_quantity">Quantities stay as spoken</string>
+    <string name="example_units">people, percent</string>
+    <string name="nav_speak_hint">Speak naturally. Tap the square when you finish.</string>
+    <string name="nav_result_hint">Your text will appear here.</string>
+    <string name="nav_result_copy">Copy the result or save it as a note.</string>
+    <string name="example_hours">one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve</string>
+    <string name="example_amounts">zero, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, hundred, thousand, million</string>
+</resources>

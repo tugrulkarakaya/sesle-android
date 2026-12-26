@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">Dosya eşitleme</string>
+    <string name="sync_hint">Google Drive veya başka bir konum</string>
+    <string name="sync_scope">Yalnızca kayıtlı notlar, sözlük ve kısayollar eşitlenir. Drive’da veya başka bir depolama hizmetinde yazma iznin olan bir klasör seç. Ses kayıtları, geçmiş, istatistikler ve API anahtarları bu dosyaya eklenmez.</string>
+    <string name="sync_instructions">Dosyayı bir kez oluştur. Diğer cihazda aynı dosyayı aynı parolayla aç. “Şimdi eşitle”ye her seferinde tek bir cihazda dokun. Değişiklikler ve silme işlemleri iki yönde de uygulanır.</string>
+    <string name="sync_password">Eşitleme parolası</string>
+    <string name="sync_confirm">Parolayı tekrarla</string>
+    <string name="sync_protection">En az 12 karakter kullan. Parola bu cihazda şifreli olarak saklanır. Kaybolursa kurtarılamaz.</string>
+    <string name="sync_new_file">Şifreli dosya oluştur</string>
+    <string name="sync_open">Mevcut dosyayı aç</string>
+    <string name="sync_mismatch">En az 12 karakter gir ve aynı parolayı tekrarla.</string>
+    <string name="sync_now">Şimdi eşitle</string>
+    <string name="sync_disconnect">Dosya bağlantısını kes</string>
+    <string name="sync_forget">Bu cihazdaki dosya bağlantısı ve parola unutulsun mu? Yerel veriler ve dosya korunur.</string>
+    <string name="sync_working">Eşitleniyor…</string>
+    <string name="sync_success">Son eşitleme · %1$s</string>
+    <string name="sync_error">Eşitlenemedi. Parolayı, dosya erişimini ve bağlantıyı kontrol et. Yerel verilerini silmeden tekrar dene.</string>
+    <string name="sync_conflict">Aynı ifade iki farklı anlamda kullanılıyor. Eşitlemeden önce birini yeniden adlandır veya sil.</string>
+    <string name="sync_full">İki arşivi birleştirmek için yeterli alan yok. Önce kayıt sayısını veya boyutunu azalt.</string>
+    <string name="sync_changed">Eşitleme sırasında dosya değişti. İki cihazı da kontrol edip tekrar dene.</string>
+    <string name="sync_counts">"Notlar · %1$d   Kelimeler · %2$d   Kısayollar · %3$d"</string>
+    <string name="sync_no_file">Bağlı dosya yok</string>
+    <string name="sync_saved">Seçilen dosyayla eşitlendi.</string>
+    <string name="sync_no_access">Dosyaya erişim izni kayboldu. Bağlantıyı kesip dosyayı yeniden aç.</string>
+</resources>

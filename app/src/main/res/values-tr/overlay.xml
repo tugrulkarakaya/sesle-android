@@ -1,0 +1,32 @@
+<resources>
+    <string name="service">Sesle dikte baloncuğu</string>
+    <string name="service_description">Klavye açılınca mikrofonu gösterir. Kaydı sen başlatıp durdurursun. Ses seçtiğin yapay zekâ sağlayıcısına gider. Canlı modda ses kayıt sırasında gönderilir. Akıllı düzenleme için metin doğrudan bağlantıda aynı sağlayıcıya, Worker üzerinden ise Groq’a gider. Sesle sonucu etkin alana ekler. Mesaj göndermez.</string>
+    <string name="sheet_close">Kapat</string>
+    <string name="sheet_back">Geri</string>
+    <string name="overlay_right">Sağa taşı</string>
+    <string name="overlay_left">Sola taşı</string>
+    <string name="overlay_up">Yukarı taşı</string>
+    <string name="overlay_down">Aşağı taşı</string>
+    <string name="overlay_copy_failed">Kopyalanamadı. Tekrar dene.</string>
+    <string name="overlay_starting">Açılıyor…</string>
+    <string name="overlay_transcribing">Yazıya aktarılıyor…</string>
+    <string name="overlay_editing">Düzenleniyor…</string>
+    <string name="overlay_raw">Ham metin</string>
+    <string name="overlay_paste">Elle yapıştır</string>
+    <string name="overlay_changed">Alan değişti</string>
+    <string name="overlay_start">Sesle ile dikte et</string>
+    <string name="overlay_cancel">İptal et</string>
+    <string name="overlay_stop">Durdur ve yaz</string>
+    <string name="overlay_short_time">%1$d sn</string>
+    <string name="overlay_copy">Kopyala</string>
+    <string name="overlay_copy_last">Son metni kopyala</string>
+    <string name="overlay_copy_note">%1$s. Metni kopyala</string>
+    <plurals name="overlay_remaining">
+        <item quantity="one">Kayıt %1$d saniye sonra duracak</item>
+        <item quantity="other">Kayıt %1$d saniye sonra duracak</item>
+    </plurals>
+    <plurals name="overlay_elapsed">
+        <item quantity="one">Kayıt süresi %1$d saniye</item>
+        <item quantity="other">Kayıt süresi %1$d saniye</item>
+    </plurals>
+</resources>

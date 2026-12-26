@@ -1,0 +1,32 @@
+<resources>
+    <string name="service">Sesle-Diktierblase</string>
+    <string name="service_description">Zeigt ein Mikrofon an, wenn sich die Tastatur öffnet. Du steuerst die Aufnahme. Der Ton geht an deinen KI-Anbieter, im Live-Modus schon während der Aufnahme. Zur intelligenten Bearbeitung geht der Text bei direkter Verbindung an denselben Anbieter, über deinen Worker an Groq. Sesle fügt das Ergebnis ins aktive Feld ein und sendet keine Nachrichten.</string>
+    <string name="sheet_close">Schließen</string>
+    <string name="sheet_back">Zurück</string>
+    <string name="overlay_right">Nach rechts</string>
+    <string name="overlay_left">Nach links</string>
+    <string name="overlay_up">Nach oben</string>
+    <string name="overlay_down">Nach unten</string>
+    <string name="overlay_copy_failed">Kopieren fehlgeschlagen. Versuche es erneut.</string>
+    <string name="overlay_starting">Startet…</string>
+    <string name="overlay_transcribing">Transkribiere…</string>
+    <string name="overlay_editing">Bearbeite…</string>
+    <string name="overlay_raw">Originaltext</string>
+    <string name="overlay_paste">Selbst einfügen</string>
+    <string name="overlay_changed">Feld gewechselt</string>
+    <string name="overlay_start">Mit Sesle diktieren</string>
+    <string name="overlay_cancel">Abbrechen</string>
+    <string name="overlay_stop">Stoppen und einfügen</string>
+    <string name="overlay_short_time">%1$d s</string>
+    <string name="overlay_copy">Kopieren</string>
+    <string name="overlay_copy_last">Letzten Text kopieren</string>
+    <string name="overlay_copy_note">%1$s. Text kopieren</string>
+    <plurals name="overlay_remaining">
+        <item quantity="one">Aufnahme endet in %1$d Sekunde</item>
+        <item quantity="other">Aufnahme endet in %1$d Sekunden</item>
+    </plurals>
+    <plurals name="overlay_elapsed">
+        <item quantity="one">%1$d Sekunde aufgenommen</item>
+        <item quantity="other">%1$d Sekunden aufgenommen</item>
+    </plurals>
+</resources>

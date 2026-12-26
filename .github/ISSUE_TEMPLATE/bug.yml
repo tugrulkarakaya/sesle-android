@@ -1,0 +1,46 @@
+name: Report a bug
+description: Describe a problem with Sesle.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Leave out keys, Worker addresses, recordings, messages and device logs. For privacy or security concerns, follow SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Sesle and Android versions
+      placeholder: Sesle 0.6.0, Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Setup and permissions
+        - Dictate
+        - Library and file sync
+        - Settings
+        - Dictation bubble
+        - Language and editing
+        - API or Worker connection
+        - Build from source
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Use a made-up sentence. Include the keyboard, app type, model and connection method if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Remove private details from any error messages.
+    validations:
+      required: true

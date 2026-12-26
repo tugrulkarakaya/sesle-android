@@ -1,0 +1,34 @@
+<resources>
+    <string name="service">Bulle de dictée Sesle</string>
+    <string name="service_description">Affiche un micro quand le clavier s’ouvre. Vous contrôlez l’enregistrement. L’audio est envoyé au fournisseur d’IA choisi, dès l’enregistrement en mode Live. Pour la correction intelligente, le texte est envoyé au même fournisseur en connexion directe ou à Groq via votre Worker. Sesle insère le résultat dans le champ actif et n’envoie aucun message.</string>
+    <string name="sheet_close">Fermer</string>
+    <string name="sheet_back">Retour</string>
+    <string name="overlay_right">Déplacer vers la droite</string>
+    <string name="overlay_left">Déplacer vers la gauche</string>
+    <string name="overlay_up">Déplacer vers le haut</string>
+    <string name="overlay_down">Déplacer vers le bas</string>
+    <string name="overlay_copy_failed">Impossible de copier. Réessayez.</string>
+    <string name="overlay_starting">Démarrage…</string>
+    <string name="overlay_transcribing">Transcription…</string>
+    <string name="overlay_editing">Correction…</string>
+    <string name="overlay_raw">Texte brut</string>
+    <string name="overlay_paste">Collage manuel</string>
+    <string name="overlay_changed">Champ modifié</string>
+    <string name="overlay_start">Dicter avec Sesle</string>
+    <string name="overlay_cancel">Annuler</string>
+    <string name="overlay_stop">Arrêter et insérer</string>
+    <string name="overlay_short_time">%1$d s</string>
+    <string name="overlay_copy">Copier</string>
+    <string name="overlay_copy_last">Copier le dernier texte</string>
+    <string name="overlay_copy_note">%1$s. Copier le texte</string>
+    <plurals name="overlay_remaining">
+        <item quantity="one">Fin de l’enregistrement dans %1$d seconde</item>
+        <item quantity="many">Fin de l’enregistrement dans %1$d secondes</item>
+        <item quantity="other">Fin de l’enregistrement dans %1$d secondes</item>
+    </plurals>
+    <plurals name="overlay_elapsed">
+        <item quantity="one">%1$d seconde enregistrée</item>
+        <item quantity="many">%1$d secondes enregistrées</item>
+        <item quantity="other">%1$d secondes enregistrées</item>
+    </plurals>
+</resources>

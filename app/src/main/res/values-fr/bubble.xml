@@ -1,0 +1,18 @@
+<resources>
+    <string name="bubble_options">Commandes de la bulle</string>
+    <string name="bubble_options_hint">Gestes, pause et applis exclues</string>
+    <string name="bubble_gestures">Touche la bulle pour démarrer et le carré pour finir. Tu peux aussi maintenir le doigt sur la bulle, parler dès que le compteur démarre et relâcher pour insérer le texte. Éloigne ton doigt sans le lever pour annuler. Avant d’enregistrer, fais glisser la bulle pour la déplacer, la mettre en pause ou la masquer dans une appli.</string>
+    <string name="bubble_resume">Réactiver la bulle</string>
+    <string name="bubble_pause">Pause de 10 min</string>
+    <string name="bubble_hide">Masquer ici</string>
+    <string name="bubble_paused">Bulle en pause pour 10 minutes. Réactive-la dans les réglages de Sesle.</string>
+    <string name="bubble_hidden">Bulle masquée dans cette appli. Réactive-la dans les réglages de Sesle.</string>
+    <string name="bubble_require_keyboard">Exiger le clavier à l’écran</string>
+    <string name="bubble_keyboard_hint">Désactive cette option pour utiliser un clavier physique. L’appli doit maintenir la saisie active dans le champ sélectionné.</string>
+    <string name="bubble_hidden_apps">Applis exclues</string>
+    <string name="bubble_exclusions_hint">Pour exclure une appli, fais glisser la bulle sur « Masquer ici ». Seul son identifiant de paquet est enregistré sur cet appareil.</string>
+    <string name="bubble_unhide">Afficher à nouveau</string>
+    <string name="bubble_unhide_named">Afficher à nouveau la bulle dans %1$s</string>
+    <string name="bubble_bank_warning">La bulle reste masquée dans certaines applis bancaires et de paiement. La couverture est partielle et les sites bancaires ne sont pas détectés. Évite de dicter des données sensibles.</string>
+    <string name="bubble_release">Relâche pour insérer</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">File sync</string>
+    <string name="sync_hint">Google Drive or another location</string>
+    <string name="sync_scope">Only saved notes, dictionary and snippets sync. Choose a writable folder in Drive or another file provider. Audio, history, stats and API keys stay out of this file.</string>
+    <string name="sync_instructions">Create a file once. On another device open the same file with the same password. Tap Sync now on one device at a time. Changes and deletions travel both ways.</string>
+    <string name="sync_password">Sync password</string>
+    <string name="sync_confirm">Repeat password</string>
+    <string name="sync_protection">Use at least 12 characters. The password is saved encrypted on this device. It cannot be recovered if lost.</string>
+    <string name="sync_new_file">Create encrypted file</string>
+    <string name="sync_open">Open existing file</string>
+    <string name="sync_mismatch">Enter at least 12 characters and repeat the same password.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_disconnect">Disconnect file</string>
+    <string name="sync_forget">Forget this file and password on the device? Local data and the file will remain.</string>
+    <string name="sync_working">Syncing…</string>
+    <string name="sync_success">Last sync · %1$s</string>
+    <string name="sync_error">Could not sync. Check the password, file access and connection. Keep your local data and try again.</string>
+    <string name="sync_conflict">The same phrase has different meanings. Rename or remove one before syncing.</string>
+    <string name="sync_full">There is not enough space to merge both libraries. Reduce the number or size of entries first.</string>
+    <string name="sync_changed">The file changed while syncing. Check both devices and retry.</string>
+    <string name="sync_counts">"Notes · %1$d   Words · %2$d   Snippets · %3$d"</string>
+    <string name="sync_no_file">No file connected</string>
+    <string name="sync_saved">Synced with the selected file.</string>
+    <string name="sync_no_access">File permission lost. Disconnect and open the file again.</string>
+</resources>

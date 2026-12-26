@@ -1,0 +1,18 @@
+<resources>
+    <string name="bubble_options">Diktierblase bedienen</string>
+    <string name="bubble_options_hint">Gesten, Pause und ausgeschlossene Apps</string>
+    <string name="bubble_gestures">Tippe zum Starten und zum Beenden aufs Quadrat. Oder halte die Blase gedrückt, sprich, sobald die Zeit läuft, und lass zum Einfügen los. Ziehe den Finger zum Abbrechen weg. Ziehe die Blase vor der Aufnahme, um sie zu verschieben, zu pausieren oder in einer App auszublenden.</string>
+    <string name="bubble_resume">Blase wieder anzeigen</string>
+    <string name="bubble_pause">10 Min. Pause</string>
+    <string name="bubble_hide">In dieser App ausblenden</string>
+    <string name="bubble_paused">Die Blase pausiert 10 Minuten. In den Sesle-Einstellungen kannst du sie wieder einblenden.</string>
+    <string name="bubble_hidden">Blase in dieser App ausgeblendet. In den Sesle-Einstellungen kannst du sie wieder einblenden.</string>
+    <string name="bubble_require_keyboard">Bildschirmtastatur voraussetzen</string>
+    <string name="bubble_keyboard_hint">Schalte diese Option für eine externe Tastatur aus. Ein Textfeld muss aktiv sein und die App muss die Texteingabe unterstützen.</string>
+    <string name="bubble_hidden_apps">Ausgeschlossene Apps</string>
+    <string name="bubble_exclusions_hint">Ziehe die Blase auf „In dieser App ausblenden“. Nur die Paket-ID der App wird auf diesem Gerät gespeichert.</string>
+    <string name="bubble_unhide">Wieder einblenden</string>
+    <string name="bubble_unhide_named">Blase in %1$s wieder einblenden</string>
+    <string name="bubble_bank_warning">Die Blase bleibt in einigen Banking- und Zahlungs-Apps ausgeblendet. Nicht alle Apps werden erkannt. Bankwebsites sind nicht abgedeckt. Diktiere keine vertraulichen Daten.</string>
+    <string name="bubble_release">Zum Einfügen loslassen</string>
+</resources>

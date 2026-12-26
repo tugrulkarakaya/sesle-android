@@ -1,0 +1,35 @@
+<resources>
+    <string name="lex_dictionary">Diccionario</string>
+    <string name="lex_snippets">Atajos</string>
+    <string name="lex_loading">Abriendo…</string>
+    <string name="lex_failure">No se pudieron abrir o guardar los datos. Cierra y vuelve a intentarlo.</string>
+    <string name="lex_empty">Sin resultados</string>
+    <string name="lex_sample_snippet">Prueba “mi firma” para insertar tu nombre, cargo y correo en líneas separadas.</string>
+    <string name="lex_sample_word">Guarda “Groq” y añade “Grok” como error si ocurre a menudo.</string>
+    <string name="lex_word_hint">Define cómo escribir nombres y términos. Sesle corrige palabras completas en el dispositivo tras la transcripción.</string>
+    <string name="lex_snippet_hint">Di una frase única para insertar texto guardado en este dispositivo. Evita contraseñas y secretos.</string>
+    <string name="lex_new_snippet">Añadir atajo</string>
+    <string name="lex_new_word">Añadir palabra</string>
+    <string name="lex_search">Buscar</string>
+    <string name="lex_try">Probar en el dispositivo</string>
+    <string name="lex_local">Escribe una frase para probar el diccionario y los atajos. No se graba ni se envía nada.</string>
+    <string name="lex_edit">Editar entrada</string>
+    <string name="lex_trigger">Frase hablada</string>
+    <string name="lex_text">Texto que se insertará</string>
+    <string name="lex_term">Escritura correcta</string>
+    <string name="lex_alias">Error habitual (opcional)</string>
+    <string name="lex_save">Guardar</string>
+    <string name="lex_delete">Eliminar</string>
+    <string name="lex_delete_confirm">¿Eliminar esta entrada?</string>
+    <string name="lex_duplicate">Ya está en el diccionario o los atajos.</string>
+    <string name="lex_full">El límite es de 200 palabras y 200 atajos.</string>
+    <string name="lex_invalid">Usa una frase de hasta 60 caracteres con letras o números. El texto del atajo debe tener de 1 a 4000 caracteres.</string>
+    <string name="lex_transfer">Importar o exportar</string>
+    <string name="lex_transfer_info">El JSON incluye tu diccionario y atajos en texto sin cifrar. Elige un lugar privado e importa solo archivos de confianza. No incluye claves ni notas.</string>
+    <string name="lex_export">Exportar JSON</string>
+    <string name="lex_import">Importar entradas</string>
+    <string name="lex_preview">Revisa antes de importar. Nuevas · %1$d. Omitidas por duplicados o límites · %2$d.</string>
+    <string name="lex_exported">Archivo guardado</string>
+    <string name="minute_warning">Queda un minuto. Sesle parará y enviará el audio automáticamente.</string>
+    <string name="limit_stop">Cinco minutos. Transcribiendo.</string>
+</resources>

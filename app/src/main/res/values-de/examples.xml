@@ -1,0 +1,24 @@
+<resources>
+    <string name="example_title">Was kann ich sagen?</string>
+    <string name="example_intro">Probiere diese Beispiele mit deinen Worten aus. Prüfe das Ergebnis vor dem Senden.</string>
+    <string name="example_fix">Uhrzeit korrigieren</string>
+    <string name="example_at">um</string>
+    <string name="example_cues">ich meine, Entschuldigung</string>
+    <string name="example_line">Neuer Absatz</string>
+    <string name="example_break">neuer Absatz</string>
+    <string name="example_list">Liste nummerieren</string>
+    <string name="example_order">erstens, zweitens, drittens, viertens, fünftens</string>
+    <string name="example_restart">Ein doppelter Anfang kann gekürzt werden</string>
+    <string name="example_pronouns">ich, wir</string>
+    <string name="example_keep">Wörter mit wichtiger Bedeutung bleiben erhalten</string>
+    <string name="example_important">nicht, nein, niemals, vielleicht, sehr</string>
+    <string name="example_choice">Bei Alternativen bleiben beide Uhrzeiten erhalten</string>
+    <string name="example_or">oder, und, zwischen</string>
+    <string name="example_quantity">Mengen bleiben erhalten</string>
+    <string name="example_units">Personen, Prozent</string>
+    <string name="nav_speak_hint">Sprich ganz normal. Tippe zum Beenden auf das Quadrat.</string>
+    <string name="nav_result_hint">Dein Text erscheint hier.</string>
+    <string name="nav_result_copy">Kopiere das Ergebnis oder speichere es als Notiz.</string>
+    <string name="example_hours">eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, zehn, elf, zwölf</string>
+    <string name="example_amounts">null, zwanzig, dreißig, vierzig, fünfzig, sechzig, siebzig, achtzig, neunzig, hundert, tausend, Million</string>
+</resources>

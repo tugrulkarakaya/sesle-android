@@ -1,0 +1,20 @@
+<resources>
+    <string name="guide_intro">Choisis un service de transcription. Tu pourras créer une clé privée sur son site puis la coller ici.</string>
+    <string name="guide_groq">Un bon choix pour des dictées rapides et économiques</string>
+    <string name="guide_openai">Utilise ton compte API OpenAI</string>
+    <string name="guide_gemini">Crée une clé dans Google AI Studio</string>
+    <string name="guide_worker">Avancé · Connecte ton propre Worker</string>
+    <string name="guide_turbo">Dictée rapide et économique</string>
+    <string name="guide_full">Version complète de Whisper pour les enregistrements difficiles</string>
+    <string name="guide_lite">Modèle léger pour les dictées du quotidien</string>
+    <string name="guide_flash">Modèle plus grand pour les phrases complexes</string>
+    <string name="guide_transcribe">Envoi à la fin de la dictée</string>
+    <string name="guide_cf">Fonctionne sur Cloudflare Workers AI</string>
+    <string name="guide_scribe">Envoi à ElevenLabs à la fin de la dictée</string>
+    <string name="guide_change">Changer de modèle</string>
+    <string name="guide_manage">Choisis un service pour ajouter, remplacer ou supprimer sa clé.</string>
+    <string name="guide_bubble_ready">Bulle activée</string>
+    <string name="guide_enable">Activer la bulle</string>
+    <string name="guide_access">Autorisation d’accessibilité</string>
+    <string name="guide_privacy">Audio, texte et stockage local</string>
+</resources>

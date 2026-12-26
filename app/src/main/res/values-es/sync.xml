@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">Sincronización de archivos</string>
+    <string name="sync_hint">Google Drive u otra ubicación</string>
+    <string name="sync_scope">Solo se sincronizan las notas guardadas, el diccionario y los atajos. Elige una carpeta con permiso de escritura en Drive u otro servicio de almacenamiento. El audio, el historial, las estadísticas y las claves de API quedan fuera del archivo.</string>
+    <string name="sync_instructions">Crea el archivo una sola vez. En otro dispositivo, abre el mismo archivo con la misma contraseña. Toca «Sincronizar ahora» en un solo dispositivo a la vez. Los cambios y las eliminaciones se aplican en ambos sentidos.</string>
+    <string name="sync_password">Contraseña de sincronización</string>
+    <string name="sync_confirm">Repetir contraseña</string>
+    <string name="sync_protection">Usa al menos 12 caracteres. La contraseña se guarda cifrada en este dispositivo. Si la pierdes, no podrás recuperarla.</string>
+    <string name="sync_new_file">Crear archivo cifrado</string>
+    <string name="sync_open">Abrir archivo existente</string>
+    <string name="sync_mismatch">Introduce al menos 12 caracteres y repite la misma contraseña.</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="sync_disconnect">Desvincular archivo</string>
+    <string name="sync_forget">¿Olvidar el archivo y la contraseña en este dispositivo? Se conservarán el archivo y los datos locales.</string>
+    <string name="sync_working">Sincronizando…</string>
+    <string name="sync_success">Última sincronización · %1$s</string>
+    <string name="sync_error">No se pudo sincronizar. Comprueba la contraseña, el acceso al archivo y la conexión. Conserva tus datos locales y vuelve a intentarlo.</string>
+    <string name="sync_conflict">La misma frase tiene significados distintos. Cambia el nombre de una de las entradas o elimínala antes de sincronizar.</string>
+    <string name="sync_full">No hay espacio suficiente para combinar las dos bibliotecas. Primero reduce la cantidad o el tamaño de las entradas.</string>
+    <string name="sync_changed">El archivo cambió durante la sincronización. Comprueba ambos dispositivos y vuelve a intentarlo.</string>
+    <string name="sync_counts">"Notas · %1$d   Palabras · %2$d   Atajos · %3$d"</string>
+    <string name="sync_no_file">Ningún archivo vinculado</string>
+    <string name="sync_saved">Sincronizado con el archivo seleccionado.</string>
+    <string name="sync_no_access">Se perdió el permiso de acceso. Desvincula el archivo y vuelve a abrirlo.</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="err_timeout">Délai dépassé. Vérifie ta connexion et réessaie.</string>
+    <string name="err_network">Serveur inaccessible. Vérifie ta connexion Internet.</string>
+    <string name="err_invalid_response">Réponse illisible. Vérifie le modèle et la connexion.</string>
+    <string name="err_unknown">Une erreur est survenue. Réessaie.</string>
+    <string name="err_rejected">Requête refusée. Vérifie ta clé et les paramètres du modèle.</string>
+    <string name="err_worker_key">Vérifie le code d’accès du Worker et la clé du fournisseur.</string>
+    <string name="err_groq_key">Saisis une clé API Groq valide.</string>
+    <string name="err_openai_key">Vérifie ta clé OpenAI. Elle doit commencer par sk-.</string>
+    <string name="err_gemini_key">Saisis ta clé Gemini de Google AI Studio.</string>
+    <string name="err_gemini_auth">Vérifie ta clé Gemini. Si elle est nouvelle, attends une minute et réessaie.</string>
+    <string name="err_credit">Crédits épuisés. Vérifie ton compte chez le fournisseur.</string>
+    <string name="err_no_access">Modèle inaccessible. Vérifie les autorisations du projet.</string>
+    <string name="err_worker_address">Worker Sesle introuvable. Vérifie son adresse.</string>
+    <string name="err_model_unavailable">Modèle indisponible. Choisis-en un autre.</string>
+    <string name="err_too_large">Essaie avec un enregistrement plus court.</string>
+    <string name="err_rate_limit">Limite atteinte. Vérifie ton quota ou réessaie plus tard.</string>
+    <string name="err_retry">Limite atteinte. Réessaie dans %1$d s.</string>
+    <string name="err_worker_setup">Worker indisponible. Vérifie les clés des fournisseurs.</string>
+    <string name="err_busy">Service occupé. Réessaie dans un instant.</string>
+    <string name="err_redirect">Redirection bloquée. Vérifie l’adresse de connexion.</string>
+    <string name="err_server">Serveur indisponible. Réessaie plus tard.</string>
+    <string name="err_http">Échec de la requête (HTTP %1$d). Réessaie plus tard.</string>
+    <string name="err_no_speech">Aucune voix détectée. Rapproche-toi du micro et réessaie.</string>
+    <string name="err_incomplete">Réponse incomplète. Réessaie ou choisis un autre modèle.</string>
+    <string name="err_live_connection">Connexion en direct interrompue. Vérifie ton réseau et le Worker.</string>
+    <string name="err_live_access">Vérifie ton accès à ElevenLabs et la clé dans le Worker.</string>
+    <string name="err_live_quota">Quota ElevenLabs atteint. Choisis un autre modèle.</string>
+    <string name="err_live_limit">Trop de connexions en direct. Patiente un peu et réessaie.</string>
+    <string name="err_live_settings">Vérifie les paramètres du modèle en direct dans le Worker.</string>
+    <string name="err_live_expired">La session en direct a expiré. Lance un nouvel enregistrement.</string>
+    <string name="err_mic_permission">Vérifie l’accès de Sesle au micro dans les paramètres.</string>
+    <string name="err_connection_missing">Connecte d’abord ton fournisseur.</string>
+    <string name="err_key_missing">Clé illisible. Enregistre-la à nouveau dans Sesle.</string>
+    <string name="err_mic_busy">Micro indisponible. Ferme les autres applis d’enregistrement et réessaie.</string>
+    <string name="err_too_short">Enregistrement trop court. Appuie sur le micro et parle.</string>
+    <string name="err_mic_open">Micro indisponible. Ouvre Sesle et réessaie.</string>
+    <string name="err_mic_muted">Micro coupé. Vérifie son accès et les autres enregistrements.</string>
+    <string name="err_mic_interrupted">Enregistrement interrompu. Réessaie.</string>
+</resources>

@@ -1,0 +1,53 @@
+# Local build state and editor settings
+.gradle/
+.kotlin/
+.idea/
+.vscode/
+*.iml
+local.properties
+.gradle-cache/
+build/
+.externalNativeBuild/
+.cxx/
+captures/
+*.hprof
+*.log
+.DS_Store
+
+# Output packages and signing material
+*.apk
+*.aab
+*.apks
+*.idsig
+*.jks
+*.keystore
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+signing/
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+credentials.json
+service-account*.json
+google-services.json
+
+# Worker development settings and credentials
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Local recordings are never needed for the automatic tests
+*.wav
+*.m4a
+*.mp3
+*.ogg
+*.flac

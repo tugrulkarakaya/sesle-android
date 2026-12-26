@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'app.sesle'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.sesle'
+        minSdk 33
+        targetSdk 36
+        versionCode 8
+        versionName "0.6.0"
+    }
+    bundle { language { enableSplit = false } }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    implementation project(':speech')
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+// Bundle the exact license texts from the repository, without shipping Gradle or local files.
+def legalAssets = tasks.register('collectLicenses', Sync) {
+    from(rootProject.projectDir) {
+        include 'LICENSE', 'THIRD_PARTY_NOTICES.md'
+    }
+    into layout.buildDirectory.dir('generated/legalAssets')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/legalAssets"))
+tasks.named("preBuild").configure { dependsOn(legalAssets) }

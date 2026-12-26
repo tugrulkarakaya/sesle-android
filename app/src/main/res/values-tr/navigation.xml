@@ -1,0 +1,18 @@
+<resources>
+    <string name="nav_dictate">Dikte</string>
+    <string name="nav_library">Arşiv</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="nav_dictation">Dikte</string>
+    <string name="nav_on">Açık</string>
+    <string name="nav_off">Kapalı</string>
+    <string name="nav_personal">Yazım tercihlerin</string>
+    <string name="nav_services">Bağlantılar ve izinler</string>
+    <string name="nav_general">Uygulama ve destek</string>
+    <string name="nav_spelling">İsimler ve özel yazımlar</string>
+    <string name="nav_phrases">Bir sözle kayıtlı metni ekle</string>
+    <string name="nav_hide_tip">Bu ipucunu gizle</string>
+    <string name="nav_discard">Değişiklikler silinsin mi?</string>
+    <string name="nav_discard_detail">Bu kayıtta henüz kaydetmediğin değişiklikler var.</string>
+    <string name="nav_discard_action">Vazgeç</string>
+    <string name="nav_continue_edit">Düzenlemeye devam et</string>
+</resources>

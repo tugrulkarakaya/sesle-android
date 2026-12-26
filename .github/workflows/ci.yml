@@ -1,0 +1,44 @@
+name: Android and Worker checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Check Gradle Wrapper and sensitive files
+        run: python3 .github/check-source.py
+      - name: Check translation coverage
+        run: python3 .github/check-translations.py
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Test the personal Worker
+        run: node --test worker/test.mjs
+
+      - name: Test and build the Android app and speech module
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          bash ./gradlew --no-daemon :speech:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:bundleRelease

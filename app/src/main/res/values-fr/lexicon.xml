@@ -1,0 +1,35 @@
+<resources>
+    <string name="lex_dictionary">Dictionnaire</string>
+    <string name="lex_snippets">Raccourcis</string>
+    <string name="lex_loading">Ouverture…</string>
+    <string name="lex_failure">Impossible d’ouvrir ou d’enregistrer les données. Fermez et réessayez.</string>
+    <string name="lex_empty">Aucun résultat</string>
+    <string name="lex_sample_snippet">Essayez « ma signature » pour insérer votre nom, poste et adresse e-mail sur des lignes séparées.</string>
+    <string name="lex_sample_word">Enregistrez « Groq » et ajoutez « Grok » comme erreur si elle est fréquente.</string>
+    <string name="lex_word_hint">Définissez l’orthographe des noms et termes. Sesle corrige les mots entiers sur cet appareil après transcription.</string>
+    <string name="lex_snippet_hint">Dites une expression unique pour insérer le texte enregistré sur cet appareil. Évitez les mots de passe et les secrets.</string>
+    <string name="lex_new_snippet">Ajouter un raccourci</string>
+    <string name="lex_new_word">Ajouter un mot</string>
+    <string name="lex_search">Rechercher</string>
+    <string name="lex_try">Tester sur cet appareil</string>
+    <string name="lex_local">Saisissez une phrase pour tester le dictionnaire et les raccourcis. Rien n’est enregistré ni envoyé.</string>
+    <string name="lex_edit">Modifier l’entrée</string>
+    <string name="lex_trigger">Expression dictée</string>
+    <string name="lex_text">Texte à insérer</string>
+    <string name="lex_term">Orthographe correcte</string>
+    <string name="lex_alias">Erreur fréquente (facultatif)</string>
+    <string name="lex_save">Enregistrer</string>
+    <string name="lex_delete">Supprimer</string>
+    <string name="lex_delete_confirm">Supprimer cette entrée ?</string>
+    <string name="lex_duplicate">Déjà utilisé dans le dictionnaire ou les raccourcis.</string>
+    <string name="lex_full">Limite de 200 mots et 200 raccourcis atteinte.</string>
+    <string name="lex_invalid">Saisissez jusqu’à 60 caractères dont des lettres ou chiffres. Le texte du raccourci doit contenir de 1 à 4 000 caractères.</string>
+    <string name="lex_transfer">Importer ou exporter</string>
+    <string name="lex_transfer_info">Le fichier JSON contient votre dictionnaire et vos raccourcis en clair. Choisissez un lieu privé et des fichiers fiables. Les clés et les notes sont exclues.</string>
+    <string name="lex_export">Exporter en JSON</string>
+    <string name="lex_import">Importer les entrées</string>
+    <string name="lex_preview">Vérifiez avant l’import. Nouveautés · %1$d. Doublons ou limite atteinte · %2$d.</string>
+    <string name="lex_exported">Fichier enregistré</string>
+    <string name="minute_warning">Il reste une minute. Sesle arrêtera et enverra automatiquement l’audio.</string>
+    <string name="limit_stop">Cinq minutes écoulées. Transcription en cours.</string>
+</resources>

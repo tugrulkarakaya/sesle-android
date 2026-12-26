@@ -1,0 +1,24 @@
+<resources>
+    <string name="example_title">Neler söyleyebilirim?</string>
+    <string name="example_intro">Bu kalıpları kendi cümlelerinle dene. Göndermeden önce sonucu kontrol et.</string>
+    <string name="example_fix">Saati düzelt</string>
+    <string name="example_at">saat</string>
+    <string name="example_cues">düzeltiyorum, özür dilerim</string>
+    <string name="example_line">Yeni paragraf başlat</string>
+    <string name="example_break">yeni paragraf</string>
+    <string name="example_list">Numaralı liste oluştur</string>
+    <string name="example_order">birincisi, ikincisi, üçüncüsü, dördüncüsü, beşincisi</string>
+    <string name="example_restart">Yarım kalan başlangıç kısalabilir</string>
+    <string name="example_pronouns">ben, biz</string>
+    <string name="example_keep">Anlamı değiştiren sözcükler korunur</string>
+    <string name="example_important">değil, hayır, yok, asla, belki, galiba, sanırım, sakın, olmaz, yapma, istemem, olmayabilir, çok</string>
+    <string name="example_choice">Seçenek verirken iki saat de korunur</string>
+    <string name="example_or">veya, ya da, ve, ile, arasında</string>
+    <string name="example_quantity">Miktarlar söylendiği gibi kalır</string>
+    <string name="example_units">kişi, yüzde</string>
+    <string name="nav_speak_hint">Doğal konuş. Bitirince kareye dokun.</string>
+    <string name="nav_result_hint">Metnin burada görünecek.</string>
+    <string name="nav_result_copy">Sonucu kopyala veya not olarak kaydet.</string>
+    <string name="example_hours">bir, iki, üç, dört, beş, altı, yedi, sekiz, dokuz, on, on bir, on iki</string>
+    <string name="example_amounts">sıfır, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan, yüz, bin, milyon</string>
+</resources>

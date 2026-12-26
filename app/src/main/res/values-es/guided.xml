@@ -1,0 +1,20 @@
+<resources>
+    <string name="guide_intro">Elige un servicio para transcribir tu voz. Obtendrás una clave privada en su web y la pegarás aquí.</string>
+    <string name="guide_groq">Ideal para empezar con dictados rápidos y económicos</string>
+    <string name="guide_openai">Usa tu cuenta de la API de OpenAI</string>
+    <string name="guide_gemini">Obtén una clave en Google AI Studio</string>
+    <string name="guide_worker">Avanzado · Conecta tu propio Worker</string>
+    <string name="guide_turbo">Dictado rápido y económico</string>
+    <string name="guide_full">Whisper completo para audios difíciles</string>
+    <string name="guide_lite">Modelo ligero para el dictado diario</string>
+    <string name="guide_flash">Modelo más grande para conversaciones complejas</string>
+    <string name="guide_transcribe">Para grabaciones enviadas al terminar</string>
+    <string name="guide_cf">Se ejecuta en Cloudflare Workers AI</string>
+    <string name="guide_scribe">Envía la grabación a ElevenLabs al terminar</string>
+    <string name="guide_change">Cambiar modelo</string>
+    <string name="guide_manage">Elige un servicio para añadir, cambiar o borrar su clave.</string>
+    <string name="guide_bubble_ready">Burbuja activada</string>
+    <string name="guide_enable">Activar burbuja</string>
+    <string name="guide_access">Permiso de accesibilidad</string>
+    <string name="guide_privacy">Audio, texto y almacenamiento local</string>
+</resources>

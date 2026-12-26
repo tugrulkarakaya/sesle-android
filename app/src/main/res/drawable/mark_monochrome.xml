@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Android tints the alpha mask. Keep the four sound bars transparent. -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M21,56C21,34 38,20 60,20C84,20 99,36 99,56C99,76 82,89 62,89C51,89 45,99 29,100C26,100 25,98 27,95C32,88 33,81 30,78C24,72 21,65 21,56Z
+            M34.4,53a4.6,4.6 0,0 1,9.2 0V59a4.6,4.6 0,0 1,-9.2 0Z
+            M48.4,39a4.6,4.6 0,0 1,9.2 0V71a4.6,4.6 0,0 1,-9.2 0Z
+            M62.4,46a4.6,4.6 0,0 1,9.2 0V64a4.6,4.6 0,0 1,-9.2 0Z
+            M76.4,52a4.6,4.6 0,0 1,9.2 0V55a4.6,4.6 0,0 1,-9.2 0Z" />
+</vector>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">Dateisynchronisierung</string>
+    <string name="sync_hint">Google Drive oder anderer Speicherort</string>
+    <string name="sync_scope">Nur gespeicherte Notizen, Wörterbuch und Textbausteine werden synchronisiert. Wähle in Drive oder bei einem anderen Speicherdienst einen Ordner mit Schreibzugriff. Audio, Verlauf, Statistiken und API-Schlüssel werden nicht in der Datei gespeichert.</string>
+    <string name="sync_instructions">Erstelle die Datei einmal. Öffne sie auf dem anderen Gerät mit demselben Passwort. Tippe immer nur auf einem Gerät auf „Jetzt synchronisieren“. Änderungen und Löschungen werden in beide Richtungen übertragen.</string>
+    <string name="sync_password">Passwort für die Synchronisierung</string>
+    <string name="sync_confirm">Passwort wiederholen</string>
+    <string name="sync_protection">Verwende mindestens 12 Zeichen. Das Passwort wird auf diesem Gerät verschlüsselt gespeichert. Geht es verloren, kann es nicht wiederhergestellt werden.</string>
+    <string name="sync_new_file">Verschlüsselte Datei erstellen</string>
+    <string name="sync_open">Vorhandene Datei öffnen</string>
+    <string name="sync_mismatch">Gib mindestens 12 Zeichen ein und wiederhole dasselbe Passwort.</string>
+    <string name="sync_now">Jetzt synchronisieren</string>
+    <string name="sync_disconnect">Dateiverknüpfung trennen</string>
+    <string name="sync_forget">Dateiverknüpfung und Passwort auf diesem Gerät vergessen? Die lokalen Daten und die Datei bleiben erhalten.</string>
+    <string name="sync_working">Synchronisierung läuft…</string>
+    <string name="sync_success">Letzte Synchronisierung · %1$s</string>
+    <string name="sync_error">Synchronisierung fehlgeschlagen. Prüfe Passwort, Dateizugriff und Verbindung. Behalte deine lokalen Daten und versuche es erneut.</string>
+    <string name="sync_conflict">Derselbe Ausdruck hat unterschiedliche Bedeutungen. Benenne vor der Synchronisierung einen Eintrag um oder entferne ihn.</string>
+    <string name="sync_full">Zum Zusammenführen beider Sammlungen reicht der Platz nicht aus. Verringere zuerst die Anzahl oder Größe der Einträge.</string>
+    <string name="sync_changed">Die Datei wurde während der Synchronisierung geändert. Prüfe beide Geräte und versuche es erneut.</string>
+    <string name="sync_counts">"Notizen · %1$d   Wörter · %2$d   Textbausteine · %3$d"</string>
+    <string name="sync_no_file">Keine Datei verknüpft</string>
+    <string name="sync_saved">Mit der ausgewählten Datei synchronisiert.</string>
+    <string name="sync_no_access">Kein Dateizugriff mehr. Trenne die Verknüpfung und öffne die Datei erneut.</string>
+</resources>

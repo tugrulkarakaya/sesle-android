@@ -1,0 +1,25 @@
+<resources>
+    <string name="sync_title">Synchronisation de fichier</string>
+    <string name="sync_hint">Google Drive ou autre emplacement</string>
+    <string name="sync_scope">Seuls les notes enregistrées, le dictionnaire et les raccourcis sont synchronisés. Choisissez un dossier accessible en écriture dans Drive ou un autre service de stockage. Le fichier ne contient ni audio, ni historique, ni statistiques, ni clés API.</string>
+    <string name="sync_instructions">Créez le fichier une seule fois. Sur un autre appareil, ouvrez le même fichier avec le même mot de passe. Appuyez sur « Synchroniser maintenant » sur un seul appareil à la fois. Les modifications et suppressions se répercutent dans les deux sens.</string>
+    <string name="sync_password">Mot de passe de synchronisation</string>
+    <string name="sync_confirm">Répéter le mot de passe</string>
+    <string name="sync_protection">Utilisez au moins 12 caractères. Le mot de passe est enregistré sous forme chiffrée sur cet appareil. En cas de perte, il ne peut pas être récupéré.</string>
+    <string name="sync_new_file">Créer un fichier chiffré</string>
+    <string name="sync_open">Ouvrir un fichier existant</string>
+    <string name="sync_mismatch">Saisissez au moins 12 caractères et répétez le même mot de passe.</string>
+    <string name="sync_now">Synchroniser maintenant</string>
+    <string name="sync_disconnect">Dissocier le fichier</string>
+    <string name="sync_forget">Oublier ce fichier et son mot de passe sur cet appareil ? Les données locales et le fichier seront conservés.</string>
+    <string name="sync_working">Synchronisation en cours…</string>
+    <string name="sync_success">Dernière synchronisation · %1$s</string>
+    <string name="sync_error">Échec de la synchronisation. Vérifiez le mot de passe, l’accès au fichier et la connexion. Conservez vos données locales et réessayez.</string>
+    <string name="sync_conflict">La même expression a plusieurs significations. Renommez ou supprimez une des entrées avant de synchroniser.</string>
+    <string name="sync_full">Espace insuffisant pour fusionner les deux bibliothèques. Réduisez d’abord le nombre ou la taille des entrées.</string>
+    <string name="sync_changed">Le fichier a changé pendant la synchronisation. Vérifiez les deux appareils et réessayez.</string>
+    <string name="sync_counts">"Notes · %1$d   Mots · %2$d   Raccourcis · %3$d"</string>
+    <string name="sync_no_file">Aucun fichier associé</string>
+    <string name="sync_saved">Synchronisation avec le fichier sélectionné terminée.</string>
+    <string name="sync_no_access">Autorisation d’accès perdue. Dissociez le fichier et ouvrez-le à nouveau.</string>
+</resources>

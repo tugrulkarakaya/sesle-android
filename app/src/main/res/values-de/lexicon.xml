@@ -1,0 +1,35 @@
+<resources>
+    <string name="lex_dictionary">Wörterbuch</string>
+    <string name="lex_snippets">Textbausteine</string>
+    <string name="lex_loading">Wird geöffnet…</string>
+    <string name="lex_failure">Daten konnten nicht geöffnet oder gespeichert werden. Schließe das Fenster und versuche es erneut.</string>
+    <string name="lex_empty">Keine Treffer</string>
+    <string name="lex_sample_snippet">Mit „meine Signatur“ kannst du Name, Rolle und E-Mail in eigenen Zeilen einfügen.</string>
+    <string name="lex_sample_word">Speichere „Groq“ und gib „Grok“ als häufigen Fehler an.</string>
+    <string name="lex_word_hint">Lege Schreibweisen für Namen und Begriffe fest. Sesle korrigiert ganze Wörter nach der Transkription auf diesem Gerät.</string>
+    <string name="lex_snippet_hint">Sage einen eindeutigen Ausdruck, um gespeicherten Text lokal einzufügen. Vermeide Passwörter und Geheimnisse.</string>
+    <string name="lex_new_snippet">Textbaustein hinzufügen</string>
+    <string name="lex_new_word">Wort hinzufügen</string>
+    <string name="lex_search">Suchen</string>
+    <string name="lex_try">Lokal testen</string>
+    <string name="lex_local">Gib einen Satz ein, um Wörterbuch und Textbausteine zu testen. Nichts wird aufgenommen oder gesendet.</string>
+    <string name="lex_edit">Eintrag bearbeiten</string>
+    <string name="lex_trigger">Gesprochener Ausdruck</string>
+    <string name="lex_text">Einzufügender Text</string>
+    <string name="lex_term">Richtige Schreibweise</string>
+    <string name="lex_alias">Häufiger Fehler (optional)</string>
+    <string name="lex_save">Speichern</string>
+    <string name="lex_delete">Löschen</string>
+    <string name="lex_delete_confirm">Diesen Eintrag löschen?</string>
+    <string name="lex_duplicate">Bereits im Wörterbuch oder in den Textbausteinen vorhanden.</string>
+    <string name="lex_full">Das Limit beträgt 200 Wörter und 200 Textbausteine.</string>
+    <string name="lex_invalid">Verwende bis zu 60 Zeichen mit Buchstaben oder Zahlen. Der Textbaustein muss 1–4000 Zeichen enthalten.</string>
+    <string name="lex_transfer">Import oder Export</string>
+    <string name="lex_transfer_info">Die JSON-Datei enthält Wörterbuch und Textbausteine im Klartext. Wähle einen privaten Ort und importiere nur vertrauenswürdige Dateien. Schlüssel und Notizen sind ausgeschlossen.</string>
+    <string name="lex_export">JSON exportieren</string>
+    <string name="lex_import">Einträge importieren</string>
+    <string name="lex_preview">Vor dem Import prüfen. Neu · %1$d. Wegen Duplikaten oder Limit übersprungen · %2$d.</string>
+    <string name="lex_exported">Datei gespeichert</string>
+    <string name="minute_warning">Noch eine Minute. Sesle stoppt und sendet automatisch.</string>
+    <string name="limit_stop">Fünf Minuten erreicht. Transkription läuft.</string>
+</resources>
