@@ -25,19 +25,34 @@ interface Listener {
     fun phaseChanged(phase: Phase)
     fun meter(seconds: Int, amplitude: Float)
     fun finished(result: Transcript)
+    fun composed(result: DraftPair) {}
     fun failed(reason: String)
     fun elapsed(model: Model, ms: Long) {}
 }
 
+internal interface RecordingControls {
+    fun start(packageName: String? = null)
+    fun startCompose(previous: DraftPair? = null)
+    fun stop()
+    fun cancel()
+}
+
 /** One session per user gesture. All view updates and session changes are confined to the main thread. */
-class Dictation(private val context: Context, private val listener: Listener) {
+class Dictation(
+    private val context: Context, private val listener: Listener,
+    private val saveTranscript: Boolean = true
+) : RecordingControls {
     private val main = Handler(Looper.getMainLooper())
     private val prefs = Preferences(context)
     private var current: Session? = null
     var phase = Phase.IDLE
         private set
 
-    private class Session(val host: String?, model: Model) {
+    val composing: Boolean get() = current?.writing == true
+
+    private class Session(val host: String?, model: Model, compose: Boolean) {
+        @Volatile var writing = compose
+        var captured = false
         @Volatile var stop = false
         @Volatile var cancelled = false
         val speech = SpeechSession(model, host)
@@ -45,14 +60,27 @@ class Dictation(private val context: Context, private val listener: Listener) {
         var duration = 0
     }
 
-    fun start(packageName: String? = null) {
+    override fun start(packageName: String?) = begin(packageName, false, null)
+    override fun startCompose(previous: DraftPair?) = begin(null, true, previous)
+
+    // The bubble may opt in while recording. Never switch back to automatic insertion.
+    fun switchToCompose(): Boolean {
+        val session = current ?: return false
+        return synchronized(session) {
+            if (phase != Phase.RECORDING || session.captured || session.stop || session.cancelled) false
+            else { session.writing = true; true }
+        }
+    }
+
+    private fun begin(packageName: String?, compose: Boolean, previous: DraftPair?) {
         if (current != null) return
         if (!context.hasMic()) return listener.failed(context.getString(R.string.err_mic_permission))
         if (!prefs.hasKey) return listener.failed(context.getString(R.string.err_connection_missing))
         val model = prefs.model
         val host = if (model.worker) prefs.workerUrl ?: return listener.failed(context.getString(R.string.err_worker_address)) else null
         if (host != null && !validWorker(host)) return listener.failed(context.getString(R.string.err_worker_address))
-        val session = Session(host, model)
+        val route = prefs.writingRoute
+        val session = Session(host, model, compose)
         val language = prefs.spokenLanguage
         val clean = prefs.cleanup
         val style = prefs.styleFor(packageName)
@@ -70,10 +98,27 @@ class Dictation(private val context: Context, private val listener: Listener) {
                 if (session.cancelled) return@Thread
                 if (session.stoppedAt == 0L) session.stoppedAt = SystemClock.elapsedRealtime()
                 deliver(session) { update(Phase.TRANSCRIBING) }
+                // Seal the mode even for the automatic time limit. Never send spoken instructions
+                // to the normal editor, local snippet expander, history or automatic insertion.
+                val writing = synchronized(session) {
+                    session.captured = true
+                    session.writing
+                }
+                if (writing) {
+                    if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
+                    val drafts = session.speech.compose(audio, previous, formatting)
+                    deliver(session) {
+                        current = null
+                        update(Phase.IDLE)
+                        if (prefs.hasKey && route == prefs.writingRoute) listener.composed(drafts)
+                        else listener.failed(context.getString(R.string.compose_route_changed))
+                    }
+                    return@Thread
+                }
                 val remote = session.speech.finish(audio, clean, style, formatting)
                 if (session.cancelled) return@Thread
                 val result = try {
-                    PhraseStore(context).read().applyTo(remote)
+                    PhraseStore(context).read().applyTo(remote, language)
                 } catch (_: Exception) {
                     // Do not insert unchecked text automatically when personal rules cannot be read.
                     deliver(session) { context.toast(context.getString(R.string.lex_failure)) }
@@ -83,7 +128,7 @@ class Dictation(private val context: Context, private val listener: Listener) {
                     listener.elapsed(model, SystemClock.elapsedRealtime() - session.stoppedAt)
                     current = null
                     update(Phase.IDLE)
-                    Journal(context).onResult(result.text, session.duration)
+                    Journal(context).onResult(result.text, session.duration, saveTranscript)
                     listener.finished(result)
                 }
             } catch (_: CancellationException) {
@@ -98,14 +143,14 @@ class Dictation(private val context: Context, private val listener: Listener) {
         }, "Sesle-dictation").start()
     }
 
-    fun stop() {
+    override fun stop() {
         if (phase == Phase.RECORDING) current?.let {
             if (!it.stop) it.stoppedAt = SystemClock.elapsedRealtime()
             it.stop = true
         }
     }
 
-    fun cancel() {
+    override fun cancel() {
         val session = current ?: return
         current = null
         session.cancelled = true

@@ -12,6 +12,7 @@ import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
@@ -22,8 +23,19 @@ import java.util.Date
 
 internal fun MainActivity.saveNote(text: String) = archive.compose(text)
 
+// Retained only in memory on configuration changes, with no view or activity references.
+internal data class NoteDraft(
+    val old: JournalItem? = null, val initial: String = old?.text.orEmpty(),
+    val fromHistory: JournalItem? = null, val historyChanged: Boolean = false,
+    val text: String = initial, val pinned: Boolean = old?.pinned ?: false,
+    val start: Int = text.length, val end: Int = start
+)
+
 internal class JournalScreens(
     private val home: MainActivity,
+    private val recorder: (Listener) -> RecordingControls = {
+        Dictation(home.applicationContext, it, saveTranscript = false)
+    },
     private val submit: ((JournalState) -> JournalState, (Result<JournalState>) -> Unit) -> Unit =
         { change, reply -> Journal(home).submit(change, reply) }
 ) : ContextWrapper(home) {
@@ -76,7 +88,7 @@ internal class JournalScreens(
 
         if (!history) {
             put(primary(s(R.string.journal_new), R.drawable.add) {
-                editor(null, "", panels::close, ::returnAfterChange)
+                editor(NoteDraft())
             }, top = 14)
         }
         if (populated) {
@@ -233,12 +245,12 @@ internal class JournalScreens(
                     }, top = 7)
                     press(20) {
                         if (history) detail(item)
-                        else editor(item, item.text, panels::close, ::returnAfterChange)
+                        else editor(NoteDraft(old = item))
                     }
                 }, 0, weight = 1f)
                 if (history) put(copyButton { item.text }, 48, 48)
                 else put(tool(R.drawable.right, s(R.string.journal_edit), if (pinned) green else dim) {
-                    editor(item, item.text, panels::close, ::returnAfterChange)
+                    editor(NoteDraft(old = item))
                 }, 48, 48)
             }, top = if (!history && childCount == 0) 14 else 10)
         }
@@ -378,7 +390,7 @@ internal class JournalScreens(
         panels.panel(s(R.string.journal_history), ::leave, closeOverride = ::leave) {
             put(label(stamp.format(Date(item.time)), 14, dim, true), top = 12)
             actions(R.string.journal_save_as_note, { item.text }) {
-                editor(null, item.text, ::restore, { detail(item, true) })
+                editor(NoteDraft(initial = item.text, fromHistory = item, historyChanged = changed))
             }
             put(prose(item.text, ink, 17).apply {
                 background = shape(white, 19, rule)
@@ -395,22 +407,67 @@ internal class JournalScreens(
         }
     }
 
-    fun compose(text: String) = editor(null, text, panels::close, panels::close)
+    fun compose(text: String) = editor(NoteDraft(initial = text))
 
-    private fun editor(old: JournalItem?, initial: String, leave: () -> Unit, saved: () -> Unit,
-                       draft: String = initial, draftPin: Boolean = old?.pinned ?: false) {
-        val text = field(false, draft)
-        var pin = draftPin
+    private var voice: NoteVoice? = null
+    private var snapshot: (() -> NoteDraft?)? = null
+    fun currentDraft() = snapshot?.invoke()
+    fun refreshVoice() { voice?.refresh() }
+    fun stopVoice() {
+        if (voice?.cancel() == true && !home.isChangingConfigurations)
+            toast(s(R.string.home_background_cancel))
+    }
+    fun disposeVoice() {
+        voice?.dispose()
+        voice = null
+        snapshot = null
+    }
+
+    fun editor(draft: NoteDraft) {
+        val old = draft.old
+        val text = field(false, draft.text)
+        text.setSelection(draft.start, draft.end)
+        var pin = draft.pinned
         var saving = false
-        fun restore() = editor(old, initial, leave, saved, text.text.toString(), pin)
+        val mic = NoteVoice(home, text, recorder)
+        fun capture() = draft.copy(text = text.text.toString(), pinned = pin,
+            start = text.selectionStart.coerceIn(0, text.length()), end = text.selectionEnd.coerceIn(0, text.length()))
+        fun restore() = editor(capture())
+        fun leave() = when {
+            draft.fromHistory != null -> detail(draft.fromHistory, draft.historyChanged)
+            else -> panels.close()
+        }
         fun exit() {
             if (saving) return
-            if (text.text.toString() == initial && pin == (old?.pinned ?: false)) leave()
+            if (mic.cancel()) {
+                // Android dismisses the dialog before dispatching system Back or an outside tap.
+                if (currentDraft() == null) restore()
+                return
+            }
+            if (text.text.toString() == draft.initial && pin == (old?.pinned ?: false)) leave()
             else confirm(R.string.journal_discard, R.string.journal_discard_warning, R.string.journal_discard,
                 ::restore) { leave() }
         }
         panels.panel(s(if (old == null) R.string.journal_new else R.string.journal_edit),
-            ::exit, closeOverride = ::exit) { d ->
+            ::exit, closeOverride = ::exit, fixed = mic.bar) { d ->
+            voice = mic
+            snapshot = { if (panels.current(d) && !saving) capture() else null }
+            d.setOnDismissListener {
+                mic.dispose()
+                if (voice === mic) {
+                    voice = null
+                    snapshot = null
+                }
+            }
+            val body = this
+            fun View.enableTree(enabled: Boolean) {
+                isEnabled = enabled
+                if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).enableTree(enabled)
+            }
+            mic.attach(d) { busy ->
+                body.enableTree(!busy)
+                for (i in 1 until body.childCount) body.getChildAt(i).alpha = if (busy) .45f else 1f
+            }
             val toggle = switchRow(s(R.string.journal_pin), pin) { pin = it }.apply {
                 setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.archive_pin, 0, 0, 0)
                 compoundDrawablePadding = dp(10)
@@ -433,6 +490,7 @@ internal class JournalScreens(
                     return@actions
                 }
                 saving = true
+                mic.saving(true)
                 d.setCancelable(false)
                 text.isEnabled = false
                 toggle.isEnabled = false
@@ -440,12 +498,14 @@ internal class JournalScreens(
                 submit({ it.save(body, old, selectedPin, System.currentTimeMillis()) }) { result ->
                     if (!panels.current(d)) return@submit
                     saving = false
+                    mic.saving(false)
                     d.setCancelable(true)
                     text.isEnabled = true
                     toggle.isEnabled = true
                     result.onSuccess {
                         toast(s(R.string.journal_saved))
-                        saved()
+                        if (draft.fromHistory != null) detail(draft.fromHistory, true)
+                        else returnAfterChange()
                     }.onFailure(::failure)
                 }
             }

@@ -20,8 +20,10 @@ class SyncLibraryTest {
         val firstBytes = file
         assertFalse(String(file).contains(a.text))
         val raw = JSONObject(SyncCipher.decrypt(file, password))
-        assertEquals(setOf("version","notes","phrases"), raw.keys().asSequence().toSet())
-        assertEquals(first, SyncLibrary.decode(raw))
+        assertEquals(setOf("version","notes","phrases","revision"), raw.keys().asSequence().toSet())
+        assertEquals(2, raw.getInt("version"))
+        assertTrue(first.sameData(base))
+        assertEquals(base, SyncLibrary.decode(raw))
         assertThrows(Exception::class.java) { doc.exchange(empty, empty, "wrong fixture", false) }
         assertThrows(IllegalArgumentException::class.java) { doc.exchange(empty, empty, password, true) }
         assertArrayEquals(firstBytes, file)
@@ -30,14 +32,16 @@ class SyncLibraryTest {
         assertEquals(setOf(a,b), remote.notes.toSet())
         assertEquals(setOf(sign,word), remote.words.phrases.toSet())
         val changed = doc.exchange(empty, base, password, false)
-        assertEquals(other, changed)
-        assertEquals(other, doc.exchange(remote, remote, password, false))
+        assertTrue(other.sameData(changed))
+        assertEquals(changed, doc.exchange(remote, remote, password, false))
     }
 
     @Test fun concurrentPhraseEditsAreNotSilentlyOverwritten() {
         val left = SyncLibrary(words = Lexicon(listOf(Phrase("grok","Groque",false))))
         val right = SyncLibrary(words = Lexicon(listOf(Phrase("grok","Grokk",false))))
-        assertThrows(DuplicatePhrase::class.java) { SyncLibrary.merge(first,left,right) }
+        val base = SyncLibrary.merge(empty, first, empty)
+        val updated = SyncLibrary.merge(base, right, base)
+        assertThrows(DuplicatePhrase::class.java) { SyncLibrary.merge(base, left, updated) }
     }
 
     @Test fun externalChangesAndIncompleteWritesPreventSuccess() {
@@ -46,7 +50,7 @@ class SyncLibraryTest {
         val race = SyncDocument({ if (count++ == 0) bytes else byteArrayOf(1) }, { fail() })
         assertThrows(ChangedFile::class.java) { race.exchange(empty,first,password,false) }
         var saved = bytes
-        val partial = SyncDocument({ saved }, { saved = if (it.contentEquals(bytes)) it else it.copyOf(3) })
+        val partial = SyncDocument({ saved }, { saved = if (it.contentEquals(bytes)) it else it.copyOf(64) })
         assertThrows(ChangedFile::class.java) { partial.exchange(empty, first, password, false) }
         assertArrayEquals(bytes,saved)
     }

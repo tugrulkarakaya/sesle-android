@@ -11,8 +11,8 @@ android {
         applicationId 'app.sesle'
         minSdk 33
         targetSdk 36
-        versionCode 9
-        versionName "0.6.1"
+        versionCode 12
+        versionName "0.7.1"
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }

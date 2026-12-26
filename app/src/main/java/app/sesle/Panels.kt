@@ -2,12 +2,13 @@ package app.sesle
 
 import android.app.Dialog
 import android.content.ContextWrapper
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import app.sesle.speech.SpokenLanguage
 
-/** Only one dialog exists at a time. The invoking flow supplies its immediate parent. */
-internal class Panels(val home: MainActivity) : ContextWrapper(home) {
+/** Each flow owns its active dialog. The invoking flow supplies its immediate parent. */
+internal class Panels(val home: MainActivity, private val onClose: () -> Unit = {}) : ContextWrapper(home) {
     val prefs get() = home.prefs
     private var sheet: Dialog? = null
     private var title = ""
@@ -18,18 +19,19 @@ internal class Panels(val home: MainActivity) : ContextWrapper(home) {
         positions.clear()
         sheet?.dismiss()
         sheet = null
+        onClose()
     }
     fun current(dialog: Dialog) = dialog === sheet && dialog.isShowing && !home.isDestroyed
 
     fun panel(title: String, back: (() -> Unit)? = null,
-              closeOverride: (() -> Unit)? = null, build: LinearLayout.(Dialog) -> Unit) {
+              closeOverride: (() -> Unit)? = null, fixed: View? = null, build: LinearLayout.(Dialog) -> Unit) {
         sheet?.let {
             positions[this.title] = it.scroll()?.scrollY ?: 0
             it.dismiss()
         }
         this.title = title
         val up = back ?: ::close
-        val dialog = home.createSheet(title, up, closeOverride ?: ::close, build)
+        val dialog = home.createSheet(title, up, closeOverride ?: ::close, fixed, build)
         sheet = dialog
         dialog.setOnCancelListener { if (dialog === sheet && !home.isDestroyed) up() }
         dialog.show()

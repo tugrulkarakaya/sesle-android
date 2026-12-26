@@ -20,6 +20,9 @@ internal object SyncCipher {
     private val prefix = "SESLESYN\u0001".toByteArray(Charsets.US_ASCII)
     private val random = SecureRandom()
 
+    fun isIncompleteWrite(observed: ByteArray, expected: ByteArray): Boolean =
+        observed.size in HEADER_SIZE until expected.size && observed.indices.all { observed[it] == expected[it] }
+
     fun encrypt(json: String, password: String): ByteArray {
         require(json.length in 1..MAX_BYTES - OVERHEAD)
         val plaintext = json.encodeToByteArray(throwOnInvalidSequence = true)

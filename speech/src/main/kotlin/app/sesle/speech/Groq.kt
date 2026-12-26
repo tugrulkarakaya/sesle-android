@@ -22,7 +22,11 @@ internal class Groq(private val transport: Transport, private val key: String, p
     override fun transcribe(wav: ByteArray, language: SpokenLanguage) =
         transcribeMultipart(transport, key, model, wav, language)
 
-    override fun revise(raw: String, instructions: String): String {
+    override fun revise(raw: String, instructions: String) = chat(raw, instructions, drafting = false)
+
+    override fun draft(input: String, instructions: String) = chat(input, instructions, drafting = true)
+
+    private fun chat(raw: String, instructions: String, drafting: Boolean): String {
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", instructions))
             .put(JSONObject().put("role", "user").put("content", raw))
@@ -33,6 +37,7 @@ internal class Groq(private val transport: Transport, private val key: String, p
         val choice = transport.request("chat/completions", key, "application/json",
             data.toString().toByteArray()).getJSONArray("choices").getJSONObject(0)
         val message = choice.getJSONObject("message")
+        if (drafting && !message.isNull("refusal")) throw UserError(SpeechIssue.INCOMPLETE)
         val clean = (message.opt("content") as? String)?.trim().orEmpty()
         if (choice.optString("finish_reason") != "stop") throw UserError(SpeechIssue.INVALID_RESPONSE)
         return clean

@@ -28,6 +28,10 @@ class SpeechSession(private val model: Model, private val workerHost: String? = 
         return provider.edit(raw, cleanup, style, formatting)
     }
 
+    /** Explicit drafting only. The caller owns the previous pair and decides whether to keep the result. */
+    fun compose(wav: ByteArray, previous: DraftPair?, formatting: () -> Unit): DraftPair =
+        provider.compose(wav, language, live, previous, formatting)
+
     fun cancel() {
         http.cancel()
         live?.close()

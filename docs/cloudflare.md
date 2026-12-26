@@ -1,8 +1,10 @@
-# Sesle 0.6.1 · Personal Cloudflare Worker
+# Sesle 0.7.1 · Personal Cloudflare Worker
 
 Use a Worker if you want to switch between Groq, Workers AI and ElevenLabs through one connection. **Groq, OpenAI and Gemini also work directly** with their own API keys. The Worker has no OpenAI or Gemini route.
 
-When you choose Cloudflare, audio passes through your Worker to the selected transcription service. With smart editing on, the transcript also passes through your Worker to Groq. The phone stores your Worker address and access token. Keep the provider credentials in Worker secrets.
+When you choose Cloudflare, audio passes through your Worker to the selected transcription service. Smart editing and Compose send text through your Worker to Groq. The phone stores your Worker address and access token. Keep the provider credentials in Worker secrets.
+
+**Dictate note** uses this same connection. The Worker receives the new recording and any requested edit of its transcript. Sesle keeps the existing note and selected text out of these requests.
 
 ## Choose your model
 
@@ -12,13 +14,15 @@ When you choose Cloudflare, audio passes through your Worker to the selected tra
 | Workers AI · Whisper Turbo | Workers AI quota and the `AI` binding |
 | ElevenLabs · Scribe V3 | The `AI` binding, access to `elevenlabs/scribe-v3` and eligible Cloudflare billing |
 | ElevenLabs · Scribe V3 Live | `ELEVENLABS_KEY` with real-time transcription access |
-| Smart editing with any of these models | `GROQ_KEY` with access to `openai/gpt-oss-20b` |
+| Smart editing, Compose or Revise with any model above | `GROQ_KEY` with access to `openai/gpt-oss-20b` |
 
 Check [Scribe V3 availability and pricing](https://developers.cloudflare.com/ai/models/elevenlabs/scribe-v3/) for your Cloudflare account. The file model uses Cloudflare billing. The ElevenLabs key is used only for Live.
 
+**Compose requires the Groq editor even with Smart editing off.** It uses the existing `/chat/completions` route after the final transcript arrives. For **Revise**, the request includes the current one or two drafts alongside the new instructions. The Worker accepts up to 32,768 characters per message and 131,072 bytes for the whole chat request. A successful connection check alone does not establish that the editor is available.
+
 ## Update an existing Worker
 
-Installing the APK leaves your deployed Worker unchanged. Older Workers may reject or ignore newer language codes and reject recordings over one minute. A successful connection check does not test these features.
+Installing the APK leaves your deployed Worker unchanged. With the compatibility settings in this project, the Workers runtime rejects the Fetch redirect mode `error`. This can cause HTTP 502 for Groq transcription, editing, Compose and Live even when `/models` succeeds. The current Worker handles redirects manually and rejects them without sending credentials to another destination. Older deployments may also reject newer language codes or recordings over one minute.
 
 Use the `worker` directory from the current source package. Set `name` in [wrangler.toml](../worker/wrangler.toml) to your existing Sesle Worker name. Preserve any custom domain and account-specific settings. Check the `AI` binding, then run the tests and deployment below in the same Cloudflare account. Keep existing secrets if they are still valid.
 
@@ -86,7 +90,7 @@ With Auto, Sesle omits `language`. The Worker sets `multilang_mode=true` for Liv
 
 File mode uploads the recording when you stop. Live streams over a WebSocket while recording. Cancellation cannot recall data already sent. Both modes display the final text after you stop. Sesle warns after four minutes and stops automatically at five. The Worker accepts WAV files up to 9,600,044 bytes, enough for five minutes of 16 kHz, 16-bit mono audio. Individual providers can impose additional limits.
 
-Dictionary corrections and snippets run on the phone after online processing. The recording can contain a spoken trigger. Personal lists, notes, history, counters and exported JSON files are never synced through the Worker. See [privacy](../PRIVACY.md) and the [Android test guide](testing.md).
+Ordinary dictation applies dictionary corrections and snippets on the phone. Compose skips these rules. The recording can contain a spoken trigger. Personal lists, notes, history, counters and exported JSON files are never synced through the Worker. See [privacy](../PRIVACY.md) and the [Android test guide](testing.md).
 
 | HTTP status | What to check |
 |---|---|
@@ -95,5 +99,5 @@ Dictionary corrections and snippets run on the phone after online processing. Th
 | 413 | Worker version, file size and request content length |
 | 426 | WebSocket upgrade support on the Live route |
 | 429 | Account quota and rate limits |
-| 502 | Model access, Cloudflare binding or upstream response |
+| 502 | [Worker version](#update-an-existing-worker), model access, Cloudflare binding or upstream response |
 | 503 | Required provider secret on the Worker |

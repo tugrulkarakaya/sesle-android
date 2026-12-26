@@ -54,9 +54,9 @@ internal data class JournalState(
     fun prune(now: Long): JournalState = copy(history = if (historyEnabled)
         history.filter { it.time > now - HISTORY_MILLIS }.take(HISTORY_LIMIT) else emptyList())
 
-    fun record(text: String, duration: Int, now: Long): JournalState {
+    fun record(text: String, duration: Int, now: Long, saveTranscript: Boolean = true): JournalState {
         if (text.isBlank()) return this
-        val recent = if (historyEnabled && text.length <= MAX_NOTE_LENGTH)
+        val recent = if (saveTranscript && historyEnabled && text.length <= MAX_NOTE_LENGTH)
             listOf(JournalItem(text, now)) + history else history
         return copy(
             history = recent,
@@ -111,9 +111,9 @@ internal class Journal(private val openStore: () -> SecretStore) {
         }
     }
 
-    fun onResult(text: String, seconds: Int) {
+    fun onResult(text: String, seconds: Int, saveTranscript: Boolean) {
         val time = System.currentTimeMillis()
-        submit({ it.record(text, seconds, time) })
+        submit({ it.record(text, seconds, time, saveTranscript) })
     }
 
     fun submit(change: (JournalState) -> JournalState, reply: ((Result<JournalState>) -> Unit)? = null) {

@@ -37,6 +37,7 @@ internal class SyncPanel(private val home: MainActivity) : ContextWrapper(home) 
 
     private fun error(e: Throwable) {
         val message = when (e) {
+            is StaleSnapshot -> R.string.sync_stale
             is SecurityException -> R.string.sync_no_access
             is ChangedFile, is ConcurrentModificationException -> R.string.sync_changed
             is DuplicatePhrase -> R.string.sync_conflict
@@ -65,6 +66,7 @@ internal class SyncPanel(private val home: MainActivity) : ContextWrapper(home) 
                 }
             }, top = 14)
             put(prose(s(R.string.sync_instructions)), top = 16)
+            if (status?.legacy == true) put(prose(s(R.string.sync_upgrade), rust, 14), top = 10)
             if (status == null) {
                 put(prose(s(R.string.sync_protection), dim, 14), top = 10)
                 put(action(s(R.string.sync_new_file)) { pick(true) }, top = 17)
@@ -122,6 +124,7 @@ internal class SyncPanel(private val home: MainActivity) : ContextWrapper(home) 
             put(password, top = 14)
             if (repeat != null) put(repeat, top = 10)
             put(prose(s(R.string.sync_instructions), dim, 14), top = 13)
+            put(prose(s(R.string.sync_upgrade), rust, 14), top = 10)
             put(action(s(R.string.sync_now)) {
                 val value = password.text.toString()
                 if (value.trim().length < 12 || (repeat != null && value != repeat.text.toString())) {

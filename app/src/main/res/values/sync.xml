@@ -22,4 +22,6 @@
     <string name="sync_no_file">No file connected</string>
     <string name="sync_saved">Synced with the selected file.</string>
     <string name="sync_no_access">File permission lost. Disconnect and open the file again.</string>
+    <string name="sync_stale">Sync stopped. This file may be older or from a different sync history. Nothing was overwritten. Restore the latest file and retry, or disconnect and create a new file from this device.</string>
+    <string name="sync_upgrade">Update Sesle on all devices before syncing. Older versions cannot open new or upgraded files.</string>
 </resources>

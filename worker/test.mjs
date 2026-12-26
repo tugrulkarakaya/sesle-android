@@ -25,6 +25,27 @@ test('WebSocket upgrade uses only the ElevenLabs credential and fixed endpoint',
  })
  assert.equal(res.status,101)
 })
+test('Live, transcription and editing reject upstream redirects without following or relaying them',async()=>{
+ const body=JSON.stringify({messages:[{content:'Compose'},{content:'Write a note'}]})
+ const chat=()=>new Request(base+'/chat/completions',{method:'POST',body,headers:{...headers,
+   'Content-Length':String(Buffer.byteLength(body)),'Content-Type':'application/json'}})
+ const live=()=>new Request(base+'/live',{headers:{...headers,Upgrade:'websocket'}})
+ for(const makeRequest of [live,()=>upload('whisper-large-v3'),chat]){
+  for(const status of [301,302,303,307,308]){
+   let calls=0
+   const res=await handle(makeRequest(),env,async(url,opts)=>{
+    calls++
+    assert.equal(opts.redirect,'manual')
+    assert.equal(new URL(url).hostname,makeRequest===live?'api.elevenlabs.io':'api.groq.com')
+    return new Response('private',{status,headers:{Location:'https://redirect.invalid/'}})
+   })
+   assert.equal(calls,1)
+   assert.equal(res.status,502)
+   assert.equal(res.headers.get('Location'),null)
+   assert.equal(await res.text(),'')
+  }
+ }
+})
 test('30 independent requests stay separate, no queue or batch submission',async()=>{
  const requests=Array.from({length:30},(_,n)=>handle(upload(n%2?'whisper-large-v3':'whisper-large-v3-turbo'),env,async (url,opts)=>{
   assert.equal(url,'https://api.groq.com/openai/v1/audio/transcriptions')

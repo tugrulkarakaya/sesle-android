@@ -124,6 +124,7 @@ internal fun Panels.bubble(back: () -> Unit = ::close): Unit = panel(getString(R
 private fun Panels.consent(back: () -> Unit) = panel(getString(R.string.guide_access), back) {
     info(R.string.bubble_access)
     info(R.string.bubble_scope)
+    info(R.string.compose_scope)
     info(R.string.journal_default)
     put(prose(getString(R.string.bubble_how, getString(R.string.service)), ink).apply {
         background = shape(mint, 16)
@@ -139,6 +140,8 @@ private fun Panels.consent(back: () -> Unit) = panel(getString(R.string.guide_ac
 
 private fun Panels.bubbleHelp(back: () -> Unit) = panel(getString(R.string.help_bubble), back) {
     info(R.string.bubble_setup)
+    info(R.string.compose_bubble)
+    info(R.string.compose_scope)
     info(R.string.help_keyboard)
     info(R.string.help_restricted)
     info(R.string.bubble_bank_warning)
@@ -173,6 +176,7 @@ internal fun Panels.help(): Unit = panel(getString(R.string.privacy_help)) {
 private fun Panels.privacy(): Unit = panel(getString(R.string.privacy), { help() }) {
     if (prefs.hasKey) explain(prefs.model.notice(context, prefs.cleanup))
     info(R.string.privacy_remote)
+    info(R.string.compose_scope)
     info(R.string.journal_default)
     info(R.string.privacy_local)
     put(action(getString(R.string.personal_done)) { help() }, top = 16)

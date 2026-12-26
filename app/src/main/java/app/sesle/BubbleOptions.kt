@@ -66,6 +66,7 @@ internal fun MainActivity.bubbleOptions(back: () -> Unit = dialogs::close): Unit
     val policy = BubblePolicy(home)
     panel(getString(R.string.bubble_options), back) {
         explain(getString(R.string.bubble_gestures))
+        explain(getString(R.string.compose_bubble))
         val paused = policy.remaining() > 0L
         put(action(getString(if (paused) R.string.bubble_resume else R.string.bubble_pause)) {
             if (paused) DictationService.resumeBubble(home) else DictationService.pauseBubble(home)

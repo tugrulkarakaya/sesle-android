@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Anlat → Yaz</string>
+    <string name="compose_revise">Düzelt</string>
+    <string name="compose_stop">Durdur ve incele</string>
+    <string name="compose_working">Yazılıyor…</string>
+    <string name="compose_title">Taslak</string>
+    <string name="compose_switched">Anlat → Yaz · %1$s. İncelemek için durdur.</string>
+    <string name="compose_provider">Taslağı %1$s yazar. Düzeltme istediğinde son hâli de bu hizmete gönderilir.</string>
+    <string name="compose_hint">Ne yazmak istediğini, kime ve hangi tonda yazacağını anlat.</string>
+    <string name="compose_example">“Toplantıyı cumaya alalım. Ekibe kısa bir mesaj yaz, İngilizcesini de ver.”</string>
+    <string name="compose_bubble">Diğer uygulamalarda baloncuğa dokun, kaydı durdurmadan önce ✦ simgesine bas.</string>
+    <string name="compose_new">Yeni taslak</string>
+    <string name="compose_start">Anlatmaya başla</string>
+    <string name="compose_revising">Taslak düzeltiliyor</string>
+    <string name="compose_both">Aksini söylemezsen iki dildeki metin de güncellenir.</string>
+    <string name="compose_route_changed">Bağlantın değişti. Yeni bir taslak başlat.</string>
+    <string name="compose_undo">Son düzeltmeyi geri al</string>
+    <string name="compose_copy_both">İkisini de kopyala</string>
+    <string name="compose_insert">Ekle</string>
+    <string name="compose_note">Ne yazmak istediğini anlat. Taslağı notuna eklemeden önce inceleyebilirsin.</string>
+    <string name="compose_scope">Anlat → Yaz, akıllı düzenleme kapalıyken de sesli talebini yazım modeline gönderir. Taslaklar geçmişe eklenmez.</string>
+</resources>

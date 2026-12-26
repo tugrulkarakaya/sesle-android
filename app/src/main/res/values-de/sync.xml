@@ -22,4 +22,6 @@
     <string name="sync_no_file">Keine Datei verknüpft</string>
     <string name="sync_saved">Mit der ausgewählten Datei synchronisiert.</string>
     <string name="sync_no_access">Kein Dateizugriff mehr. Trenne die Verknüpfung und öffne die Datei erneut.</string>
+    <string name="sync_stale">Synchronisierung gestoppt. Die Datei ist möglicherweise älter oder hat einen anderen Verlauf. Es wurde nichts überschrieben. Stelle die neueste Version wieder her und versuche es erneut oder trenne die Verknüpfung und erstelle auf diesem Gerät eine neue Datei.</string>
+    <string name="sync_upgrade">Aktualisiere Sesle vor der Synchronisierung auf allen Geräten. Ältere Versionen können neue oder aktualisierte Dateien nicht öffnen.</string>
 </resources>

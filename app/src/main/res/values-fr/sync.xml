@@ -22,4 +22,6 @@
     <string name="sync_no_file">Aucun fichier associé</string>
     <string name="sync_saved">Synchronisation avec le fichier sélectionné terminée.</string>
     <string name="sync_no_access">Autorisation d’accès perdue. Dissociez le fichier et ouvrez-le à nouveau.</string>
+    <string name="sync_stale">Synchronisation arrêtée. Le fichier est peut-être ancien ou son historique est différent. Aucune donnée n’a été écrasée. Restaurez la dernière version et réessayez, ou dissociez le fichier et créez-en un autre sur cet appareil.</string>
+    <string name="sync_upgrade">Mettez Sesle à jour sur tous les appareils avant de synchroniser. Les anciennes versions ne peuvent pas ouvrir les fichiers nouveaux ou mis à jour.</string>
 </resources>

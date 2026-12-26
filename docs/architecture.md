@@ -1,11 +1,11 @@
-# Sesle 0.6.1 architecture
+# Sesle 0.7.1 architecture
 
 Sesle has two Gradle modules and an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
 
 | Component | Responsibilities |
 |---|---|
 | [Android app](../app/src/main/java/app/sesle) | Navigation, recording, permissions, accessibility overlay, Android Keystore, local data and file sync |
-| [Speech module](../speech/src/main/kotlin/app/sesle/speech) | Provider catalog, request formatting, authentication, transcription, live segments, editing checks and cancellation |
+| [Speech module](../speech/src/main/kotlin/app/sesle/speech) | Provider catalog, authentication, file and Live transcription, editing checks, draft generation and validation, cancellation |
 | [Personal Worker](../worker) | Optional single-owner gateway with fixed upstream routes and separate provider credentials |
 
 ## Navigation and state
@@ -16,16 +16,31 @@ Sesle has two Gradle modules and an optional Cloudflare Worker. The Android clie
 - **Library** loads encrypted journal data asynchronously. [JournalScreens](../app/src/main/java/app/sesle/JournalScreens.kt) discards responses for superseded requests and inactive pages. History and Notes keep separate in-memory search filters and page sizes. The page and selected section can be restored from the activity state bundle. The bundle contains no note, query or transcript content.
 - **Settings** groups dictation, writing tools, connections and general preferences. [Panels](../app/src/main/java/app/sesle/Panels.kt) owns one child dialog at a time. Its caller supplies the return action. [Sheet.kt](../app/src/main/java/app/sesle/Sheet.kt) handles system bars, cutouts and keyboard insets so the header remains accessible and the body can scroll.
 
-The activity retains the recording session and latest result in memory across configuration changes. Leaving the activity during an active session cancels it, except during a configuration change. The optional bubble runs in a separate Android service and owns its own session.
+The activity retains the Dictate tab’s recording session and latest result in memory across configuration changes. Leaving the activity during an active Dictate session cancels it, except during a configuration change. The optional bubble runs in a separate Android service and stays hidden in every Sesle input field.
 
-## From microphone to text
+## Ordinary dictation
 
 1. A tap or deliberate hold starts recording. [DictationService](../app/src/main/java/app/sesle/DictationService.kt) captures an editor identity and selection for the bubble. App-group resolution runs locally. The Dictate tab uses the Other style.
 2. [Dictation](../app/src/main/java/app/sesle/Dictation.kt) snapshots the model, language, editing preference and style. A [SpeechSession](../speech/src/main/kotlin/app/sesle/speech/SpeechSession.kt) binds the request to one provider. The Worker token is bound to the configured HTTPS origin.
 3. A background thread captures mono PCM16 at 16 kHz. Standard mode submits a WAV after recording ends. Live streams PCM frames during capture and waits for the final transcription. The app warns after four minutes and stops at five. Cancellation closes outstanding calls and invalidates stale callbacks.
 4. With editing enabled, a second request asks for a conservative revision. `SpokenCleanup`, `EditGuard` and `StyleRules` handle explicit corrections, protected text, figures, selected negations and formatting. A rejected revision keeps the original. An editing failure can flag the raw transcript for manual review.
 5. [Lexicon](../app/src/main/java/app/sesle/Lexicon.kt) applies local replacements to eligible results after online processing. It matches whole phrases, longest first, without recursively expanding replacements. The app queues a journal update independently of insertion.
-6. Dictate offers review, copy, save and share. The bubble checks the input session, app, window, field and selection again. Automatic insertion requires the original collapsed cursor and a result suitable for insertion. Android’s asynchronous `commitText` cannot confirm that the editor displayed the text. Sesle offers temporary copy and never retries insertion automatically.
+6. Dictate offers review, copy, save and share. The note editor applies the result to a local draft. For external apps, the bubble checks the input session, app, window, field and selection again. Bubble insertion requires the original collapsed cursor and a result suitable for insertion. Android’s asynchronous `commitText` cannot confirm that the editor displayed the text. Sesle offers temporary copy and never retries insertion automatically.
+
+## Compose and spoken revisions
+
+The recorder shares microphone capture and transcription with ordinary dictation. The home dock selects the mode before recording. The note editor starts Compose from **✦**. The bubble can switch a tap recording to Compose once, before Stop. The switch clears the automatic insertion target. A synchronized check in `Dictation` prevents a late switch from racing the recording limit.
+
+- [SpeechSession.compose](../speech/src/main/kotlin/app/sesle/speech/SpeechSession.kt) consumes a file transcript or the final committed Live segments. [Compose.kt](../speech/src/main/kotlin/app/sesle/speech/Compose.kt) sends a separate writing prompt and a JSON user message containing the speech and, for revisions, the current versions. This runs independently of Smart editing and bypasses ordinary editing rules, local phrase expansion and journal updates.
+- Groq and OpenAI use their chat adapters. Worker connections use Groq for writing, including after ElevenLabs transcription. Gemini uses a separate response schema. The bounded parser accepts one or two distinct language versions of up to 8,192 UTF-16 units each. Incomplete, refused or malformed responses fail without exposing spoken instructions as a draft.
+- [WritingDraft](../app/src/main/java/app/sesle/DraftReview.kt) holds the current pair, selected language and one prior pair for local Undo. Only the current pair accompanies a revision. The provider model, Worker origin when applicable and stored credential identity must still match. Drafts stay out of saved activity state.
+- The shared preview requires an explicit action to copy, save or insert. The bubble rechecks the original editor, input session and collapsed cursor before insertion. Moving the cursor can leave Copy available. A new input connection clears the preview. A note insertion checks the original editor and draft.
+
+## Note editor
+
+New notes, existing notes and **Save as note** use the same editor. [NoteVoice](../app/src/main/java/app/sesle/NoteVoice.kt) keeps its microphone controls above the scrollable note. Moving to the background or rotating the device cancels a pending recording. Rotation preserves the draft and selection in memory. The editor ignores callbacks from cancelled recordings and closed dialogs. **Dictate note** uses the configured online speech route and microphone permission without the Accessibility service. The draft and selection remain local. Only the new audio and its optional Smart editing request enter the speech pipeline.
+
+[NoteInsertion](../app/src/main/java/app/sesle/NoteInsertion.kt) captures the field, draft and selection before recording. **Stop and insert** inserts at the original cursor or replaces the selected range. If the field or draft changed in the meantime, the insertion is rejected. Each recording can update the same draft. Cancellation preserves it. The editor writes the note only on **Save**. Completed ordinary note dictations respect the aggregate counting preference and skip History, independently of whether the user saves the note.
 
 ## Local persistence and upgrades
 
@@ -37,11 +52,19 @@ Android grants Accessibility access to a component. After an upgrade from 0.5.x,
 
 ## Optional document sync
 
-The Android Storage Access Framework grants persistent read and write access to one selected document. [DocumentSync](../app/src/main/java/app/sesle/DocumentSync.kt) needs no broad storage permission or Drive API token. Only saved notes, dictionary entries and snippets enter the encrypted document. The separate plaintext JSON transfer excludes notes.
+The Android Storage Access Framework grants persistent read and write access to one selected document. [DocumentSync](../app/src/main/java/app/sesle/DocumentSync.kt) needs no broad storage permission or Drive API token. The encrypted document contains saved notes, dictionary entries, snippets and sync metadata. The separate plaintext JSON transfer excludes notes.
 
 [SyncCipher](../app/src/main/java/app/sesle/SyncCipher.kt) uses AES-256-GCM and authenticates the versioned header. Each write generates a fresh 16-byte salt and 12-byte nonce. PBKDF2-HMAC-SHA256 derives the key using 600,000 iterations. The device stores the document reference, password and last shared snapshot inside the Keystore-protected local store.
 
-A manual sync merges the current device and document against the last shared snapshot. Divergent note edits preserve both texts. A deletion propagates when the other version is unchanged. Conflicting phrase names block the write. The client checks the remote file again before replacement and verifies the written bytes before advancing the local snapshot. A provider may delay cloud visibility and cannot guarantee an atomic cross-device transaction. [Sync sequentially and keep separate backups](features.md#sync-between-two-android-devices).
+Version 2 changes the payload inside the existing encrypted envelope. [SyncRevision](../app/src/main/java/app/sesle/SyncRevision.kt) tracks a generation number and random revision IDs. The file keeps up to 512 recent revisions and 4,096 deletion markers. A note marker uses its ID. A phrase marker uses a fingerprint. Neither stores deleted text.
+
+- A linked device must recognize the last shared revision in the file’s history. An earlier snapshot, a divergent branch or insufficient history stops the merge. Every previously shared entry missing from the file needs a matching deletion marker newer than the shared revision.
+- A device with a version 1 link requires all entries in its last snapshot to remain present and unchanged in the file. The next successful sync upgrades a legacy file. A new link merges without a prior snapshot. Older clients cannot read version 2.
+- [SyncLibrary](../app/src/main/java/app/sesle/SyncLibrary.kt) merges the current device and document against the last shared snapshot. Divergent note edits preserve both texts. A deletion propagates when the other version is unchanged. Conflicting phrase names block the write.
+
+Before applying changes to a linked library the client saves a fingerprint of its current local entries in encrypted device storage. If a write is interrupted and the user edits the local copy, the next retry stops when both copies have diverged. A successful sync clears this fingerprint.
+
+The client checks the remote file again before replacement and verifies the written bytes before advancing the local snapshot. These checks cannot make a file provider’s writes atomic across devices. Cloud visibility can lag. [Sync sequentially, keep separate backups and preserve conflicting copies](features.md#sync-between-two-android-devices).
 
 ## Extending the project
 

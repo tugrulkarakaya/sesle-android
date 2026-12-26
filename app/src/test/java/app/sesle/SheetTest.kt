@@ -145,6 +145,10 @@ class SheetTest {
             checkForm(R.string.verify)
             home.fileSync.unlock(android.net.Uri.parse("content://example.org/file"), true)
             checkForm(R.string.sync_now)
+            home.fileSync.unlock(android.net.Uri.parse("content://example.org/file"), false)
+            checkForm(R.string.sync_now)
+            home.fileSync.show(SyncStatus(10L, 1, 1, 0, legacy = true))
+            checkForm(R.string.sync_disconnect)
         } finally {
             controller.pause().stop().destroy()
         }

@@ -22,4 +22,6 @@
     <string name="sync_no_file">Nenhum arquivo vinculado</string>
     <string name="sync_saved">Sincronização concluída com o arquivo selecionado.</string>
     <string name="sync_no_access">A permissão de acesso foi perdida. Desvincule o arquivo e abra-o novamente.</string>
+    <string name="sync_stale">Sincronização interrompida. O arquivo pode ser antigo ou ter outro histórico. Nenhum dado foi sobrescrito. Restaure a versão mais recente e tente de novo ou desvincule o arquivo e crie outro neste dispositivo.</string>
+    <string name="sync_upgrade">Atualize o Sesle em todos os dispositivos antes de sincronizar. Versões anteriores não abrem arquivos novos ou atualizados.</string>
 </resources>

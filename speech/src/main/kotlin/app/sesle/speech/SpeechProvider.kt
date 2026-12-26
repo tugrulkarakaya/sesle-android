@@ -21,6 +21,7 @@ internal interface SpeechProvider {
     fun verify()
     fun transcribe(wav: ByteArray, language: SpokenLanguage): String
     fun revise(raw: String, instructions: String): String
+    fun draft(input: String, instructions: String): String = revise(input, instructions)
 }
 
 internal fun SpeechProvider.dictate(

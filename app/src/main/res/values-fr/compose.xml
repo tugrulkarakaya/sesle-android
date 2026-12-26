@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Rédiger</string>
+    <string name="compose_revise">Réviser</string>
+    <string name="compose_stop">Arrêter et relire</string>
+    <string name="compose_working">Rédaction…</string>
+    <string name="compose_title">Brouillon</string>
+    <string name="compose_switched">Rédaction avec %1$s. Arrête pour relire.</string>
+    <string name="compose_provider">%1$s rédige le texte et reçoit la version actuelle pour chaque révision.</string>
+    <string name="compose_hint">Précise le message, le destinataire et le ton souhaité.</string>
+    <string name="compose_example">« Reportons la réunion à vendredi. Écris un mot à mon équipe en français et en anglais. »</string>
+    <string name="compose_bubble">Dans les autres applis, touche la bulle puis ✦ avant d’arrêter.</string>
+    <string name="compose_new">Nouveau brouillon</string>
+    <string name="compose_start">Commencer la rédaction</string>
+    <string name="compose_revising">Révision du texte</string>
+    <string name="compose_both">Les deux versions sont mises à jour, sauf indication contraire.</string>
+    <string name="compose_route_changed">Ta connexion a changé. Crée un nouveau brouillon.</string>
+    <string name="compose_undo">Annuler la dernière révision</string>
+    <string name="compose_copy_both">Copier les deux</string>
+    <string name="compose_insert">Insérer</string>
+    <string name="compose_note">Décris ton message. Relis le brouillon avant de l’ajouter à la note.</string>
+    <string name="compose_scope">Rédiger envoie ta demande au modèle même si la correction intelligente est désactivée. Les brouillons restent hors de l’historique.</string>
+</resources>

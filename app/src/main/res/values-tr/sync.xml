@@ -22,4 +22,6 @@
     <string name="sync_no_file">Bağlı dosya yok</string>
     <string name="sync_saved">Seçilen dosyayla eşitlendi.</string>
     <string name="sync_no_access">Dosyaya erişim izni kayboldu. Bağlantıyı kesip dosyayı yeniden aç.</string>
+    <string name="sync_stale">Eşitleme durdu. Dosya eski olabilir veya başka bir sürümden gelmiş olabilir. Hiçbir verinin üzerine yazılmadı. Dosyanın en güncel hâlini geri getirip tekrar dene ya da bağlantıyı kesip bu cihazda yeni bir dosya oluştur.</string>
+    <string name="sync_upgrade">Eşitlemeden önce tüm cihazlarda Sesle’yi güncelle. Eski sürümler yeni ve güncellenmiş dosyaları açamaz.</string>
 </resources>

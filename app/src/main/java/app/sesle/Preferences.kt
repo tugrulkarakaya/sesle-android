@@ -62,6 +62,11 @@ class Preferences(context: Context) {
         set(value) { settings.edit().putString("model", value.name).apply() }
     val workerUrl get() = settings.getString("workerUrl", null)
     val hasKey get() = connected(model)
+
+    // Compare the connection locally without reading the credential. Replacing a key changes its IV.
+    internal val writingRoute get() = model.let { selected ->
+        Triple(selected, workerUrl.takeIf { selected.worker }, settings.getString(selected.provider.slot.iv, null))
+    }
     fun connected(choice: Model) = connected(choice.provider)
     fun connected(provider: Provider) = settings.contains(provider.slot.secret) &&
         (provider != Provider.WORKER || workerUrl != null)

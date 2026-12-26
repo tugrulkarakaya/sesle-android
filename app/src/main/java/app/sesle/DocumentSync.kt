@@ -5,14 +5,19 @@ import android.content.Intent
 import android.net.Uri
 import org.json.JSONObject
 
-internal data class SyncStatus(val time: Long, val notes: Int, val terms: Int, val snippets: Int)
-private data class Link(val uri: Uri, val password: String, val time: Long, val base: SyncLibrary) {
+internal data class SyncStatus(
+    val time: Long, val notes: Int, val terms: Int, val snippets: Int,
+    val legacy: Boolean = false
+)
+private data class Link(
+    val uri: Uri, val password: String, val time: Long, val base: SyncLibrary, val pending: String? = null
+) {
     fun encode() = JSONObject().put("uri", uri.toString()).put("password", password)
-        .put("time", time).put("base", base.encode()).toString()
+        .put("time", time).put("base", base.encode()).put("pending", pending).toString()
 
     fun status(): SyncStatus {
         val snippets = base.words.phrases.count { it.snippet }
-        return SyncStatus(time, base.notes.size, base.words.phrases.size - snippets, snippets)
+        return SyncStatus(time, base.notes.size, base.words.phrases.size - snippets, snippets, base.revision == null)
     }
 }
 
@@ -27,7 +32,7 @@ internal class DocumentSync(context: Context) {
     private fun link(): Link? {
         val doc = JSONObject(settings.read() ?: return null)
         return Link(Uri.parse(doc.getString("uri")), doc.getString("password"), doc.getLong("time"),
-            SyncLibrary.decode(doc.getJSONObject("base")))
+            SyncLibrary.decode(doc.getJSONObject("base")), doc.opt("pending") as String?)
     }
 
     fun status(): SyncStatus? = link()?.status()
@@ -64,12 +69,15 @@ internal class DocumentSync(context: Context) {
         }, write = { data ->
             requireNotNull(resolver.openOutputStream(link.uri, "wt")).use { it.write(data) }
         })
-        val merged = file.exchange(local, link.base, link.password, create)
+        val merged = file.exchange(local, link.base, link.password, create, link.pending) { fingerprint ->
+            // The first connection has no merge base to replay on failure.
+            if (link.time != 0L) settings.write(link.copy(pending = fingerprint).encode())
+        }
         // All phrase mutations and sync operations share PhraseStore.worker. Notes also check
         // their preflight snapshot so a concurrent edit in the app cannot silently be overwritten.
         journal.replaceNotes(local.notes, merged.notes)
         if (local.words != merged.words) phrases.replace(local.words, merged.words)
-        val updated = link.copy(base = merged, time = System.currentTimeMillis())
+        val updated = link.copy(base = merged, time = System.currentTimeMillis(), pending = null)
         settings.write(updated.encode())
         return updated.status()
     }

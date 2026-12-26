@@ -7,7 +7,10 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ScrollView
 import android.widget.TextView
+import app.sesle.speech.Draft
+import app.sesle.speech.DraftPair
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,8 +148,16 @@ class OverlayBarTest {
         val states = listOf(
             OverlayBar(context, false).apply { idle {} },
             OverlayBar(context, false).apply {
-                recording({}, {})
+                recording({}, {}, {}, null)
                 for (level in listOf(.02f, .5f, .07f, .35f, .95f, .44f, .2f, .04f)) sample(14, level)
+            },
+            OverlayBar(context, false).apply {
+                recording({}, {}, null, R.string.compose_mode)
+                for (level in listOf(.2f, .6f, .8f, .35f, .5f, .2f, .4f, .07f)) sample(15, level)
+            },
+            OverlayBar(context, false).apply {
+                recording({}, {}, null, R.string.compose_revise)
+                for (level in listOf(.24f, .45f, .91f, .36f, .7f, .45f, .15f, .4f)) sample(3, level)
             },
             OverlayBar(context, false).apply { busy("Transcribing…") {} },
             OverlayBar(context, false).apply { busy("Editing…") {} },
@@ -168,5 +179,61 @@ class OverlayBarTest {
         val file = File("build/test-screens/overlay.png")
         file.parentFile?.mkdirs()
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun composingIsOneWayAndOnlyAvailableInExpandedTapRecording() {
+        for (onLeft in listOf(true, false)) {
+            var selected = false
+            val held = OverlayBar(context, onLeft).apply {
+                val button = idle(compact = true, dot = true) {}
+                assertNull(find("Compose"))
+                holding(button)
+                fit()
+            }
+            assertNull(held.find("Compose"))
+            val tap = OverlayBar(context, onLeft).apply {
+                recording({}, {}, { selected = true }, null)
+                fit()
+            }
+            val spark = tap.find("Compose")!!
+            assertEquals(context.dp(48), spark.width)
+            assertEquals(context.dp(48), spark.height)
+            assertTrue(spark.performClick())
+            assertTrue(selected)
+            val composing = OverlayBar(context, onLeft).apply {
+                recording({}, {}, null, R.string.compose_mode)
+                fit()
+            }
+            assertNull(composing.find("Stop and insert"))
+            assertNotNull(composing.find("Stop and review"))
+            assertTrue(composing.find("Compose")!!.isSelected)
+            assertFalse(composing.find("Compose")!!.isClickable)
+        }
+    }
+
+    @Test fun longDraftScrollsInsideTheAvailableSpaceEvenAfterWindowRemeasurement() {
+        val pair = DraftPair(Draft("en", "Can we move our meeting to Friday at noon?"),
+            Draft("es", "Second language. ".repeat(65)))
+        val draft = WritingDraft(context, pair)
+        val bar = OverlayBar(context, false).apply {
+            review(context.draftReview(draft, {}, {}, onInsert = {}, overlay = true))
+            boundReview(context.dp(308), context.dp(420))
+            fit()
+        }
+        assertEquals(context.dp(308), bar.width)
+        val scroll = bar.getChildAt(0) as ScrollView
+        val image = Bitmap.createBitmap(bar.width, bar.height, Bitmap.Config.ARGB_8888)
+        bar.draw(Canvas(image))
+        val file = File("build/test-screens/overlay-draft.png")
+        file.parentFile?.mkdirs()
+        file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bar.find("Spanish")!!.performClick()
+        bar.fit()
+        assertEquals(context.dp(420), bar.height)
+        assertTrue(scroll.canScrollVertically(1))
+        bar.boundReview(context.dp(308), context.dp(140))
+        bar.fit()
+        assertEquals(context.dp(140), bar.height)
+        assertTrue(scroll.canScrollVertically(1))
     }
 }

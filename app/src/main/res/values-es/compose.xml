@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Redactar</string>
+    <string name="compose_revise">Revisar</string>
+    <string name="compose_stop">Detener y revisar</string>
+    <string name="compose_working">Redactando…</string>
+    <string name="compose_title">Borrador</string>
+    <string name="compose_switched">Redactar con %1$s. Detén la grabación para revisar.</string>
+    <string name="compose_provider">%1$s redacta el texto y recibe la versión actual para cada revisión.</string>
+    <string name="compose_hint">Explica qué quieres escribir, para quién y con qué tono.</string>
+    <string name="compose_example">«Pasemos la reunión al viernes. Escribe un mensaje breve al equipo en español e inglés».</string>
+    <string name="compose_bubble">En otras apps, toca la burbuja y después ✦ antes de detener la grabación.</string>
+    <string name="compose_new">Nuevo borrador</string>
+    <string name="compose_start">Empezar a redactar</string>
+    <string name="compose_revising">Revisando borrador</string>
+    <string name="compose_both">Se actualizan ambas versiones salvo que indiques lo contrario.</string>
+    <string name="compose_route_changed">La conexión cambió. Inicia un nuevo borrador.</string>
+    <string name="compose_undo">Deshacer la última revisión</string>
+    <string name="compose_copy_both">Copiar ambos</string>
+    <string name="compose_insert">Insertar</string>
+    <string name="compose_note">Describe qué quieres escribir. Revisa el borrador antes de añadirlo a la nota.</string>
+    <string name="compose_scope">Redactar envía tu petición al modelo aunque la edición inteligente esté desactivada. Los borradores no se guardan en el historial.</string>
+</resources>

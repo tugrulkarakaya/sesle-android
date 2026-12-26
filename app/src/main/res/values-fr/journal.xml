@@ -5,6 +5,9 @@
     <string name="journal_history">Historique</string>
     <string name="journal_new">Nouvelle note</string>
     <string name="journal_edit">Modifier la note</string>
+    <string name="journal_dictate">Dicter la note</string>
+    <string name="journal_insert">Insérer le texte</string>
+    <string name="journal_changed">Ta note a changé. Vérifie le texte avant de l’insérer.</string>
     <string name="journal_write">Écris une note…</string>
     <string name="journal_pin">Épingler en haut</string>
     <string name="journal_pinned">Épinglée · %1$s</string>

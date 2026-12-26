@@ -5,6 +5,9 @@
     <string name="journal_history">Verlauf</string>
     <string name="journal_new">Neue Notiz</string>
     <string name="journal_edit">Notiz bearbeiten</string>
+    <string name="journal_dictate">Notiz diktieren</string>
+    <string name="journal_insert">Text einfügen</string>
+    <string name="journal_changed">Deine Notiz hat sich geändert. Prüfe den Text vor dem Einfügen.</string>
     <string name="journal_write">Notiz schreiben…</string>
     <string name="journal_pin">Oben anheften</string>
     <string name="journal_pinned">Angeheftet · %1$s</string>

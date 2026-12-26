@@ -1,4 +1,4 @@
-# Sesle 0.6.1 · Android device testing
+# Sesle 0.7.1 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
@@ -19,6 +19,7 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 2. In **Settings → Snippets → Add snippet**, set the spoken phrase to `my sample signature`. Put `Alex Example` and `Test team` on separate lines. Try leaving before saving, keep the changes when prompted, then save. Enter the phrase in **Test locally** and check the line break.
 3. In **Snippets → Import or export → Export JSON**, choose a private location. This file is **plain text**. Check that it contains only dictionary entries and snippets, without keys, notes, history or stats.
 4. Delete only the sample snippet. Use **Import entries** to open the file. With just the two sample entries, expect one new entry and one duplicate skipped. Confirm, retest the snippet and remove the test file from storage.
+5. With a Turkish keyboard, save two snippets with different outputs. Use `sign here` for the first trigger. For the second, replace the lowercase `i` with its dotless counterpart. Check that search and **Test locally** distinguish them. With both triggers saved and the spoken language set to automatic, `SIGN HERE` should remain unchanged. Select Turkish as the spoken language and verify that the same text expands to the second snippet. Repeat after exporting and importing both entries on a clean test profile.
 
 ## Connect and record
 
@@ -41,11 +42,23 @@ Repeat these with Smart editing on and off. Model wording can vary. Review the m
 
 For mixed-language dictation, switch between English and Turkish in one recording with **Auto** selected. Check for accidental translation or missing words. The provider receives what you say. Sesle applies your saved dictionary and snippets locally.
 
+## Dictate in a Sesle note
+
+Use your existing online provider and microphone permission. Leave the Accessibility service off. On a test profile, enable History and note the latest entry and **Dictation stats** totals before starting.
+
+1. Open **Library → Notes → New note**. Type `First. Last.` and put the cursor between the sentences. Tap **Dictate note**, say “Middle”, then tap **Stop and insert**. Check that both original sentences survive in order with the new word between them.
+2. Select the inserted text, including any punctuation it added. Dictate “Center” and stop. Only the selection should change. Move the cursor to the end and append two more short recordings. Check that each appears once.
+3. Select some text, start another recording and tap **Cancel**. The draft should be unchanged. Tap **Save** and reopen the note. Dictate an edit, discard it and check that the saved version survives.
+4. Open a Dictate or History result, choose **Save as note**, and add a sentence by voice. Check that the original result stays intact. Repeat with **Smart editing** off. Only the new recording should be processed.
+5. Check that the editor added no new **History** rows. Completed recordings should increase totals when counting is on. Try **Pause counting** and repeat once. Restore the previous setting.
+
+After enabling the bubble below, return to Sesle. Check the note editor, search boxes and key form with the keyboard open. The floating bubble should stay hidden throughout Sesle. Confirm that the editor’s own microphone and **Save** are reachable at large font sizes.
+
 ## Dictate in another app
 
 1. Open **Settings → Dictation bubble → Enable bubble**. Read the disclosure and try **Not now**. Confirm that Dictate still works. To test insertion, reopen the disclosure, select **Agree and open settings**, then enable **Sesle dictation bubble** under Android Accessibility. Look under **Installed apps** on some devices. Review [Android’s restricted settings guidance](https://support.google.com/android/answer/12623953?hl=en) if blocked. Grant access only to an installation you trust.
 2. Open **Settings → Dictation bubble → Bubble appearance**. Preview all four sizes, adjust opacity and enable **Shrink when idle**. Try the dot and instant search-field options. **Save** should return to Dictation bubble.
-3. Open an empty draft in a notes app. Tap a text field and drag the idle bubble to either edge. After three seconds, tap the smaller bubble, wait for the timer, speak and tap the square. Leave the cursor in place. Expect one insertion. Sesle should never send a message.
+3. Open an empty draft in another notes app. Tap a text field and drag the idle bubble to either edge. After three seconds, tap the smaller bubble, wait for the timer, speak and tap the square. Leave the cursor in place. Expect one insertion. Sesle should never send a message.
 4. In **Settings → Writing styles**, set the styles below. With Smart editing enabled, say “Okay see you tomorrow” in a draft in each app. Compare capitalization and punctuation. Webmail uses the browser’s group.
 
 | App | Group and style | Example |
@@ -66,6 +79,18 @@ Use **Settings → Dictation bubble → Bubble controls** for the following chec
 - Check that the bubble stays hidden inside Sesle, on the lock screen and in password, phone and numeric fields. Some financial apps are blocked. Coverage is limited and banking websites are not detected. Never test with sensitive data.
 - Move the cursor or change fields while a result is pending. Check that text is never inserted at the new destination automatically. If **Copy** appears, verify the target before pasting manually.
 
+## Compose and revise
+
+Use fictional details. Record your latest History entry and stats first. With Smart editing off, Compose still sends the transcript to the editor. A Worker needs `GROQ_KEY` even when ElevenLabs or Workers AI handles speech.
+
+1. On **Dictate**, select **Compose** above the mic. Tap the mic and say “Tell Alex I might be ten minutes late on Friday. Make it friendly. Also in Spanish.” Stop and check for English and Spanish drafts. Both should preserve the delay, day and uncertainty. The writing directions should be absent.
+2. Select Spanish and use **Copy**. Paste into a test field and confirm that only Spanish appears. Try **Copy both** and check for one blank line between versions. **Save as note** should open the selected language. Close the note without saving.
+3. Tap **Revise** and say “Change Friday to Monday and make it shorter.” Check both languages. Try **Undo last revision** offline and confirm the earlier pair returns. Reconnect, start a revision and cancel. The previous text should remain available. **New draft** should start without earlier instructions or versions.
+4. In a note, select one word between two sentences. Tap **✦ → Start composing**, describe a replacement and stop. Check that closing the preview changes nothing. Repeat and tap **Insert**. Only the selected range should change. Save and reopen the note.
+5. Open a blank field in another app. Tap the bubble, tap **✦** once while recording, speak and stop. The field should remain empty until you choose **Insert**. Check that only the selected language appears once and that nothing is sent. Repeat, move the cursor in a populated field and confirm insertion becomes unavailable. Switching fields must clear the preview.
+6. Check that Compose and Revise added no History rows or stats. Ask for the literal phrase “my sample signature” and check that the local snippet did not expand. Change the model under **Settings → Provider and model** and verify you cannot revise the previous draft through the new connection.
+7. Switch back to **Dictate** and restore Smart editing. Repeat the normal bubble tap and hold tests. Ordinary dictation should still work without selecting a mode on the idle bubble.
+
 ## Library and retention
 
 1. Open **Library → Notes → New note**. Write a short note, choose **Pin to top**, save and find it by searching. On Dictate, use **Save as note** on a result. Check that both notes appear.
@@ -75,10 +100,14 @@ Use **Settings → Dictation bubble → Bubble controls** for the following chec
 
 ## Encrypted file sync
 
-1. On a test device, create a sample note, term and snippet. Go to **Settings → File sync → Create encrypted file**. Choose a new writable document accessible to both devices. Use a unique password of at least 12 characters.
+1. Update both devices to 0.7.1 or later. On the first device, create a sample note, term and snippet. Go to **Settings → File sync → Create encrypted file**. Choose a new writable document accessible to both devices. Use a unique password of at least 12 characters.
 2. After upload, select **Open existing file** on the second device. Choose the same document. Check that a wrong password fails, then use the correct password. The note, term and snippet should appear. Credentials, history and counters should stay local.
 3. Edit the note on the second device and tap **Sync now**. Wait for the file provider to finish uploading before syncing on the first device. Check the edit. Sync one device at a time.
-4. Choose **Disconnect file** and check that the local notes and document remain. See [sync conflicts and deletions](features.md#sync-between-two-android-devices) before testing conflicting edits.
+4. Pin the note and add another entry. Sync both devices in turn. Delete the extra entry and sync again. Check that the deletion travels to the other device and the pin remains.
+5. With a test provider that supports version history, preserve the latest file and present an earlier copy at the same location. On a linked device, expect sync to stop without changing local data or overwriting the older file. Restore the latest version and retry. See [recovery steps](features.md#sync-between-two-android-devices) if the file cannot be verified.
+6. Choose **Disconnect file** and check that the local notes and document remain.
+
+**Upgrade test.** Start with an existing version 1 link and update all devices before syncing. With the previously shared entries unchanged in the document, check that sync upgrades the file and a new device can merge with it. Repeat on a separate test link missing a previously shared entry. Expect sync to stop without applying the unexplained deletion. Older clients cannot read version 2.
 
 ## Cancellation, limits and cleanup
 

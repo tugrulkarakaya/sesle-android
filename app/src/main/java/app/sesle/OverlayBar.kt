@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -127,8 +128,13 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
         put(if (onLeft) close else primary, 48, 48)
     }
 
-    fun recording(onStop: () -> Unit, cancel: () -> Unit) {
-        val stop = context.icon(R.drawable.stop, ink, context.getString(R.string.overlay_stop)).apply {
+    fun recording(onStop: () -> Unit, cancel: () -> Unit) =
+        recording(onStop, cancel, onCompose = null, mode = null)
+
+    /** A selected mode is a status, never a toggle back to automatic insertion. */
+    fun recording(onStop: () -> Unit, cancel: () -> Unit, onCompose: (() -> Unit)?, mode: Int?) {
+        val stopLabel = if (mode == null) R.string.overlay_stop else R.string.compose_stop
+        val stop = context.icon(R.drawable.stop, ink, context.getString(stopLabel)).apply {
             pad(10)
             background = context.speechButton()
             press(24, onStop)
@@ -142,11 +148,70 @@ internal class OverlayBar(context: Context, private val onLeft: Boolean) : Linea
         }
         clock = time
         level = wave
+        val spark = onCompose?.let { select ->
+            context.icon(R.drawable.spark, coral, context.getString(R.string.compose_mode)).apply {
+                background = android.graphics.drawable.InsetDrawable(context.shape(0x1FFFFFFF, 20), context.dp(4))
+                pad(12)
+                press(24, select)
+            }
+        }
         controls(stop, context.row().apply {
-            pad(8, 0)
-            put(wave, 32, 26)
-            put(time, WRAP, WRAP, 1f, left = 10)
+            pad(if (spark != null) 4 else 8, 0)
+            if (spark != null && !onLeft) put(spark, 48, 48)
+            if (mode == null) {
+                put(wave, if (spark == null) 32 else 24, 26)
+                put(time, WRAP, WRAP, 1f, left = 8)
+            } else {
+                put(wave, 24, 26)
+                put(context.column().apply {
+                    gravity = Gravity.CENTER
+                    put(context.label(context.getString(mode), 13, coral, true).apply {
+                        isSelected = true
+                        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    }, WRAP)
+                    put(time, WRAP, top = 1)
+                }, WRAP, WRAP, 1f, left = 8)
+                put(context.icon(R.drawable.spark, coral), 22, 22, left = 8)
+            }
+            if (spark != null && onLeft) put(spark, 48, 48)
         }, cancel)
+    }
+
+    private var reviewHeight = 0
+    private var reviewWidth = 0
+    val isReview get() = reviewWidth > 0
+
+    fun review(content: View) {
+        reviewWidth = context.dp(340)
+        reviewHeight = context.dp(420)
+        background = context.shape(white, 24, rule)
+        clipToOutline = true
+        pad(1)
+        put(ScrollView(context).apply {
+            accessibilityPaneTitle = context.getString(R.string.compose_title)
+            isSaveEnabled = false
+            addView(content, FILL, WRAP)
+        })
+    }
+
+    /** WindowManager measures again on attach, so the IME limit must survive the first layout. */
+    fun boundReview(width: Int, height: Int) {
+        val w = width.coerceIn(1, context.dp(340))
+        val h = height.coerceIn(1, context.dp(420))
+        if (reviewWidth == w && reviewHeight == h) return
+        reviewWidth = w
+        reviewHeight = h
+        requestLayout()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (!isReview) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        fun limit(value: Int, parent: Int) = if (MeasureSpec.getMode(parent) == MeasureSpec.UNSPECIFIED) value
+            else minOf(value, MeasureSpec.getSize(parent))
+        super.onMeasure(MeasureSpec.makeMeasureSpec(limit(reviewWidth, widthMeasureSpec), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(limit(reviewHeight, heightMeasureSpec), MeasureSpec.AT_MOST))
     }
 
     /** Keep the pressed child attached to prevent a synthetic ACTION_CANCEL during a hold. */

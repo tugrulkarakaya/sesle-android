@@ -5,6 +5,9 @@
     <string name="journal_history">Geçmiş</string>
     <string name="journal_new">Yeni not</string>
     <string name="journal_edit">Notu düzenle</string>
+    <string name="journal_dictate">Sesle yaz</string>
+    <string name="journal_insert">Metni ekle</string>
+    <string name="journal_changed">Notun değişti. Eklemeden önce metni gözden geçir.</string>
     <string name="journal_write">Notunu yaz…</string>
     <string name="journal_pin">Başa sabitle</string>
     <string name="journal_pinned">Sabit · %1$s</string>

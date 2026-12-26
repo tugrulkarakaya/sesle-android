@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Compose</string>
+    <string name="compose_revise">Revise</string>
+    <string name="compose_stop">Stop and review</string>
+    <string name="compose_working">Writing…</string>
+    <string name="compose_title">Draft</string>
+    <string name="compose_switched">Compose with %1$s. Stop to review.</string>
+    <string name="compose_provider">%1$s writes the draft and receives the current version for revisions.</string>
+    <string name="compose_hint">Say what to write, who it’s for and how it should sound.</string>
+    <string name="compose_example">“Move our meeting to Friday. Write a short message to my team in English and Spanish.”</string>
+    <string name="compose_bubble">In other apps, tap the bubble, then ✦ before you stop.</string>
+    <string name="compose_new">New draft</string>
+    <string name="compose_start">Start composing</string>
+    <string name="compose_revising">Revising draft</string>
+    <string name="compose_both">Revisions update both languages unless you ask otherwise.</string>
+    <string name="compose_route_changed">Your connection changed. Start a new draft.</string>
+    <string name="compose_undo">Undo last revision</string>
+    <string name="compose_copy_both">Copy both</string>
+    <string name="compose_insert">Insert</string>
+    <string name="compose_note">Describe what to write. Review the draft before adding it to the note.</string>
+    <string name="compose_scope">Compose sends your spoken request to the writing model even when Smart editing is off. Drafts stay out of History.</string>
+</resources>

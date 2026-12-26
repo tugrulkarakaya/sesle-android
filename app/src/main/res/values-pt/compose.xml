@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Redigir</string>
+    <string name="compose_revise">Revisar</string>
+    <string name="compose_stop">Parar e revisar</string>
+    <string name="compose_working">Redigindo…</string>
+    <string name="compose_title">Rascunho</string>
+    <string name="compose_switched">Redigir com %1$s. Pare para revisar.</string>
+    <string name="compose_provider">%1$s redige o texto e recebe a versão atual a cada revisão.</string>
+    <string name="compose_hint">Diga o que escrever, para quem e em qual tom.</string>
+    <string name="compose_example">“Vamos mudar a reunião para sexta. Escreva uma mensagem curta à equipe em português e inglês.”</string>
+    <string name="compose_bubble">Em outros apps, toque no balão e depois em ✦ antes de parar.</string>
+    <string name="compose_new">Novo rascunho</string>
+    <string name="compose_start">Começar a redigir</string>
+    <string name="compose_revising">Revisando rascunho</string>
+    <string name="compose_both">As duas versões serão atualizadas, a menos que você peça o contrário.</string>
+    <string name="compose_route_changed">A conexão mudou. Comece um novo rascunho.</string>
+    <string name="compose_undo">Desfazer a última revisão</string>
+    <string name="compose_copy_both">Copiar ambos</string>
+    <string name="compose_insert">Inserir</string>
+    <string name="compose_note">Descreva o texto que deseja escrever. Revise o rascunho antes de inserir na nota.</string>
+    <string name="compose_scope">Redigir envia seu pedido ao modelo mesmo com a edição inteligente desativada. Os rascunhos ficam fora do histórico.</string>
+</resources>

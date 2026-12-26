@@ -2,7 +2,7 @@ package app.sesle
 
 import org.json.JSONArray
 
-private val uuidPattern = Regex("[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
+internal val uuidPattern = Regex("[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
 
 internal fun checkNotes(items: List<JournalItem>) {
     if (items.size > MAX_NOTES) throw NotebookFull()

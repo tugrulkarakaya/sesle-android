@@ -12,6 +12,17 @@ class JournalTest {
         assertTrue(first.notes.isEmpty())
     }
 
+    @Test fun noteSpeechOnlyCountsWhenEnabledAndNeverAddsDraftTextToHistory() {
+        val previous = JournalState().record("From the home screen", 4, 100)
+        val next = previous.record("Private draft", 5, 105, saveTranscript = false)
+        assertEquals(previous.history, next.history)
+        assertEquals(previous.words + 2, next.words)
+        assertEquals(previous.seconds + 5, next.seconds)
+        assertFalse(next.encode().contains("Private draft"))
+        val paused = next.copy(countEnabled = false)
+        assertEquals(paused, paused.record("One more sentence", 10, 115, saveTranscript = false))
+    }
+
     @Test fun legacyOffSettingStaysOffEvenAfterRecordingAndRestart() {
         val saved = """{"version":1,"notes":[],"history":[],"keep":false,"count":true,"words":0,"seconds":0}"""
         val first = JournalState.decode(saved).record("Friday check-in at noon!", 2, 123)

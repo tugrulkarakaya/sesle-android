@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/sesle.svg" width="80" height="80" alt="Sesle speech bubble"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.6.1 · MIT</p>
+<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.7.1 · MIT</p>
 <p align="center"><a href="docs/features.md">Features</a> · <a href="docs/testing.md">Phone test guide</a> · <a href="PRIVACY.md">Privacy</a> · <a href="docs/architecture.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
-Speak into the floating microphone in a chat, email or note. Sesle tries to insert the finished text at your cursor. You decide when to send. You can also record in **Dictate**, compare the edited and original text, and save the version you want.
+Dictate into a chat or email with the floating microphone, or use the built-in microphone to write a note in Sesle. **Dictate** keeps your wording and lets you compare the edited and original text. **Compose** turns spoken directions into a draft in one or two languages.
 
 **Try a demo** works offline without a key or microphone. Real dictation uses your internet connection and a provider account. Sesle requires no separate account or subscription. Provider usage may cost money.
 
@@ -17,17 +17,44 @@ Speak into the floating microphone in a chat, email or note. Sesle tries to inse
 2. Tap **Microphone** and allow recording. Tap the coral microphone, wait for **Listening**, then speak. Tap the square to finish. Sesle warns after four minutes and stops at five.
 3. If the text changed, switch between **Edited** and **Original**. Review names, numbers and negations. **Copy**, the note button and Share use the version on screen.
 
-**Before recording private material**, check [what each provider receives](PRIVACY.md). New installations save recent transcripts on the device by default. To opt out, open **Library → History → Manage history → Turn off and clear**.
+**Before recording private material**, check [what each provider receives](PRIVACY.md). New installations keep recent ordinary dictations from the home screen and bubble on the device by default. To opt out, open **Library → History → Manage history → Turn off and clear**.
+
+## Compose a message by voice
+
+| Give directions | Review a draft | Compose from the bubble |
+|---|---|---|
+| <img src="docs/compose-ready.png" width="238" alt="Compose selected above the microphone"/> | <img src="docs/compose-result.png" width="238" alt="Language tabs, Copy, Save as note and Revise"/> | <img src="docs/overlay-draft.png" width="238" alt="Explicit insertion in another app"/> |
+
+On the **Dictate** tab, choose **Compose** above the microphone. Tap the mic, wait for the timer, describe the message and tap the square to review it. Try saying “Tell my team I might be ten minutes late. Keep it friendly. Write it in English and Spanish.”
+
+- Choose a language to **Copy** or **Save as note**. **Copy both** puts the two versions on the clipboard with a blank line between them.
+- Tap **Revise** and say “Make it shorter.” This updates both versions by default. **Undo last revision** restores the previous pair locally. **New draft** starts a separate request.
+- In a note, tap **✦ → Start composing**. In another app, tap the bubble to start recording, then tap **✦** once before stopping. Review the draft and tap **Insert** to use the selected version. Sesle never presses Send.
+
+Compose uses the [online editor](#providers-and-costs) even when Smart editing is off. Revisions send the current draft versions with the new instructions. Compose skips History, stats, dictionary replacements and snippets. [Check how drafts are handled](PRIVACY.md#compose-and-revise) or read the [design notes](docs/compose-design.md).
+
+## Dictate a note
+
+| Place the cursor | Speak and stop | Review and save |
+|---|---|---|
+| <img src="docs/note-ready.png" width="238" alt="New note with the built-in microphone"/> | <img src="docs/note-recording.png" width="238" alt="Stop button beside the volume indicator and timer"/> | <img src="docs/note-result.png" width="238" alt="The words inserted into a draft before saving"/> |
+
+1. Open **Library → Notes → New note**, tap an existing note, or choose **Save as note** on a Dictate or History result.
+2. Place the cursor where you want to add text, or select words to replace. Tap **Dictate note**, speak, then tap **Stop and insert**. To leave the draft unchanged, tap **Cancel** during recording.
+3. Move to the end and repeat to append another thought. Review the draft and tap **Save** to keep it.
+
+This uses your existing online provider, microphone permission and Smart editing setting. Sesle sends the new speech for processing and keeps the existing draft out of the request. Dictating inside a note adds no separate History entry. Completed recordings count toward local stats when counting is on.
 
 ## Write in other apps
 
-Open **Settings → Dictation bubble → Enable bubble**. Read the disclosure. If you agree, choose **Agree and open settings**, then enable **Sesle dictation bubble** in Android Accessibility. This permission is optional for recording in Dictate.
+Open **Settings → Dictation bubble → Enable bubble**. Read the disclosure. If you agree, choose **Agree and open settings**, then enable **Sesle dictation bubble** in Android Accessibility. Dictate and the note editor work without Accessibility access. The bubble stays hidden in every Sesle field.
 
 Open a regular text field in another app with your keyboard visible. Try a draft first.
 
 | Gesture | Result |
 |---|---|
 | Tap, speak, then tap the square | Finish and insert at the original cursor. |
+| Tap to start, tap **✦** during recording, then tap the square | Review a Compose draft. Insertion requires a separate tap. |
 | Hold still until the timer starts, speak, then release | Finish without a second tap. Slide away while holding to cancel. |
 | Drag before recording | Move to either edge, pause for ten minutes or hide in this app. |
 
@@ -51,7 +78,11 @@ If Android blocks the service, see [restricted settings](https://support.google.
 
 ### Optional file sync
 
-Use **Settings → File sync** to share saved notes, dictionary entries and snippets between your devices. Create one encrypted file, then open the same file on the other device with the same password. Use **Sync now** on one device at a time and wait for uploads to finish. Deletions propagate too. Keep a separate backup. [Read the setup and conflict guide](docs/features.md#sync-between-two-android-devices).
+**Update all devices to 0.7.1 or later before syncing.** The next successful sync upgrades older files to version 2. Earlier apps cannot open the upgraded file.
+
+Use **Settings → File sync** to share saved notes, dictionary entries and snippets between your devices. Create one encrypted file, then open it on the other device with the same password. Use **Sync now** on one device at a time and wait for uploads to finish. Deletions propagate too. Keep a separate backup.
+
+If Sesle cannot verify the file against the last sync, preserve both copies. [Check the recovery steps](docs/features.md#sync-between-two-android-devices) before trying again.
 
 The separate JSON export contains only dictionary entries and snippets in **plain text**. Keep that file private.
 
@@ -59,7 +90,7 @@ The separate JSON export contains only dictionary entries and snippets in **plai
 
 Change models in **Settings → Provider and model**. Manage credentials in **Settings → API keys**. Direct connections need only the selected provider’s key.
 
-| Connection | Speech models | Smart editor | Setup |
+| Connection | Speech models | Smart editing and Compose | Setup |
 |---|---|---|---|
 | Groq | Whisper Large V3 Turbo or Large V3 | GPT-OSS 20B | [Groq key](https://console.groq.com/keys) |
 | OpenAI | GPT Transcribe or GPT-4o Mini Transcribe (legacy) | GPT-6 Luna | [OpenAI key](https://platform.openai.com/api-keys) |
@@ -68,15 +99,15 @@ Change models in **Settings → Provider and model**. Manage credentials in **Se
 
 Verification checks credentials without audio. Model access, quotas and billing depend on your account. API billing is separate from ChatGPT subscriptions. [OpenAI lists a retirement date for the legacy Mini model](https://developers.openai.com/api/docs/deprecations/). Use GPT Transcribe for new OpenAI connections.
 
-Standard models receive audio when you stop. Live streams while you speak. Cancelling cannot recall data already sent. Smart editing sends the transcript in a second request and may incur an additional charge. Sesle saves no audio files.
+Standard models receive audio when you stop. Live streams while you speak. Cancelling cannot recall data already sent. Smart editing, Compose and each spoken revision use a second request after transcription and may incur an additional charge. Sesle saves no audio files.
 
-## Upgrading from 0.5.x
+## Upgrading Sesle
 
 Install over the existing app using the same package and signing certificate. Uninstalling erases private app data, including keys and notes.
 
 - **Missing bubble?** The Accessibility service was renamed in 0.6.0. Android may require you to enable **Sesle dictation bubble** again through **Settings → Dictation bubble**.
 - **Missing history?** Updates preserve the saved setting. Version 0.5.1 could store the previous default of off even when only notes or counters were saved. Choose **Library → History → Enable history** to keep future results.
-- **Using an older Worker?** [Update it separately](docs/cloudflare.md#update-an-existing-worker) for longer recordings and the current language hints.
+- **Using an older Worker?** [Update it separately](docs/cloudflare.md#update-an-existing-worker) to fix failed Groq requests and Live connections. A successful connection check alone cannot verify these routes.
 
 ## Build and test
 

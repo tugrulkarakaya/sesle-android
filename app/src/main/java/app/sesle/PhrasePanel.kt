@@ -209,7 +209,7 @@ internal class PhrasePanel(private val home: MainActivity) {
             }
             put(searchField(getString(R.string.lex_trigger)) {
                 output.visibility = if (it.isBlank()) View.GONE else View.VISIBLE
-                output.text = book.expand(it.take(500))
+                output.text = book.expand(it.take(500), prefs.spokenLanguage)
             }, top = 12)
             put(output, top = 12)
         }

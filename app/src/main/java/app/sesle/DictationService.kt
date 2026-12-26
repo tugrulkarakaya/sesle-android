@@ -21,6 +21,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.EditorInfo
 import android.text.InputType
+import app.sesle.speech.DraftPair
 import app.sesle.speech.Transcript
 import kotlin.math.hypot
 
@@ -72,6 +73,10 @@ class DictationService : AccessibilityService(), Listener {
     private var start = -1
     private var end = -1
     private var original: Target? = null
+    private var writingTarget: Target? = null
+    private var draft: WritingDraft? = null
+    private var insertVisible = false
+    private var elapsed = 0
     private var imeTop = Int.MAX_VALUE
     private var windowId = -1
     private data class CopyResult(val text: String, val note: String?)
@@ -119,7 +124,8 @@ class DictationService : AccessibilityService(), Listener {
                 editor?.isSearchEditor() != attribute.isSearchEditor()
             editor = attribute.takeIf { allowedType(it.inputType) && !it.packageName.isNullOrBlank() &&
                 it.packageName != packageName && !policy.blocked(it.packageName) }
-            if (editor == null) clear()
+            // A new input connection invalidates a draft even when the app reuses its field ID.
+            if (editor == null || writingTarget != null) clear()
             start = attribute.initialSelStart
             end = attribute.initialSelEnd
             schedule()
@@ -128,12 +134,16 @@ class DictationService : AccessibilityService(), Listener {
         override fun onFinishInput() {
             editor = null
             epoch++
+            if (writingTarget != null) clear()
             schedule()
         }
 
         override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int,
             newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
-            if (start != newSelStart || end != newSelEnd) epoch++
+            if (start != newSelStart || end != newSelEnd) {
+                epoch++
+                if (draft != null) schedule()
+            }
             start = newSelStart
             end = newSelEnd
         }
@@ -184,6 +194,11 @@ class DictationService : AccessibilityService(), Listener {
         return Target(epoch, info.packageName, active.id, info.fieldId, start, end)
     }
 
+    // A cursor change keeps the draft available for copying, but canInsert also requires the
+    // original session and collapsed cursor. Moving back never re-enables insertion.
+    private fun Target.sameEditor(now: Target?) = now != null && packageName == now.packageName &&
+        window == now.window && field == now.field
+
     private fun refreshWindow() {
         if (instance !== this) return
         main.removeCallbacks(resumeAfterPause)
@@ -195,11 +210,19 @@ class DictationService : AccessibilityService(), Listener {
         }
         val now = target()
         if (press?.let { it.field != now } == true) return reset()
+        val writing = writingTarget
+        val review = draft
+        if (writing != null && (!writing.sameEditor(now) || review?.valid(this) == false)) return reset()
         when {
             dictation.phase != Phase.IDLE -> {
-                if (now != original) original = null
+                if (original?.sameEditor(now) == false) original = null
                 if (dictation.phase == Phase.RECORDING && now == null) reset()
                 else position()
+            }
+            writing != null && review != null -> {
+                val bar = bubble
+                if (bar == null || insertVisible != writing.canInsert(now)) showDraft(review)
+                else measureAndPosition(bar)
             }
             now == null -> remove()
             bubble == null -> result?.let(::showResult) ?: showIdle()
@@ -226,11 +249,26 @@ class DictationService : AccessibilityService(), Listener {
     }
 
     private fun begin() {
+        if (writingTarget != null || dictation.phase != Phase.IDLE) return
         val selected = target() ?: return reset()
         main.removeCallbacks(hideCopy)
         result = null
         original = selected
         dictation.start(selected.packageName)
+    }
+
+    private fun switchToCompose() {
+        val source = original ?: return reset()
+        // A racing stop or automatic limit must never fall back to inserting instructions.
+        original = null
+        if (!source.sameEditor(target()) || !dictation.switchToCompose()) return reset()
+        writingTarget = source
+        showRecording()
+        announceCompose()
+    }
+
+    private fun announceCompose() {
+        if (writingTarget != null) toast(getString(R.string.compose_switched, prefs.model.editProvider))
     }
 
     // TalkBack users can reposition the bubble without a drag gesture.
@@ -241,6 +279,8 @@ class DictationService : AccessibilityService(), Listener {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
             super.onInitializeAccessibilityNodeInfo(host, info)
             info.className = "android.widget.Button"
+            if (bubble?.isIdle == true) info.addAction(AccessibilityNodeInfo.AccessibilityAction(
+                R.id.overlay_compose, getString(R.string.compose_start)))
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(
                 R.id.bubble_pause_action, getString(R.string.bubble_pause)))
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(
@@ -255,6 +295,15 @@ class DictationService : AccessibilityService(), Listener {
 
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
             when (action) {
+                R.id.overlay_compose -> {
+                    if (host.parent !== bubble || bubble?.isIdle != true || press != null ||
+                        dictation.phase != Phase.IDLE) return false
+                    writingTarget = target() ?: return false
+                    original = null
+                    dictation.startCompose()
+                    announceCompose()
+                    return true
+                }
                 R.id.bubble_pause_action, R.id.bubble_hide_action -> {
                     val field = target() ?: return false
                     drop(if (action == R.id.bubble_pause_action) BubbleDrop.PAUSE else BubbleDrop.EXCLUDE, field)
@@ -428,6 +477,10 @@ class DictationService : AccessibilityService(), Listener {
         val metrics = wm.currentWindowMetrics
         val insets = metrics.windowInsets.getInsetsIgnoringVisibility(windowEdges)
         val width = (metrics.bounds.width() - insets.left - insets.right - dp(12)).coerceAtLeast(1)
+        if (bar.isReview) {
+            val height = minOf(metrics.bounds.bottom - insets.bottom, imeTop) - metrics.bounds.top - insets.top
+            bar.boundReview(width, height - dp(16))
+        }
         bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         position()
@@ -468,6 +521,7 @@ class DictationService : AccessibilityService(), Listener {
     override fun phaseChanged(phase: Phase) {
         waitingForMic = phase == Phase.RECORDING
         if (waitingForMic) {
+            elapsed = 0
             timeWarning = false
             val touch = press
             val bar = bubble
@@ -480,18 +534,29 @@ class DictationService : AccessibilityService(), Listener {
         val status = when (phase) {
             Phase.RECORDING -> getString(R.string.overlay_starting)
             Phase.TRANSCRIBING -> getString(R.string.overlay_transcribing)
-            Phase.FORMATTING -> getString(R.string.overlay_editing)
+            Phase.FORMATTING -> getString(if (dictation.composing) R.string.compose_working else R.string.overlay_editing)
             Phase.IDLE -> return
         }
-        display(OverlayBar(this, prefs.leftSide).apply { busy(status, ::reset) })
+        display(OverlayBar(this, prefs.leftSide).apply { busy(status, ::cancelRecording) })
+    }
+
+    private fun showRecording() {
+        val mode = when {
+            draft != null -> R.string.compose_revise
+            writingTarget != null -> R.string.compose_mode
+            else -> null
+        }
+        display(OverlayBar(this, prefs.leftSide).apply {
+            recording(dictation::stop, ::cancelRecording, if (mode == null) ::switchToCompose else null, mode)
+            sample(elapsed, 0f)
+        })
     }
 
     override fun meter(seconds: Int, amplitude: Float) {
+        elapsed = seconds
         if (waitingForMic) {
             waitingForMic = false
-            if (bubble?.holding != true) {
-                display(OverlayBar(this, prefs.leftSide).apply { recording(dictation::stop, ::reset) })
-            }
+            if (bubble?.holding != true) showRecording()
         }
         if (!timeWarning && LIMIT > 60 && seconds >= LIMIT - 60) {
             timeWarning = true
@@ -501,6 +566,7 @@ class DictationService : AccessibilityService(), Listener {
     }
 
     override fun finished(result: Transcript) {
+        if (writingTarget != null) return reset()
         if (!awake() || !prefs.consent || policy.remaining() > 0L) return clear()
         val now = target()
         val connection = inputMethod?.currentInputConnection
@@ -524,14 +590,74 @@ class DictationService : AccessibilityService(), Listener {
         main.postDelayed(hideCopy, duration.coerceAtLeast(minimum).toLong())
     }
 
+    override fun composed(result: DraftPair) {
+        if (writingTarget == null || draft?.valid(this) == false) return reset()
+        showDraft(WritingDraft(this, result, draft))
+    }
+
+    private fun showDraft(value: WritingDraft) {
+        val source = writingTarget ?: return reset()
+        val now = target()
+        if (!source.sameEditor(now) || !value.valid(this)) return reset()
+        main.removeCallbacks(hideCopy)
+        draft = value
+        insertVisible = source.canInsert(now)
+        val bar = OverlayBar(this, prefs.leftSide)
+        fun current() = bubble === bar && draft === value && dictation.phase == Phase.IDLE
+        bar.review(draftReview(value, overlay = true,
+            onRevise = {
+                if (current()) {
+                    if (source.sameEditor(target()) && value.valid(this)) dictation.startCompose(value.pair)
+                    else reset()
+                }
+            },
+            onClose = { if (current()) reset() },
+            onInsert = if (!insertVisible) null else { text ->
+                if (current() && text == value.selected.text) insertDraft(value, text)
+            }
+        ))
+        // Switching languages can change the card height without an IME or window event.
+        bar.addOnLayoutChangeListener { _, _, t, _, b, _, oldT, _, oldB ->
+            if (b - t != oldB - oldT && current()) schedule()
+        }
+        display(bar)
+    }
+
+    private fun insertDraft(value: WritingDraft, text: String) {
+        val source = writingTarget ?: return
+        val now = target()
+        if (!source.sameEditor(now) || !value.valid(this)) return reset()
+        val connection = inputMethod?.currentInputConnection
+        if (!source.canInsert(now) || connection == null) {
+            toast(getString(R.string.overlay_changed))
+            return showDraft(value)
+        }
+        // commitText has no delivery receipt. Do not retry or copy anything automatically.
+        if (runCatching { connection.commitText(text, 1, null) }.isSuccess) reset()
+        else {
+            epoch++
+            toast(getString(R.string.overlay_paste))
+            showDraft(value)
+        }
+    }
+
+    private fun cancelRecording() {
+        val previous = draft ?: return reset()
+        dictation.cancel()
+        showDraft(previous)
+    }
+
     override fun failed(reason: String) {
         toast(reason)
-        reset()
+        cancelRecording()
     }
 
     private fun clear() {
         main.removeCallbacks(hideCopy)
         original = null
+        writingTarget = null
+        draft = null
+        insertVisible = false
         result = null
         waitingForMic = false
         dictation.cancel()

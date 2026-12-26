@@ -18,6 +18,7 @@ internal fun MainActivity.createSheet(
     title: String,
     back: (() -> Unit)?,
     closeSheet: () -> Unit,
+    fixed: View? = null,
     build: LinearLayout.(Dialog) -> Unit
 ): Dialog {
     val dialog = Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
@@ -78,6 +79,10 @@ internal fun MainActivity.createSheet(
         isClickable = true
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         put(header)
+        if (fixed != null) put(column().apply {
+            setPadding(dp(inset), dp(4), dp(inset), dp(4))
+            put(fixed)
+        })
         put(scroll)
     }
     val root = FrameLayout(this).apply {

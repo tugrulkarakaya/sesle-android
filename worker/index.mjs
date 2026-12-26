@@ -23,8 +23,9 @@ async function callGroq(env, route, body, send) {
   if (!env.GROQ_KEY) return error(503)
   const headers = {Authorization: 'Bearer '+env.GROQ_KEY}
   if (typeof body === 'string') headers['Content-Type'] = 'application/json'
-  const response = await send(groq + route, {method:'POST', headers, body, redirect:'error'})
-  if (!response.ok) return error(response.status)
+  // Workers at our compatibility date support manual redirects. Never forward keys to a new URL.
+  const response = await send(groq + route, {method:'POST', headers, body, redirect:'manual'})
+  if (!response.ok) return error(response.status >= 400 ? response.status : 502)
   return json(await response.json())
 }
 
@@ -46,7 +47,7 @@ export async function handle(req, env, send = fetch) {
     else upstream.searchParams.set('multilang_mode','true')
     const response = await send(upstream.toString(), {headers:{
       Upgrade:'websocket', 'xi-api-key':env.ELEVENLABS_KEY
-    },redirect:'error'})
+    },redirect:'manual'})
     // Return the WebSocket upgrade directly; no transcript buffering in the Worker.
     return response.status === 101 ? response : error(response.status >= 400 ? response.status : 502)
   }

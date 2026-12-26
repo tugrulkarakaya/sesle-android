@@ -1,0 +1,22 @@
+<resources>
+    <string name="compose_mode">Entwerfen</string>
+    <string name="compose_revise">Ändern</string>
+    <string name="compose_stop">Stoppen und prüfen</string>
+    <string name="compose_working">Schreibe…</string>
+    <string name="compose_title">Entwurf</string>
+    <string name="compose_switched">Entwurf mit %1$s. Zum Prüfen stoppen.</string>
+    <string name="compose_provider">%1$s erstellt den Entwurf und erhält bei Änderungen die aktuelle Fassung.</string>
+    <string name="compose_hint">Sag, was du wem schreiben möchtest und in welchem Ton.</string>
+    <string name="compose_example">„Verschieben wir die Besprechung auf Freitag. Schreib dem Team kurz auf Deutsch und Englisch.“</string>
+    <string name="compose_bubble">Tippe in anderen Apps auf die Blase und vor dem Stoppen auf ✦.</string>
+    <string name="compose_new">Neuer Entwurf</string>
+    <string name="compose_start">Entwurf beginnen</string>
+    <string name="compose_revising">Entwurf überarbeiten</string>
+    <string name="compose_both">Ohne andere Anweisung werden beide Sprachversionen aktualisiert.</string>
+    <string name="compose_route_changed">Die Verbindung hat sich geändert. Starte einen neuen Entwurf.</string>
+    <string name="compose_undo">Letzte Änderung rückgängig machen</string>
+    <string name="compose_copy_both">Beide kopieren</string>
+    <string name="compose_insert">Einfügen</string>
+    <string name="compose_note">Beschreibe den Text. Prüfe den Entwurf, bevor du ihn in die Notiz einfügst.</string>
+    <string name="compose_scope">Beim Entwerfen geht dein Auftrag auch bei ausgeschalteter Textkorrektur an das Schreibmodell. Entwürfe erscheinen nicht im Verlauf.</string>
+</resources>
