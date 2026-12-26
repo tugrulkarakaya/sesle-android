@@ -260,7 +260,7 @@ class JournalScreensTest {
         text.setSelection(2)
         val editor = ShadowDialog.getLatestDialog()
         sheet.tap("Dictate note")
-        assertNotNull(sheet.find("Groq"))
+        assertNotNull(sheet.find("Groq API key"))
         sheet.tap("Close")
         assertTrue(editor.isShowing)
         val previous = editor.window!!.decorView

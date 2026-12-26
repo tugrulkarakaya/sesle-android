@@ -17,24 +17,14 @@ fun validRouterEditor(id: String): Boolean = id.length <= 128 && ".." !in id && 
 
 /** Two independent choices. STT routing never overrides the user's selected writing model. */
 internal class OpenRouter(
-    private val transport: Transport,
-    private val key: String,
+    transport: Transport,
+    key: String,
     private val model: Model,
     private val route: RouterRoute,
-    private val editor: String
-) : SpeechProvider {
+    editor: String
+) : RouterWriter(transport, key, editor), SpeechProvider {
     override fun verify() {
-        if (!validRouterKey(key)) throw UserError(SpeechIssue.OPENROUTER_KEY)
-        val account = request("key").optJSONObject("data") ?: invalid()
-        if (account.optBoolean("is_management_key") || account.optBoolean("is_provisioning_key")) {
-            throw UserError(SpeechIssue.OPENROUTER_KEY)
-        }
-        if (account.opt("label") !is String) invalid()
-        // A missing or null limit means uncapped. Free-tier status alone says nothing about a key's budget.
-        if (account.optDouble("limit_remaining", Double.NaN) <= 0.0 ||
-            account.optJSONObject("effective_budget")?.optDouble("remaining_usd", Double.NaN)?.let { it <= 0.0 } == true) {
-            throw UserError(SpeechIssue.CREDIT)
-        }
+        verifyAccount(free = false)
         val reply = request("audio/transcriptions/models/${model.id}")
         val details = reply.optJSONObject("data") ?: reply
         val endpoints = details.optJSONArray("endpoints")
@@ -56,6 +46,33 @@ internal class OpenRouter(
         val response = request("audio/transcriptions", inlineAudio(body.toString(), wav))
         return (response.opt("text") as? String)?.trim() ?: invalid()
     }
+}
+
+internal open class RouterWriter(
+    private val transport: Transport,
+    private val key: String,
+    private val editor: String
+) : Writer {
+    override fun verifyWriting(): Set<String> {
+        // Editor IDs may be custom, private or :free. Check the user key without enumerating models.
+        verifyAccount(free = editor.endsWith(":free"))
+        return emptySet()
+    }
+
+    protected fun verifyAccount(free: Boolean) {
+        Provider.OPENROUTER.checkKey(key)
+        val account = request("key").optJSONObject("data") ?: invalid()
+        if (account.optBoolean("is_management_key") || account.optBoolean("is_provisioning_key")) {
+            throw UserError(SpeechIssue.OPENROUTER_KEY)
+        }
+        if (account.opt("label") !is String) invalid()
+        if (free) return
+        // A missing or null limit means uncapped. Free-tier status alone says nothing about a key's budget.
+        if (account.optDouble("limit_remaining", Double.NaN) <= 0.0 ||
+            account.optJSONObject("effective_budget")?.optDouble("remaining_usd", Double.NaN)?.let { it <= 0.0 } == true) {
+            throw UserError(SpeechIssue.CREDIT)
+        }
+    }
 
     override fun revise(raw: String, instructions: String): String {
         if (!validRouterEditor(editor)) throw UserError(SpeechIssue.MODEL_UNAVAILABLE)
@@ -65,7 +82,8 @@ internal class OpenRouter(
         // Avoid provider-specific parameter assumptions for custom editor IDs.
         val effort = when (editor.substringBefore(':')) {
             "openai/gpt-6-luna" -> "none"
-            "openai/gpt-oss-20b", "openai/gpt-oss-120b" -> "low"
+            "openai/gpt-oss-20b", "openai/gpt-oss-120b",
+            "anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.6" -> "low"
             else -> null
         }
         if (effort != null) {
@@ -74,7 +92,7 @@ internal class OpenRouter(
         return finalChatText(request("chat/completions", body.toString().toByteArray(Charsets.UTF_8)))
     }
 
-    private fun request(path: String, body: ByteArray? = null): JSONObject {
+    protected fun request(path: String, body: ByteArray? = null): JSONObject {
         val result = transport.request(path, key, if (body == null) "" else "application/json", body)
         // An upstream can fail after the router has already sent its HTTP success headers.
         if (!result.isNull("error")) {
@@ -85,5 +103,5 @@ internal class OpenRouter(
         return result
     }
 
-    private fun invalid(): Nothing = throw UserError(SpeechIssue.INVALID_RESPONSE)
+    protected fun invalid(): Nothing = throw UserError(SpeechIssue.INVALID_RESPONSE)
 }

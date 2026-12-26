@@ -268,7 +268,7 @@ class DictationService : AccessibilityService(), Listener {
     }
 
     private fun announceCompose() {
-        if (writingTarget != null) toast(getString(R.string.compose_switched, prefs.model.editProvider))
+        if (writingTarget != null) toast(getString(R.string.compose_switched, prefs.writer(WritingTask.COMPOSE).summary))
     }
 
     // TalkBack users can reposition the bubble without a drag gesture.

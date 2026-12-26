@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /** Stable categories only. Do not forward exception text or provider messages to the UI. */
 enum class SpeechIssue {
     TIMEOUT, NETWORK, INVALID_RESPONSE, UNKNOWN, REJECTED,
-    WORKER_KEY, GROQ_KEY, OPENAI_KEY, OPENROUTER_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
+    WORKER_KEY, GROQ_KEY, OPENAI_KEY, OPENROUTER_KEY, ANTHROPIC_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
     WORKER_ADDRESS, MODEL_UNAVAILABLE, TOO_LARGE, RATE_LIMIT, WORKER_SETUP,
     BUSY, REDIRECT, SERVER, NO_SPEECH, INCOMPLETE,
     LIVE_CONNECTION, LIVE_ACCESS, LIVE_QUOTA, LIVE_LIMIT, LIVE_SETTINGS, LIVE_EXPIRED
@@ -42,6 +42,7 @@ internal fun serverError(code: Int, provider: Provider, retryAfter: String? = nu
             Provider.WORKER -> SpeechIssue.WORKER_KEY
             Provider.GROQ -> SpeechIssue.GROQ_KEY
             Provider.OPENAI -> SpeechIssue.OPENAI_KEY
+            Provider.ANTHROPIC -> SpeechIssue.ANTHROPIC_KEY
             Provider.OPENROUTER -> SpeechIssue.OPENROUTER_KEY
             Provider.GEMINI -> SpeechIssue.GEMINI_AUTH
         }
@@ -78,16 +79,21 @@ internal val speechClient by lazy {
 internal fun timeoutSeconds(path: String, bytes: Int): Long = when {
     bytes > 2_000_000 -> 120L
     path == "audio/transcriptions" || path.endsWith(":generateContent") -> 60L
-    path == "chat/completions" && bytes > 5000 -> 60L
+    path == "messages" || path == "chat/completions" && bytes > 5000 -> 60L
     else -> 15L
 }
 
-internal class HttpTransport(private val provider: Provider, host: String?) : Transport {
+internal interface SessionTransport : Transport {
+    fun cancel()
+}
+
+internal class HttpTransport(private val provider: Provider, host: String?) : SessionTransport {
     init { require((provider == Provider.WORKER) == (host != null) && (host == null || validWorker(host))) }
 
     private val base = when (provider) {
         Provider.GROQ -> "https://api.groq.com/openai/v1"
         Provider.OPENAI -> "https://api.openai.com/v1"
+        Provider.ANTHROPIC -> "https://api.anthropic.com/v1"
         Provider.OPENROUTER -> "https://openrouter.ai/api/v1"
         Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta"
         Provider.WORKER -> requireNotNull(host)
@@ -97,8 +103,11 @@ internal class HttpTransport(private val provider: Provider, host: String?) : Tr
         require(path.matches(Regex("[A-Za-z0-9_.:/-]+")) && !path.contains("..") && !path.startsWith('/'))
         val builder = Request.Builder().url("$base/$path")
             .header("Accept", "application/json").header("Cache-Control", "no-store")
-        if (provider == Provider.GEMINI) builder.header("x-goog-api-key", key)
-        else builder.header("Authorization", "Bearer $key")
+        when (provider) {
+            Provider.GEMINI -> builder.header("x-goog-api-key", key)
+            Provider.ANTHROPIC -> builder.header("x-api-key", key).header("anthropic-version", "2026-10-21")
+            else -> builder.header("Authorization", "Bearer $key")
+        }
         if (body != null) builder.post(body.toRequestBody(contentType.toMediaType()))
         return builder.build()
     }
@@ -106,7 +115,7 @@ internal class HttpTransport(private val provider: Provider, host: String?) : Tr
     @Volatile private var cancelled = false
     @Volatile private var active: Call? = null
 
-    fun cancel() {
+    override fun cancel() {
         cancelled = true
         active?.cancel()
     }
@@ -127,6 +136,9 @@ internal class HttpTransport(private val provider: Provider, host: String?) : Tr
                 if (result.source().request(1_048_577L)) throw UserError(SpeechIssue.INVALID_RESPONSE)
                 JSONObject(result.string())
             }
+        } catch (e: IOException) {
+            if (cancelled) throw CancellationException()
+            throw e
         } finally {
             active = null
         }

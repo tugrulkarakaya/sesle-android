@@ -20,8 +20,6 @@
     <string name="home_bubble">Dikte baloncuğu</string>
     <string name="home_bubble_enabled">Klavye açıldığında etkin</string>
     <string name="home_bubble_optional">İsteğe bağlı · Diğer uygulamalarda yaz</string>
-    <string name="home_model_worker">Cloudflare · Modeli değiştir</string>
-    <string name="home_model_direct">Doğrudan · Modeli değiştir</string>
     <string name="home_bubble_card_title">Diğer uygulamalarda yaz</string>
     <string name="home_bubble_card_body">Klavye açıldığında dikte baloncuğu görünsün. Kendi klavyeni kullanmaya devam et.</string>
     <string name="home_bubble_setup">Baloncuğu ayarla</string>

@@ -20,8 +20,6 @@
     <string name="home_bubble">Diktierblase</string>
     <string name="home_bubble_enabled">Aktiv bei geöffneter Tastatur</string>
     <string name="home_bubble_optional">Optional · In anderen Apps schreiben</string>
-    <string name="home_model_worker">Cloudflare · Modell wechseln</string>
-    <string name="home_model_direct">Direkt · Modell wechseln</string>
     <string name="home_bubble_card_title">In anderen Apps schreiben</string>
     <string name="home_bubble_card_body">Lass die Diktierblase einblenden, wenn du deine gewohnte Tastatur öffnest.</string>
     <string name="home_bubble_setup">Diktierblase einrichten</string>

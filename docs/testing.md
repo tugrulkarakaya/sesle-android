@@ -1,8 +1,8 @@
-# Sesle 0.8.0 · Android device testing
+# Sesle 0.9.0 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading from 0.5.2?** Install an APK signed with the same certificate over your existing installation to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.9.0 (code 14) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
 
@@ -23,11 +23,20 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 
 ## Connect and record
 
-1. On **Dictate**, tap **Choose provider → Groq**. The key form opens directly with **Groq · Whisper Turbo** selected. Use **Get Groq key** to open the provider’s website. Leave the model as shown or tap **Change model**. OpenAI and Gemini also open their own key forms with a default model.
-2. Try saving an empty field and check the inline message. Enter your own key for the selected provider and tap **Verify and save**. Verification sends the key to that provider without sending audio. If testing Cloudflare, [deploy your own Worker](cloudflare.md) first. Choose a model, check its route and enter your Worker HTTPS address and `SESLE_TOKEN`. Keep provider keys on the Worker.
+1. On a fresh installation, tap **Dictate → Connect Groq**. Check the Whisper Turbo and GPT-OSS 20B defaults. Tap **Advanced** to see all speech providers. Go back to the Groq form. Check that an empty key shows an inline message.
+2. Enter your own Groq API key and tap **Verify and save**. To test another service, start with **Advanced** instead. Verification should send no audio. For Cloudflare, [set up your own Worker](cloudflare.md) first and use its HTTPS address and `SESLE_TOKEN`.
 3. Tap **Microphone**. Try denying access once. Then grant access while using the app. If Android no longer prompts, use **Settings → Microphone → Open app info → Permissions → Microphone**. Dictate should work with the bubble disabled.
 4. With **Auto** and **Smart editing** enabled, tap the mic. Wait for **Listening**, say “I won’t send fifteen pounds on Tuesday” and tap the square. Check the amount, day and negation. If the text changed, switch between **Original** and **Edited**. Verify that **Copy** copies the version on screen.
-5. Select another model from the model row on Dictate or **Settings → Provider and model**. Repeat the same sentence several times on the same network with the same editing setting. The time beside the model measures the wait from stop to result. Record errors and timeouts alongside successful attempts.
+5. Open **Settings → Models & cost → Speech recognition** and select another model. Repeat the same sentence several times on the same network with the same editing setting. The time beside the model measures the wait from stop to result. Record errors and timeouts alongside successful attempts.
+
+### Models and cost
+
+1. In **Settings → Models & cost**, expand the estimate. Check the 30-day workload and [dated rates](models.md#how-the-monthly-estimate-works). With Groq Whisper Turbo and GPT-OSS 20B for all writing, expect about $0.90 with Smart editing on and $0.72 with it off. Changing local history or word totals should have no effect.
+2. Open **Compose → Groq → GPT-OSS 120B**. Review the prospective estimate. Cancel before applying and verify the original selection and estimate remain. Repeat and apply. Change speech providers. Compose should keep 120B while any unassigned roles follow the new speech default.
+3. Try **Compose → Claude → Claude Haiku 5.5** with a direct Anthropic key or select Claude through OpenRouter. Choose a different provider for Revise. Check the recipient disclosure, then [test a bilingual revision](#compose-and-revise). Only the chosen speech service should receive audio. Check requests by model and provider in your own dashboard.
+4. In **API keys**, inspect the roles using each key. On a disposable profile, remove a writing-only connection. Affected steps should prompt for reconnection without sending text to a replacement service. Reconnect or choose **Use speech default** for one role.
+5. Try cancelling **Reset writing models**, then confirm it. Check all three writing roles return to the speech default with the speech model and saved keys unchanged.
+6. Preview an unpriced custom OpenRouter model. Expect a partial estimate or unavailable price. Check the estimate and action buttons on a compact screen with large text in each interface language.
 
 ### Editing checks
 
@@ -81,14 +90,14 @@ Use **Settings → Dictation bubble → Bubble controls** for the following chec
 
 ## Compose and revise
 
-Use fictional details. Record your latest History entry and stats first. With Smart editing off, Compose still sends the transcript to the editor. Worker v2 uses the `AI` binding for writing on every speech route.
+Use fictional details. Record your latest History entry and stats first. With Smart editing off, Compose still sends the transcript to its selected writer. Revise can use a separate service.
 
 1. On **Dictate**, select **Compose** above the mic. Tap the mic and say “Tell Alex I might be ten minutes late on Friday. Make it friendly. Also in Spanish.” Stop and check for English and Spanish drafts. Both should preserve the delay, day and uncertainty. The writing directions should be absent.
 2. Select Spanish and use **Copy**. Paste into a test field and confirm that only Spanish appears. Try **Copy both** and check for one blank line between versions. **Save as note** should open the selected language. Close the note without saving.
 3. Tap **Revise** and say “Change Friday to Monday and make it shorter.” Check both languages. Try **Undo last revision** offline and confirm the earlier pair returns. Reconnect, start a revision and cancel. The previous text should remain available. **New draft** should start without earlier instructions or versions.
 4. In a note, select one word between two sentences. Tap **✦ → Start composing**, describe a replacement and stop. Check that closing the preview changes nothing. Repeat and tap **Insert**. Only the selected range should change. Save and reopen the note.
 5. Open a blank field in another app. Tap the bubble, tap **✦** once while recording, speak and stop. The field should remain empty until you choose **Insert**. Check that only the selected language appears once and that nothing is sent. Repeat, move the cursor in a populated field and confirm insertion becomes unavailable. Switching fields must clear the preview.
-6. Check that Compose and Revise added no History rows or stats. Ask for the literal phrase “my sample signature” and check that the local snippet did not expand. Change the model under **Settings → Provider and model** and verify you cannot revise the previous draft through the new connection.
+6. Check that Compose and Revise added no History rows or stats. Ask for the literal phrase “my sample signature” and check that the local snippet did not expand. Change the model under **Settings → Models & cost** and verify you cannot revise the previous draft through the new connection.
 7. Switch back to **Dictate** and restore Smart editing. Repeat the normal bubble tap and hold tests. Ordinary dictation should still work without selecting a mode on the idle bubble.
 
 ## Library and retention
@@ -118,9 +127,9 @@ Use fictional details. Record your latest History entry and stats first. With Sm
 
 For a bug report, include the app and Android versions, phone, keyboard, navigation mode, model and exact steps with fictional data. Keep credentials and private messages out of reports. Use [private reporting](../SECURITY.md) for security or privacy concerns.
 
-## Provider upgrade tests for 0.8.0
+## Provider upgrade tests for 0.9.0
 
-- Upgrade over 0.7.1 with saved OpenAI Mini Transcribe. Expect GPT Transcribe, the same provider key and GPT-6 Luna as the editor. Confirm an automatic and a fixed language recording.
-- In **OpenRouter**, switch between both Whisper models, the three speech preferences and the named text editors. Confirm an invalid custom ID stays on the form. Verify with a valid key. Check both Dictate and a bilingual Compose revision. Verify switching the editor invalidates an existing draft for revision.
-- Change only the Worker address with an empty token field. The old token must never go to the new address. An older Worker should fail verification. Upgrade the Worker, verify with the existing address and token, then test Whisper and Compose with no Groq configuration. Confirm Live requires its own ElevenLabs key.
-- Check both new connections with missing credit, offline networking and short and long recordings. Review the billable provider in the dashboard. Use disposable text only and never record keys in logs or screenshots.
+- Upgrade a 0.8.0 test installation with an existing connection. Check that its speech model, saved keys and OpenRouter preferences survive. Until you select overrides, all three writing roles should follow the existing speech default.
+- Test both Whisper models on OpenRouter with **Auto**, **Prefer lower cost** and **Prefer speed**. Verify a malformed custom model ID stays on the form. Changing the writing model or routing preference should invalidate revision of an existing draft.
+- With the original Worker v2, check 20B still works and 120B requires an update. [Upgrade the same Worker](cloudflare.md#update-an-existing-worker), keep the URL and token, then verify again. Test a 20B edit and a 120B draft. Confirm the cost details show one shared daily Workers AI allowance. A v1 Worker should fail verification.
+- Edit the Worker address with the token field empty. The saved token must never go to the new origin. Check that Scribe Live requires its own ElevenLabs secret on the Worker. Test network and quota errors with disposable data.

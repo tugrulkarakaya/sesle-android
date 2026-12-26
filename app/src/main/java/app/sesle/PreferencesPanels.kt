@@ -22,8 +22,11 @@ internal fun Panels.editing(back: () -> Unit = ::close): Unit =
             styles { editing(back) }
         }.apply { background = shape(white, 18, rule) }, top = 14)
         if (prefs.hasKey) {
-            put(prose(getString(R.string.editing_route, prefs.model.editProvider, prefs.writingRoute.router?.editor ?: prefs.model.editor), dim, 14),
-                top = 12)
+            val target = prefs.writer(WritingTask.EDIT)
+            put(prose(getString(R.string.editing_route, target.service, target.modelName), dim, 14), top = 12)
+            put(action(getString(R.string.writer_change), true) {
+                chooseWriter(WritingTask.EDIT) { editing(back) }
+            }, top = 10)
         }
         put(action(getString(R.string.personal_done), onTap = back), top = 16)
     }
@@ -174,7 +177,7 @@ internal fun Panels.help(): Unit = panel(getString(R.string.privacy_help)) {
 }
 
 private fun Panels.privacy(): Unit = panel(getString(R.string.privacy), { help() }) {
-    if (prefs.hasKey) explain(prefs.model.notice(context, prefs.cleanup))
+    if (prefs.hasKey) explain(prefs.model.notice(context, prefs.cleanup, prefs.writer(WritingTask.EDIT)))
     info(R.string.privacy_remote)
     info(R.string.compose_scope)
     info(R.string.journal_default)

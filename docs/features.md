@@ -1,14 +1,22 @@
-# Sesle 0.8.0 · Android features and limits
+# Sesle 0.9.0 · Android features and limits
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 
-**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Connect directly to Groq, OpenRouter, OpenAI or Gemini, or set up a [personal Cloudflare Worker](cloudflare.md) for selected models.
+**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo and GPT-OSS 20B with one key. **Advanced** offers additional speech providers and a [personal Cloudflare Worker](cloudflare.md).
 
 ## Where to start
 
 - **Dictate** handles setup, recording and review. Try the offline demo before connecting a provider. For real recordings, wait for the timer before speaking. Compare the original and edited versions when they differ.
 - **Library** opens to History on first use. Copy a result directly from its row or open the full text to share, delete or save it as a note. Switch to Notes to write, edit, search or pin saved text.
 - **Settings** controls the bubble, spoken language, editing, personal writing tools, provider connections, file sync and interface language.
+
+## Choose who processes each step
+
+In **Settings → Models & cost**, tap **Speech recognition** to change where audio goes. Tap **Smart editing**, **Compose** or **Revise** to choose where that step sends text. For example, keep Groq for speech and editing, then choose Claude Haiku 5.5 for drafts and Claude Sonnet 5.6 for revisions. Claude is available with an Anthropic key or through OpenRouter.
+
+- Each writing step follows the speech provider’s default until you make an explicit selection. Changing speech providers preserves explicit choices. **Use speech default** relinks one step. **Reset writing models** relinks all three after confirmation.
+- **Settings → API keys** shows which steps share a credential. A disconnected service stays unavailable until you reconnect it or select another model.
+- Tap the **Estimated monthly cost** card for a local 30-day example. Review its assumptions and any unpriced models. Actual usage, credits and routing may change the bill. [Prices and calculation](models.md).
 
 ## Compose from spoken directions
 
@@ -22,7 +30,7 @@ Tell Sesle who the message is for, what to say, the tone and the language. For e
 
 Select either language to review it. **Copy both** separates the versions with a blank line. Tap **Revise** and speak a change, such as “Make the subject shorter.” Revisions apply to both versions by default. **Undo last revision** restores the prior version or pair locally. Check dates, names, meaning and tone before using a draft.
 
-Compose always uses the online editor, even with Smart editing off. Revisions include the current draft versions. Compose skips History, stats, dictionary replacements, snippets and app-group styles. The idle bubble looks the same. Tap and stop without **✦**, or hold and release, for ordinary dictation.
+Compose and Revise always use their selected online writing services, even with Smart editing off. The revision service receives the current draft versions and new instructions. Changing destinations prevents revising an earlier draft through the new connection. Compose skips History, stats, dictionary replacements, snippets and app-group styles. The idle bubble looks the same. Tap and stop without **✦**, or hold and release, for ordinary dictation.
 
 ## Dictate in a note
 
@@ -46,7 +54,7 @@ Only the new recording goes to speech recognition. Smart editing, when enabled, 
 | Writing style by app | Choose capitalization and punctuation for Personal, Work, Email and Other. Sesle matches the app on the device. A browser uses its own group even when you open webmail. |
 | [History and stats](https://docs.wisprflow.ai/articles/5096240724-navigating-the-wispr-flow-app-desktop-ios-and-android) | New installations enable encrypted local history. Updates preserve the saved setting. History keeps up to 30 results of at most 8,192 characters each. Entries at least seven days old are removed on the next journal access. Use **Library → History → Manage history → Turn off and clear** to opt out. Word and duration totals start on and can be paused or reset separately. |
 
-File models receive audio when recording stops. Scribe V3 Live streams while you speak. Cancelling cannot recall audio already sent. Sesle warns after four minutes and stops at five. Smart editing sends the transcript to the selected provider, or to Workers AI through your Worker. OpenRouter can use different providers for speech and writing. See [routing and costs](models.md). Review the [privacy policy](../PRIVACY.md) before recording.
+File models receive audio when recording stops. Scribe V3 Live streams while you speak. Cancelling cannot recall audio already sent. Sesle warns after four minutes and stops at five. OpenRouter can use different providers for speech and writing. Workers AI handles the text sent to your Worker. Review the [privacy policy](../PRIVACY.md) before recording.
 
 ## Sync between two Android devices
 

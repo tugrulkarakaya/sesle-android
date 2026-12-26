@@ -1,6 +1,6 @@
-# Sesle 0.8.0 · Personal Cloudflare Worker
+# Sesle · Personal Cloudflare Worker
 
-The optional Worker lets one owner use Cloudflare for transcription and writing. Your phone stores the HTTPS address and a private access token. The default setup needs only a Workers AI binding named `AI` and your own `SESLE_TOKEN`. Cloudflare bills model usage to the Worker owner. Direct provider connections in Sesle bypass this Worker.
+Android 0.9.0 and iOS 0.3.0 can use your own Cloudflare Worker for speech, writing or both. Choose **Advanced** to configure each operation. This single-owner setup needs a Workers AI binding named `AI` and a secret named `SESLE_TOKEN`. The phone stores the HTTPS address and token. Cloudflare bills the Worker owner. Requests assigned to another provider bypass the Worker.
 
 ## Choose your model
 
@@ -9,17 +9,20 @@ The optional Worker lets one owner use Cloudflare for transcription and writing.
 | Workers AI · Whisper Turbo | [`@cf/openai/whisper-large-v3-turbo`](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/) | Workers AI quota |
 | ElevenLabs · Scribe V3 | [`elevenlabs/scribe-v3`](https://developers.cloudflare.com/ai/models/elevenlabs/scribe-v3/) | Third-party model access and eligible Cloudflare billing |
 | ElevenLabs · Scribe V3 Live | `scribe_v3_live` | Optional `ELEVENLABS_KEY` for a direct WebSocket to ElevenLabs with real-time transcription access |
-| Smart editing, Compose, Revise and iOS meeting text features | [`@cf/openai/gpt-oss-20b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) | Workers AI quota |
+| Writing, default | [`@cf/openai/gpt-oss-20b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) | Workers AI quota |
+| Writing, optional | [`@cf/openai/gpt-oss-120b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/) | Updated Worker v2 and Workers AI quota |
 
-Check [Cloudflare pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and Scribe availability for your account. File-based Scribe sends audio to ElevenLabs through Cloudflare. Only Live uses the separate ElevenLabs secret.
+Whisper and both GPT-OSS models share the same daily Workers AI allowance. For example, use 20B for frequent edits and try 120B for Compose and Revise. See [model costs](models.md#price-comparison) and [Cloudflare pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). File-based Scribe sends audio to ElevenLabs through Cloudflare and has separate third-party charges. Only Live uses the ElevenLabs secret.
 
 ## Update an existing Worker
 
-**Upgrade the app and redeploy the Worker together.** Installing the Android 0.8.0 APK leaves your deployment unchanged. The app checks for Worker protocol v2. Older clients expect v1 and cannot verify this deployment. Legacy proxy transcription IDs no longer work.
+**Already using Worker v2 with 20B?** You can keep using it. To enable 120B, update the existing deployment in place. Keep your current Worker URL and token. Updating the app alone leaves the Worker unchanged.
 
-1. Use the current source package. Set `name` in [wrangler.toml](../worker/wrangler.toml) to your existing Worker name, preserve account-specific settings and custom domains, and keep the `AI` binding.
-2. Run the tests and deploy below. Retain a valid `SESLE_TOKEN` and any Live secret you still use. Remove obsolete proxy secrets from this Worker in the Cloudflare dashboard.
-3. Reconnect each updated client. Select a model from the table and verify the connection again. Try a short recording and Compose separately to check speech and editor access.
+1. Take the current `worker` directory. In [wrangler.toml](../worker/wrangler.toml), match the **existing Worker name**. Preserve its account, domain settings and `AI` binding.
+2. Follow steps 1–3 below to test and deploy to the same account. Skip secret creation. Your existing `SESLE_TOKEN` and any Live secret stay in use.
+3. In each updated app, reopen the Cloudflare connection and tap **Verify and save** using the saved credentials. The updated `/models` response lists both editor IDs. Select 120B for the operations where you want it. Test those operations with non-sensitive samples.
+
+The original v2 Worker always used 20B, even when sent another writing model ID. Treat a v2 manifest without `editors` as 20B-only. Android checks `/models` before each 120B writing request so an older deployment cannot silently substitute 20B. Older v2 clients continue to use 20B on the updated deployment. If upgrading from v1, update both app and Worker, select a supported speech model and verify again. Legacy proxy routes have been removed.
 
 ## Test and deploy
 
@@ -47,27 +50,27 @@ npx wrangler@4 secret put SESLE_TOKEN
 
 **Anyone with your token can spend your quota.** If it leaks, replace it with the last command and update **Settings → API keys → Cloudflare**. A shared service would need per-user authentication, spending controls, rate limits and load testing.
 
-## Connect on Android
+## Connect Sesle
 
-1. Open **Choose provider → Cloudflare** during setup or **Settings → Provider and model → Cloudflare** later. Pick a model.
-2. Tap **Set up connection**. Enter the HTTPS origin printed by Wrangler, such as `https://sesle.example.workers.dev`, and the matching `SESLE_TOKEN`. Omit paths, query strings and port numbers. Never enter a provider API key in the token field.
-3. Tap **Verify and save**. This checks the URL, token, binding presence, protocol and model list without sending audio or running inference. Real requests can cost money. Only a real request checks account access, Live credentials, quota and billing.
-4. Under **Settings → Spoken language**, try **Auto** and a manual language hint. Switch back to **Auto** for mixed-language speech.
+1. On Android, choose **Advanced** during setup. Once connected, open **Settings → Models & cost**, tap the role you want to change and choose Cloudflare. On iOS, open **Settings → Provider & key → Advanced** and choose a speech model under **Model** or a writing model under **Writing**.
+2. Enter the HTTPS origin printed by Wrangler, such as `https://sesle.example.workers.dev`, and the matching `SESLE_TOKEN`. Omit paths, query strings and port numbers. Never enter a provider API key in the token field.
+3. Tap **Verify and save**. This checks the URL, token, binding presence, protocol and model list without uploading audio or running inference. Real requests can cost money. Only a real request checks model access, Live credentials, quota and billing.
+4. Check each selected operation. For speech, try **Auto** and a manual language hint. Switch back to **Auto** for mixed-language speech.
 
 ## What the Worker sends
 
 File mode uploads the new recording when you stop. Live streams audio while recording. Cancellation cannot recall data already sent. Sesle warns after four minutes and stops automatically at five. The Worker accepts WAV files up to 9,600,044 bytes, enough for five minutes of 16 kHz, 16-bit mono audio. Model limits and Worker CPU limits can further restrict long uploads.
 
-Smart editing sends the transcript for cleanup. **Compose always uses the editor**, even with Smart editing off. Revise includes the current one or two drafts with new instructions. On iOS, meeting summaries and questions use the selected meeting transcript. Ordinary Android note dictation sends the new recording and any requested transcript edit. Existing note contents stay on the device. Android dictionary and snippet expansion runs locally for ordinary dictation. See [privacy](../PRIVACY.md) and the [Android test guide](testing.md).
+When assigned to Cloudflare, Smart editing sends the transcript for cleanup, Compose sends transcribed instructions, and Revise includes the current one or two drafts with the new instructions. Compose and Revise use their own writing choices even when Smart editing is off. On iOS, meeting summaries and questions send the selected meeting transcript to the speech connection’s default writing model. Ordinary Android note dictation keeps existing note contents on the device. Dictionary and snippet expansion runs locally. See [privacy](../PRIVACY.md) and the [Android test guide](testing.md).
 
 ## Worker protocol v2
 
 Each request uses `Authorization: Bearer <SESLE_TOKEN>`. POST requests require a known content length.
 
-- `GET /models` returns `{"sesle":2,"editor":"@cf/openai/gpt-oss-20b","data":[{"id":"@cf/openai/whisper-large-v3-turbo"},{"id":"elevenlabs/scribe-v3"}]}`. The Worker adds `{"id":"scribe_v3_live"}` when the Live secret is configured.
+- `GET /models` returns `{"sesle":2,"editor":"@cf/openai/gpt-oss-20b","editors":["@cf/openai/gpt-oss-20b","@cf/openai/gpt-oss-120b"],"data":[{"id":"@cf/openai/whisper-large-v3-turbo"},{"id":"elevenlabs/scribe-v3"}]}`. The Worker adds `{"id":"scribe_v3_live"}` to `data` when the Live secret is configured.
 - `POST /audio/transcriptions` accepts multipart `model`, `file` of type `audio/wav` and optional `language`. It returns `{"text":"…"}`.
 - `GET /live` upgrades to a WebSocket. It accepts an optional `language` query parameter. The Worker contacts a fixed ElevenLabs endpoint and rejects redirects.
-- `POST /chat/completions` accepts JSON with exactly two `messages` containing instructions and input, in that order. Each content string is limited to 32,768 UTF-16 units and the request to 131,072 bytes. The Worker calls the fixed editor using the [Responses format](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/#responses-api-for-gpt-oss). Output is capped at 2,048, 4,096 or 8,192 tokens depending on input length. It returns only final text in `choices[0].message.content` with `finish_reason` set to `stop`. Reasoning items are omitted. Incomplete or refused responses fail.
+- `POST /chat/completions` accepts JSON with exactly two `messages` containing instructions and input, in that order. Set `model` to one of the two exact `editors` IDs. Omitting `model` selects 20B. Other values, including `null`, return HTTP 400 before inference. Each content string is limited to 32,768 UTF-16 units and the request to 131,072 bytes. Both editors use [Responses](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/#responses-api-for-gpt-oss) with low reasoning effort. Output is capped at 2,048, 4,096 or 8,192 tokens depending on input length. The response includes only final text in `choices[0].message.content` with `finish_reason` set to `stop`. Reasoning items are omitted. Incomplete or refused responses fail.
 
 The Worker awaits each binding call directly with [rejectIfBusy](https://developers.cloudflare.com/workers-ai/features/reject-if-busy/). It submits no batch jobs and performs no automatic retries. The Worker code logs no request bodies and returns empty HTTP error responses.
 

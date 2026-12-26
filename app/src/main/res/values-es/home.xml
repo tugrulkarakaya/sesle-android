@@ -20,8 +20,6 @@
     <string name="home_bubble">Burbuja de dictado</string>
     <string name="home_bubble_enabled">Activa al abrir el teclado</string>
     <string name="home_bubble_optional">Opcional · Escribe en otras apps</string>
-    <string name="home_model_worker">Cloudflare · Cambiar modelo</string>
-    <string name="home_model_direct">Conexión directa · Cambiar modelo</string>
     <string name="home_bubble_card_title">Escribe en otras apps</string>
     <string name="home_bubble_card_body">Muestra la burbuja de dictado al abrir el teclado. Puedes seguir usando tu teclado habitual.</string>
     <string name="home_bubble_setup">Configurar burbuja</string>

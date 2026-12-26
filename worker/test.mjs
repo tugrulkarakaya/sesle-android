@@ -5,6 +5,7 @@ import {handle} from './index.mjs'
 const whisper='@cf/openai/whisper-large-v3-turbo'
 const scribe='elevenlabs/scribe-v3'
 const editor='@cf/openai/gpt-oss-20b'
+const large='@cf/openai/gpt-oss-120b'
 const env={SESLE_TOKEN:'a'.repeat(40),ELEVENLABS_KEY:'live-test',AI:{run:async()=>assert.fail('Unexpected inference')}}
 const headers={Authorization:'Bearer '+env.SESLE_TOKEN}
 const base='https://example.invalid'
@@ -36,7 +37,7 @@ async function empty(res,status){
   assert.equal(await res.text(),'')
 }
 
-test('v2 advertises only supported speech models and a single editor, without running inference',async()=>{
+test('v2 advertises both editors and keeps the original default without running inference',async()=>{
   await empty(await handle(new Request(base+'/models'),env),401)
   await empty(await handle(models(),{...env,SESLE_TOKEN:'short'}),401)
   for(const req of [models(),chat(),upload(whisper),live()]) await empty(await handle(req,{...env,AI:undefined}),503)
@@ -44,13 +45,13 @@ test('v2 advertises only supported speech models and a single editor, without ru
     const {calls,request}=fixture(null)
     const data=(enabled?[whisper,scribe,'scribe_v3_live']:[whisper,scribe]).map(id=>({id}))
     const res=enabled?await request(models()):await handle(models(),{...env,ELEVENLABS_KEY:''})
-    assert.deepEqual(await res.json(),{sesle:2,editor,data})
+    assert.deepEqual(await res.json(),{sesle:2,editor,editors:[editor,large],data})
     assert.equal(calls.length,0)
   }
 })
 test('unsupported routes and old speech model IDs never call inference',async()=>{
   const {calls,request}=fixture(null)
-  for(const id of ['other','whisper-large-v3','whisper-large-v3-turbo','scribe_v3_live',editor])
+  for(const id of ['other','whisper-large-v3','whisper-large-v3-turbo','scribe_v3_live',editor,large])
     await empty(await request(upload(id)),400)
   await empty(await request(new Request(base+'/other',{headers})),404)
   await empty(await request(upload(whisper,'invalid')),400)
@@ -121,12 +122,28 @@ test('five minutes of PCM WAV fit, oversized requests are rejected before infere
   await empty(await request(upload(scribe,null,limit+10000)),413)
   assert.equal(calls.length,1)
 })
-test('Responses request uses a fixed editor, no tools and bounded output, even for custom client options',async()=>{
+test('both editor IDs route independently and omitted model defaults to 20B',async()=>{
+  const {calls,request}=fixture(final)
+  for(const model of [large,undefined,editor,large]){
+    const res=await request(chat('Draft',{model}))
+    assert.equal(res.status,200)
+    assert.equal((await res.json()).choices[0].message.content,'Draft')
+  }
+  assert.deepEqual(calls.map(call=>call[0]),[large,editor,editor,large])
+})
+test('unknown or malformed editor IDs are rejected before calling the binding',async()=>{
+  const {calls,request}=fixture(final)
+  for(const model of [null,false,0,'',' '+editor,'openai/gpt-oss-120b','custom',[editor],{id:large},whisper,scribe])
+    await empty(await request(chat('Draft',{model})),400)
+  assert.equal(calls.length,0)
+})
+test('Responses accepts no tools and bounds output for both editors, even with custom client options',async()=>{
   for(const [count,budget] of [[35,2048],[1600,4096],[22000,8192],[32768,8192]]){
     const {calls,request}=fixture(final)
     const input='あ'.repeat(count)
-    const res=await request(chat(input,{model:'custom',tools:[{}],stream:true,max_output_tokens:999999}))
-    assert.deepEqual(calls,[[editor,{instructions:'Compose',input,stream:false,reasoning:{effort:'low'},
+    const model=count>2000 ? large : editor
+    const res=await request(chat(input,{model,tools:[{}],stream:true,max_output_tokens:999999}))
+    assert.deepEqual(calls,[[model,{instructions:'Compose',input,stream:false,reasoning:{effort:'low'},
       max_output_tokens:budget,temperature:0.1},{rejectIfBusy:true}]])
     assert.deepEqual(await res.json(),{choices:[{message:{role:'assistant',content:'Draft'},finish_reason:'stop'}]})
   }

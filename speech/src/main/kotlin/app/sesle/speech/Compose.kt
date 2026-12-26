@@ -19,7 +19,7 @@ internal fun SpeechProvider.compose(
 }
 
 /** One explicit writing request. No edit fallback: a spoken instruction is never a finished message. */
-internal fun SpeechProvider.compose(raw: String, previous: DraftPair?, formatting: () -> Unit): DraftPair {
+internal fun WritingProvider.compose(raw: String, previous: DraftPair?, formatting: () -> Unit): DraftPair {
     val speech = raw.trim()
     if (speech.isEmpty()) throw UserError(SpeechIssue.NO_SPEECH)
     if (speech.length > MAX_TRANSCRIPT_LENGTH) tooLarge()

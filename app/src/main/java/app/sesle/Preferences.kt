@@ -2,6 +2,7 @@ package app.sesle
 
 import android.content.Context
 import app.sesle.speech.Model
+import app.sesle.speech.WritingRoute
 import app.sesle.speech.RouterRoute
 import app.sesle.speech.validRouterEditor
 import app.sesle.speech.Provider
@@ -15,10 +16,6 @@ import javax.crypto.spec.GCMParameterSpec
 internal data class RouterOptions(
     val route: RouterRoute = RouterRoute.AUTO,
     val editor: String = Model.OR_TURBO.editor
-)
-
-internal data class WritingRoute(
-    val model: Model, val worker: String?, val credentialVersion: String?, val router: RouterOptions?
 )
 
 /** The API credential is user-supplied. Only ciphertext and a fresh IV enter preferences. */
@@ -84,15 +81,52 @@ class Preferences(context: Context) {
         settings.getString("routerEditor", null)?.takeIf { validRouterEditor(it) } ?: Model.OR_TURBO.editor
     )
 
-    // Revisions must not follow a change of editor, routing choice, key or Worker host.
-    internal val writingRoute get() = model.let { selected ->
-        WritingRoute(selected, workerUrl.takeIf { selected.worker }, settings.getString(selected.provider.slot.iv, null),
-            if (selected.provider == Provider.OPENROUTER) routerOptions else null)
+    internal val plan: ModelPlan get() {
+        val speech = model
+        val pins = buildMap {
+            for (task in WritingTask.entries) {
+                val stored = settings.getString(task.slot, null) ?: continue
+                val provider = Provider.entries.firstOrNull { it.name == stored.substringBefore(':') }
+                // A corrupt selection must never route text to a different service.
+                val target = if (provider == null) WritingRoute(speech.provider, "")
+                    else WritingRoute(provider, stored.substringAfter(':', ""))
+                put(task, target)
+            }
+        }
+        return ModelPlan(speech, if (speech.provider == Provider.OPENROUTER) routerOptions else RouterOptions(), pins)
     }
 
-    internal val needsWorkerUpdate get() = connected(Provider.WORKER) && !settings.contains("workerV2Model")
+    internal fun writer(task: WritingTask) = plan.writer(task)
 
-    fun connected(choice: Model) = connected(choice.provider) &&
+    internal val writingRoute get() = plan.let { plan ->
+        val services = plan.pinned.values.map { it.provider }.toSet() + plan.speech.provider
+        RouteSnapshot(plan, workerUrl.takeIf { Provider.WORKER in services },
+            services.associateWith { settings.getString(it.slot.iv, null) })
+    }
+
+    internal fun setWriter(task: WritingTask, route: WritingRoute?) {
+        require(route == null || available(route))
+        val edit = settings.edit()
+        if (route == null) edit.remove(task.slot) else edit.putString(task.slot, route.persisted)
+        edit.apply()
+    }
+
+    internal fun resetWriters() {
+        val edit = settings.edit()
+        WritingTask.entries.forEach { edit.remove(it.slot) }
+        edit.apply()
+    }
+
+    internal fun available(writer: WritingRoute): Boolean = writer.valid && connected(writer.provider) &&
+        (writer.provider != Provider.WORKER || writer.id in workerEditors)
+
+    internal val workerEditors: Set<String> get() =
+        settings.getStringSet("workerEditors", null)?.toSet() ?:
+            if (settings.contains("workerV2Model")) setOf(Model.CF_TURBO.editor) else emptySet()
+
+    internal val needsWorkerUpdate get() = connected(Provider.WORKER) && workerEditors.isEmpty()
+
+    fun connected(choice: Model) = connected(choice.provider) && !settings.getBoolean(choice.provider.textOnly, false) &&
         (!choice.worker || settings.getString("workerV2Model", null) == choice.name)
     fun connected(provider: Provider) = settings.contains(provider.slot.secret) &&
         (provider != Provider.WORKER || workerUrl != null)
@@ -100,22 +134,48 @@ class Preferences(context: Context) {
     // Never replay a saved Worker token to a different origin, even during verification.
     internal fun canReuse(provider: Provider, host: String?): Boolean = connected(provider) && when (provider) {
         Provider.WORKER -> host != null && host == workerUrl
-        Provider.OPENROUTER -> host == null
-        else -> false
+        else -> host == null
     }
 
-    internal fun saveVerified(choice: Model, key: String, host: String?, router: RouterOptions?, activate: Boolean) {
+    internal fun saveVerified(choice: Model, key: String, host: String?, router: RouterOptions?, activate: Boolean,
+                              editors: Set<String> = emptySet()) {
         val provider = choice.provider
         require((provider == Provider.OPENROUTER) == (router != null))
         require(router == null || validRouterEditor(router.editor))
+        val edit = settings.edit().remove(provider.textOnly)
+        if (host != null) edit.putString("workerUrl", host).putString("workerV2Model", choice.name)
+            .putStringSet("workerEditors", editors + Model.CF_TURBO.editor)
+        if (router != null) edit.putString("routerRoute", router.route.name).putString("routerEditor", router.editor)
+        if (activate) edit.putString("model", choice.name)
+        store(provider, key, host, edit)
+    }
+
+    /** Saving a writing-only connection must not select a new microphone destination. */
+    internal fun saveWriter(route: WritingRoute, key: String, host: String?, editors: Set<String>,
+                            task: WritingTask?) {
+        require(route.valid)
+        val provider = route.provider
+        val edit = settings.edit()
+        val sameCredential = canReuse(provider, host) &&
+            runCatching { readKey(provider, host) == key }.getOrDefault(false)
+        if (!sameCredential) {
+            // A text verification cannot certify a replacement key for audio.
+            edit.putBoolean(provider.textOnly, true)
+            if (host != null) edit.remove("workerV2Model")
+        }
+        if (host != null) {
+            require(route.id in editors)
+            edit.putString("workerUrl", host).putStringSet("workerEditors", editors)
+        }
+        if (task != null) edit.putString(task.slot, route.persisted)
+        if (sameCredential) check(edit.commit()) else store(provider, key, host, edit)
+    }
+
+    private fun store(provider: Provider, key: String, host: String?, edit: android.content.SharedPreferences.Editor) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, DeviceKeys.get(ALIAS))
         provider.associatedData(host)?.let { cipher.updateAAD(it) }
         val bytes = cipher.doFinal(key.toByteArray())
-        val edit = settings.edit()
-        if (host != null) edit.putString("workerUrl", host).putString("workerV2Model", choice.name)
-        if (router != null) edit.putString("routerRoute", router.route.name).putString("routerEditor", router.editor)
-        if (activate) edit.putString("model", choice.name)
         val slot = provider.slot
         check(edit.putString(slot.secret, Base64.encodeToString(bytes, Base64.NO_WRAP))
             .putString(slot.iv, Base64.encodeToString(cipher.iv, Base64.NO_WRAP)).commit())
@@ -133,7 +193,9 @@ class Preferences(context: Context) {
 
     fun forget(provider: Provider) {
         val edit = settings.edit().remove(provider.slot.secret).remove(provider.slot.iv)
-        if (provider == Provider.WORKER) edit.remove("workerUrl").remove("workerV2Model")
+        // Leave pins disconnected until the user explicitly reconnects or changes the destination.
+        edit.remove(provider.textOnly)
+        if (provider == Provider.WORKER) edit.remove("workerUrl").remove("workerV2Model").remove("workerEditors")
         if (provider == Provider.OPENROUTER) edit.remove("routerRoute").remove("routerEditor")
         edit.apply()
         if (Provider.entries.none { settings.contains(it.slot.secret) }) {
@@ -145,12 +207,16 @@ class Preferences(context: Context) {
     private companion object { const val ALIAS = "sesle.personal.groq" }
 }
 
+private val Provider.textOnly get() = "writingOnly_$name"
+private val WritingRoute.persisted get() = provider.name + ":" + id
+
 private data class KeySlot(val secret: String, val iv: String)
 private val Provider.slot get() = when (this) {
     Provider.GROQ -> KeySlot("secret", "iv")
     Provider.WORKER -> KeySlot("workerSecret", "workerIv")
     Provider.GEMINI -> KeySlot("geminiSecret", "geminiIv")
     Provider.OPENROUTER -> KeySlot("routerSecret", "routerIv")
+    Provider.ANTHROPIC -> KeySlot("anthropicSecret", "anthropicIv")
     Provider.OPENAI -> KeySlot("openaiSecret", "openaiIv")
 }
 

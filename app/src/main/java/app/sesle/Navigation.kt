@@ -88,8 +88,9 @@ internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
         item(R.drawable.waveform, R.string.personal_styles, getString(R.string.style_groups)) { dialogs.styles() }
     }
     group(R.string.nav_services) {
-        item(R.drawable.waveform, R.string.provider_model,
-            if (prefs.hasKey) prefs.model.title else getString(R.string.home_choose_provider)) { dialogs.models() }
+        val summary = if (prefs.hasKey) prefs.model.provider.title + " · " + monthly(prefs.plan, prefs.cleanup)
+            else getString(if (prefs.quickStart) R.string.quick_start else R.string.home_choose_provider)
+        item(R.drawable.waveform, R.string.provider_model, summary) { dialogs.models() }
         item(R.drawable.key, R.string.home_api_keys, getString(R.string.home_manage_connections)) { dialogs.connections() }
         item(R.drawable.mic, R.string.home_microphone, getString(
             if (hasMic()) R.string.home_mic_granted else R.string.home_mic_allow)) { microphone() }

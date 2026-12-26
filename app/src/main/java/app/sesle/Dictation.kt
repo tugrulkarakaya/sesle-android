@@ -80,9 +80,18 @@ class Dictation(
         val host = if (model.worker) prefs.workerUrl ?: return listener.failed(context.getString(R.string.err_worker_address)) else null
         if (host != null && !validWorker(host)) return listener.failed(context.getString(R.string.err_worker_address))
         val route = prefs.writingRoute
+        val clean = prefs.cleanup
+        fun taskFor(writing: Boolean): WritingTask? = when {
+            writing && previous != null -> WritingTask.REVISE
+            writing -> WritingTask.COMPOSE
+            clean -> WritingTask.EDIT
+            else -> null
+        }
+        val initialTask = taskFor(compose)
+        if (initialTask != null && !prefs.available(route.plan.writer(initialTask)))
+            return listener.failed(context.getString(R.string.writer_missing, context.getString(initialTask.label)))
         val session = Session(host, model, compose, route.router ?: RouterOptions())
         val language = prefs.spokenLanguage
-        val clean = prefs.cleanup
         val style = prefs.styleFor(packageName)
         current = session
         update(Phase.RECORDING)
@@ -93,6 +102,7 @@ class Dictation(
                 }
                 if (session.cancelled) return@Thread
                 val formatting = { deliver(session) { update(Phase.FORMATTING) } }
+                if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
                 session.speech.begin(key, language)
                 val audio = capture(session)
                 if (session.cancelled) return@Thread
@@ -104,8 +114,21 @@ class Dictation(
                     session.captured = true
                     session.writing
                 }
-                if (writing) {
+                if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
+                // Only after the bubble seals the mode do we need the corresponding text credential.
+                // No unused provider sees the audio, text or a previous draft.
+                val task = taskFor(writing)
+                val pin = task?.let { route.plan.pinned[it] }
+                if (pin != null) {
+                    if (!prefs.available(pin)) throw RecordingError(R.string.err_writer_disconnected)
+                    val writerHost = route.worker.takeIf { pin.provider == Provider.WORKER }
+                    val secret = if (pin.provider == model.provider) key else try {
+                        prefs.readKey(pin.provider, writerHost)
+                    } catch (_: Exception) { throw RecordingError(R.string.err_key_missing) }
                     if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
+                    session.speech.selectWriter(WritingAccess(pin, secret, writerHost))
+                }
+                if (writing) {
                     val drafts = session.speech.compose(audio, previous, formatting)
                     deliver(session) {
                         current = null

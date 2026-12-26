@@ -1,6 +1,5 @@
 <resources>
     <string name="router_guide">Tek anahtarla Whisper ve farklı metin modelleri</string>
-    <string name="router_notice">OpenRouter sesi ve istediğin metin düzenlemelerini model sağlayıcılarına iletir.</string>
     <string name="router_billing">Ses ve yazı için tek OpenRouter anahtarı kullan. Tercih ettiğin sağlayıcı kullanılamazsa başka bir sağlayıcı seçilebilir. Ücretler değişebilir.</string>
     <string name="err_openrouter_key">OpenRouter API anahtarını kontrol et. sk-or- ile başlamalı.</string>
     <string name="key_reuse">Kayıtlı · tekrar kullanmak için boş bırak</string>
@@ -11,7 +10,6 @@
     <string name="router_auto_hint">Sağlayıcıyı OpenRouter seçsin</string>
     <string name="router_cost_hint">Önce DeepInfra’yı dene</string>
     <string name="router_speed_hint">OpenRouter kredisiyle önce Groq’u dene</string>
-    <string name="router_text">Akıllı düzenleme ve Anlat Yaz modeli</string>
     <string name="router_custom">Özel model kimliği</string>
     <string name="router_id_hint">OpenRouter’dan bir sohbet modeli gir</string>
     <string name="router_id_error">Metin modeli kimliğini sağlayıcı/model biçiminde gir.</string>

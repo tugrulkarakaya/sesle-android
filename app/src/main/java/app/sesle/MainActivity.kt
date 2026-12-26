@@ -402,7 +402,7 @@ class MainActivity : Activity(), Listener {
             return
         }
         // Keep the revision disclosure above the action even for long drafts.
-        put(privacyLine(getString(R.string.compose_provider, prefs.model.editProvider)), top = 6)
+        put(privacyLine(composeNotice(prefs)), top = 6)
         put(draftReview(writing, onRevise = { onMicTap(writing) }, onClose = {
             if (idle && take.writing === writing) {
                 take.writing = null
@@ -414,10 +414,11 @@ class MainActivity : Activity(), Listener {
     private fun privacy(): LinearLayout {
         val model = prefs.model
         val message = when {
+            prefs.quickStart -> getString(R.string.quick_defaults)
             !prefs.hasKey -> getString(R.string.guide_intro)
-            !take.compose || !ready -> model.notice(this, prefs.cleanup)
+            !take.compose || !ready -> model.notice(this, prefs.cleanup, prefs.writer(WritingTask.EDIT))
             take.writing != null -> model.notice(this, false)
-            else -> model.notice(this, false) + " " + getString(R.string.compose_provider, model.editProvider)
+            else -> model.notice(this, false) + " " + composeNotice(prefs)
         }
         return privacyLine(if (ready) message else "$message ${getString(R.string.journal_default)}")
     }
@@ -478,13 +479,26 @@ class MainActivity : Activity(), Listener {
             divider()
             put(micOption())
         }, top = 11)
+        if (prefs.quickStart) {
+            put(row().apply {
+                pad(12, 9)
+                minimumHeight = dp(48)
+                put(label(getString(R.string.models_advanced), 14, green, true))
+                put(label(getString(R.string.home_choose_provider), 14, dim).apply {
+                    gravity = Gravity.END
+                }, 0, weight = 1f, left = 8)
+                put(icon(R.drawable.right, green), 18, 18, left = 5)
+                press { dialogs.providerPicker(true, dialogs::close) }
+            }, top = 5)
+        }
     }
 
     private fun keyOption() = if (prefs.hasKey) {
         option(R.drawable.key, getString(R.string.home_api_keys), getString(R.string.home_manage_connections),
             done = true) { dialogs.connections() }
     } else {
-        option(R.drawable.key, getString(R.string.home_choose_provider), getString(R.string.home_provider_list),
+        option(R.drawable.key, getString(if (prefs.quickStart) R.string.quick_start else R.string.home_choose_provider),
+            getString(if (prefs.quickStart) R.string.quick_subtitle else R.string.home_provider_list),
             highlight = true) { dialogs.setupProvider() }
     }
 
@@ -498,12 +512,20 @@ class MainActivity : Activity(), Listener {
         val model = prefs.model
         put(providerBadge(model.provider), 40, 40)
         put(column().apply {
-            val route = getString(if (model.worker) R.string.home_model_worker else R.string.home_model_direct)
+            val task = when {
+                take.compose && take.writing != null -> WritingTask.REVISE
+                take.compose -> WritingTask.COMPOSE
+                prefs.cleanup -> WritingTask.EDIT
+                else -> null
+            }
             val limit = getString(if (model == Model.LIVE) R.string.home_live_limit else R.string.home_limit, LIMIT / 60)
             put(label(model.title, 15, ink, true))
-            val detail = if (resources.configuration.run { screenWidthDp < 355 || fontScale > 1.1f })
-                "$route\n$limit" else "$route · $limit"
-            put(label(detail, 13, dim), top = 3)
+            if (task != null) {
+                val writer = prefs.writer(task)
+                val target = if (writer.provider == model.provider) writer.modelName else writer.summary
+                put(label(getString(task.label) + " · " + target, 13, green), top = 3)
+            }
+            put(label(limit, 13, dim), top = 3)
         }, 0, weight = 1f, left = 11)
         put(icon(R.drawable.down, dim), 19, 19, left = 6)
         press { dialogs.models() }
@@ -667,7 +689,7 @@ class MainActivity : Activity(), Listener {
         when {
             engine.phase == Phase.RECORDING -> engine.stop()
             !idle -> cancel()
-            !prefs.hasKey -> dialogs.key()
+            !prefs.hasKey -> dialogs.setupProvider()
             !hasMic() -> microphone()
             else -> {
                 take.problem = null
@@ -710,8 +732,8 @@ class MainActivity : Activity(), Listener {
         menus.visibility = if (free) View.VISIBLE else View.INVISIBLE
         recordingHint.text = when {
             free -> ""
-            phase == Phase.FORMATTING && take.compose -> prefs.model.editProvider
-            phase == Phase.FORMATTING -> getString(R.string.home_smart_edit)
+            phase == Phase.FORMATTING && take.compose -> prefs.writer(if (take.revising) WritingTask.REVISE else WritingTask.COMPOSE).summary
+            phase == Phase.FORMATTING -> prefs.writer(WritingTask.EDIT).summary
             !recording -> prefs.model.title
             prefs.model == Model.LIVE -> getString(R.string.home_live_active)
             else -> getString(R.string.home_send_after)

@@ -1,6 +1,5 @@
 <resources>
     <string name="router_guide">Whisper e vários editores com uma chave</string>
-    <string name="router_notice">O OpenRouter envia o áudio e as edições solicitadas aos provedores de modelos.</string>
     <string name="router_billing">Use uma chave do OpenRouter para voz e texto. Se o provedor preferido estiver indisponível, outro poderá ser usado. Os preços variam.</string>
     <string name="err_openrouter_key">Confira a chave do OpenRouter. Ela deve começar com sk-or-.</string>
     <string name="key_reuse">Salva · deixe em branco para reutilizar</string>
@@ -11,7 +10,6 @@
     <string name="router_auto_hint">Deixar o OpenRouter escolher o provedor</string>
     <string name="router_cost_hint">Tentar DeepInfra primeiro</string>
     <string name="router_speed_hint">Tentar Groq primeiro com créditos do OpenRouter</string>
-    <string name="router_text">Modelo de edição e composição</string>
     <string name="router_custom">ID de modelo personalizado</string>
     <string name="router_id_hint">Insira um modelo de chat do OpenRouter</string>
     <string name="router_id_error">Use o formato provedor/modelo para o ID do modelo de texto.</string>

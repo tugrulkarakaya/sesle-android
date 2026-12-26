@@ -16,6 +16,7 @@ class RoutingTest {
             val request = transport.buildRequest("models", "test-credential", "", null)
             val url = when (provider) {
                 Provider.OPENAI -> "https://api.openai.com/v1/models"
+                Provider.ANTHROPIC -> "https://api.anthropic.com/v1/models"
                 Provider.OPENROUTER -> "https://openrouter.ai/api/v1/models"
                 Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/models"
                 Provider.GROQ -> "https://api.groq.com/openai/v1/models"
@@ -23,7 +24,10 @@ class RoutingTest {
             }
             assertEquals(url, request.url.toString())
             val google = provider == Provider.GEMINI
-            assertEquals(if (google) null else "Bearer test-credential", request.header("Authorization"))
+            val claude = provider == Provider.ANTHROPIC
+            assertEquals(if (claude) "test-credential" else null, request.header("x-api-key"))
+            assertEquals(if (claude) "2026-10-21" else null, request.header("anthropic-version"))
+            assertEquals(if (google || claude) null else "Bearer test-credential", request.header("Authorization"))
             assertEquals(if (google) "test-credential" else null, request.header("x-goog-api-key"))
             transport.cancel()
             assertThrows(CancellationException::class.java) { transport.request("models","mock","",null) }
@@ -35,6 +39,7 @@ class RoutingTest {
             val provider = adapter(model, Transport { _,_,_,_ -> error("Unexpected request") }, "fake")
             when (model.provider) {
                 Provider.OPENAI -> assertTrue(provider is OpenAI)
+                Provider.ANTHROPIC -> fail("Claude is text-only")
                 Provider.OPENROUTER -> assertTrue(provider is OpenRouter)
                 Provider.GEMINI -> assertTrue(provider is Gemini)
                 Provider.GROQ -> assertTrue(provider is Groq)

@@ -20,8 +20,6 @@
     <string name="home_bubble">Bulle de dictée</string>
     <string name="home_bubble_enabled">Active quand le clavier s’affiche</string>
     <string name="home_bubble_optional">Facultatif · Écris dans d’autres applis</string>
-    <string name="home_model_worker">Cloudflare · Changer de modèle</string>
-    <string name="home_model_direct">Accès direct · Changer de modèle</string>
     <string name="home_bubble_card_title">Écris dans d’autres applis</string>
     <string name="home_bubble_card_body">Affiche la bulle de dictée quand tu ouvres ton clavier habituel.</string>
     <string name="home_bubble_setup">Configurer la bulle</string>

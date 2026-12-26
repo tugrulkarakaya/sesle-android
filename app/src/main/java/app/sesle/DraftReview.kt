@@ -185,8 +185,7 @@ internal fun Context.draftReview(
             put(copyButton(true))
             put(prose(getString(R.string.compose_both), dim, 13), top = 3)
         }
-        if (overlay || inSheet) put(prose(getString(R.string.compose_provider,
-            Preferences(context).model.editProvider), dim, 13), top = 7)
+        if (overlay || inSheet) put(prose(context.composeNotice(Preferences(context)), dim, 13), top = 7)
     }
     render()
     return card

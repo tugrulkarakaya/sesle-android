@@ -159,7 +159,8 @@ class NavigationTest {
     }
 
     @Test fun providerSetupProtectsInputAndBackDistinguishesSetupFromKeyManagement() = activity {
-        window.decorView.tap("Choose provider")
+        window.decorView.tap("Connect Groq")
+        panel.tap("Advanced")
         for (provider in listOf(Provider.GROQ, Provider.OPENAI, Provider.GEMINI, Provider.OPENROUTER)) {
             panel.tap(provider.title)
             val title = getString(R.string.key_label, provider.title)
@@ -188,6 +189,8 @@ class NavigationTest {
             assertFalse(prefs.connected(provider))
         }
         panel.tap("Back")
+        checkSheet("Connect Groq")
+        systemBack()
         assertPage("dictate")
         openTab("settings")
         window.decorView.tap("API keys")
@@ -200,7 +203,8 @@ class NavigationTest {
     }
 
     @Test fun openRouterOptionsAreLocalUntilTheConnectionIsVerified() = activity {
-        window.decorView.tap("Choose provider")
+        window.decorView.tap("Connect Groq")
+        panel.tap("Advanced")
         panel.tap("OpenRouter")
         checkSheet("OpenRouter API key")
         panel.button("Get OpenRouter key ↗")
@@ -210,12 +214,12 @@ class NavigationTest {
         panel.tap(Model.OR_FULL.title)
         panel.tap("Speech provider preference")
         panel.tap("Prefer lower cost")
-        panel.tap("Editing and Compose model")
+        panel.tap("Writing default")
         panel.tap("GPT-6 Luna")
         assertEquals("temporary value", credential.text.toString())
         assertTrue(panel.find("GPT-6 Luna")!!.isShown)
         assertTrue(panel.find("Prefer lower cost")!!.isShown)
-        panel.tap("Editing and Compose model")
+        panel.tap("Writing default")
         panel.tap("Custom model ID")
         panel.findInput("Custom model ID").setText("https://example.org")
         panel.tap("Verify and save")
@@ -235,6 +239,7 @@ class NavigationTest {
         assertFalse(prefs.hasKey)
         assertTrue(prefs.canReuse(Provider.WORKER, original))
         assertFalse(prefs.canReuse(Provider.WORKER, "https://other.example.org"))
+        drawPage()
         window.decorView.tap("Choose provider")
         panel.tap("Cloudflare")
         assertNull(panel.find(Model.TURBO.title))
@@ -425,7 +430,7 @@ class NavigationTest {
                     assertTrue("Fallback navigation for $language", translations.add(tabs.values.map { getString(it) }))
                     assertPage("dictate")
                     fitScreen()
-                    for (id in listOf(R.string.home_choose_provider, R.string.home_demo, R.string.home_microphone)) {
+                    for (id in listOf(R.string.quick_start, R.string.home_demo, R.string.home_microphone)) {
                         window.decorView.button(getString(id))
                     }
                     openTab("settings")

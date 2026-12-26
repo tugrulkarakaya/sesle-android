@@ -20,8 +20,6 @@
     <string name="home_bubble">Dictation bubble</string>
     <string name="home_bubble_enabled">Active when the keyboard opens</string>
     <string name="home_bubble_optional">Optional · Write in other apps</string>
-    <string name="home_model_worker">Cloudflare · Change model</string>
-    <string name="home_model_direct">Direct · Change model</string>
     <string name="home_bubble_card_title">Write in other apps</string>
     <string name="home_bubble_card_body">Show the dictation bubble when your keyboard opens. Keep using your usual keyboard.</string>
     <string name="home_bubble_setup">Set up bubble</string>

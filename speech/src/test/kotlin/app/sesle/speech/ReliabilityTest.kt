@@ -108,6 +108,38 @@ class ReliabilityTest {
     private fun connect(socket: WebSocket) = Live(WebSocket.Factory { _, _ -> socket })
         .apply { connect("https://example.org", "test", SpokenLanguage.AUTO) }
 
+    @Test fun liveAudioStaysOnTheWorkerWhileTheChosenWriterOnlyGetsCommittedText() {
+        val socket = FakeSocket()
+        val live = Live(WebSocket.Factory { request, _ ->
+            assertEquals("voice.example.org", request.url.host)
+            assertEquals("Bearer " + "v".repeat(32), request.header("Authorization"))
+            socket
+        })
+        socket.onChunk = {
+            assertTrue(it.has("audio_base_64"))
+            assertTrue(it.getBoolean("commit"))
+            live.onMessage(socket, """{"message_type":"committed_transcript","text":"Hello"}""")
+        }
+        val session = SpeechSession(Model.LIVE, "https://voice.example.org", RouterRoute.AUTO, "", { provider, host ->
+            object : SessionTransport {
+                override fun cancel() {}
+                override fun request(path: String, key: String, contentType: String, body: ByteArray?): JSONObject {
+                    assertEquals(Provider.OPENAI, provider)
+                    assertNull(host)
+                    assertEquals("chat/completions", path)
+                    assertEquals("sk-proj-" + "x".repeat(40), key)
+                    val data = JSONObject(String(body!!))
+                    assertEquals("Hello", data.getJSONArray("messages").getJSONObject(1).getString("content"))
+                    return JSONObject("""{"choices":[{"message":{"content":"Hello."},"finish_reason":"stop"}]}""")
+                }
+            }
+        }, live)
+        session.begin("v".repeat(32), SpokenLanguage.AUTO)
+        session.feed(ShortArray(3000), 3000, true)
+        session.selectWriter(WritingAccess(WritingRoute(Provider.OPENAI, "gpt-6-luna"), "sk-proj-" + "x".repeat(40)))
+        assertEquals("Hello.", session.finish(ByteArray(0), true, Style.FORMAL) {}.text)
+    }
+
     @Test fun liveSendsOneSelectedLanguageCodeAndNoQueryForAuto() {
         for (language in SpokenLanguage.entries) {
             var connected = false

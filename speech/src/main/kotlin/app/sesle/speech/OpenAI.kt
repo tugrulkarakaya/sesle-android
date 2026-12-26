@@ -3,26 +3,35 @@ package app.sesle.speech
 import org.json.JSONObject
 
 internal class OpenAI(
-    private val transport: Transport,
-    private val key: String,
+    transport: Transport,
+    key: String,
     private val model: Model
-) : SpeechProvider {
-    override fun verify() {
-        if (key.startsWith("sk-or-") || !key.matches(Regex("sk-[A-Za-z0-9_.-]{12,509}"))) {
-            throw UserError(SpeechIssue.OPENAI_KEY)
-        }
-        val response = transport.request("models/${model.id}", key, "", null)
-        if (response.opt("id") != model.id) {
-            throw UserError(SpeechIssue.NO_ACCESS)
-        }
-    }
+) : OpenAIWriter(transport, key, model.editor), SpeechProvider {
+    override fun verify() = verifyModel(model.id)
 
     override fun transcribe(wav: ByteArray, language: SpokenLanguage): String =
         transcribeMultipart(transport, key, model, wav, language)
+}
+
+internal open class OpenAIWriter(
+    protected val transport: Transport,
+    protected val key: String,
+    private val editor: String
+) : Writer {
+    override fun verifyWriting(): Set<String> {
+        verifyModel(editor)
+        return emptySet()
+    }
+
+    protected fun verifyModel(id: String) {
+        Provider.OPENAI.checkKey(key)
+        val response = transport.request("models/$id", key, "", null)
+        if (response.opt("id") != id) throw UserError(SpeechIssue.NO_ACCESS)
+    }
 
     override fun revise(raw: String, instructions: String): String {
         val request = JSONObject()
-            .put("model", model.editor)
+            .put("model", editor)
             .put("messages", chatMessages(instructions, raw))
             .put("reasoning_effort", "none")
             .put("max_completion_tokens", editBudget(raw.length))

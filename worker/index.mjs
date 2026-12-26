@@ -1,8 +1,9 @@
-// Single-owner gateway. The client chooses a speech model, never an upstream host or editor.
+// Single-owner gateway. Clients choose from these model IDs, never an upstream host.
 const whisper = '@cf/openai/whisper-large-v3-turbo'
 const scribe = 'elevenlabs/scribe-v3'
 const live = 'scribe_v3_live'
 const editor = '@cf/openai/gpt-oss-20b'
+const editors = [editor, '@cf/openai/gpt-oss-120b']
 const languages = new Set(['en', 'tr', 'es', 'de', 'fr', 'pt', 'it', 'nl', 'ar', 'ru', 'hi', 'ja', 'ko', 'zh',
   'pl', 'sv', 'no', 'da', 'fi', 'el', 'cs', 'hu', 'ro', 'uk', 'bg', 'hr', 'sr', 'sk', 'ca', 'he', 'id', 'ms', 'vi', 'th', 'ta', 'ur'])
 const maxWavBytes = 44 + 300 * 16000 * 2
@@ -63,13 +64,16 @@ function finalText(response) {
 async function write(req, ai) {
   let body
   try { body = await req.json() } catch { return error(400) }
+  // The original v2 protocol allowed the client to omit its editor.
+  const model = body?.model === undefined ? editor : body.model
+  if (!editors.includes(model)) return error(400)
   const messages = body?.messages
   if (!Array.isArray(messages) || messages.length !== 2 ||
       messages.some(m => typeof m?.content !== 'string' || !m.content.trim() ||
         m.content.length > maxMessage)) return error(400)
-  // Project the two positional messages into Responses. Never pass client model or request options.
+  // Project the two positional messages into Responses. Ignore client generation options.
   const input = messages[1].content
-  const response = await infer(ai, editor, {
+  const response = await infer(ai, model, {
     instructions:messages[0].content, input, stream:false, reasoning:{effort:'low'},
     max_output_tokens:input.length <= 1200 ? 2048 : input.length <= 2400 ? 4096 : 8192,
     temperature:0.1
@@ -122,7 +126,7 @@ async function route(req, env, send) {
   const url = new URL(req.url)
   if (req.method === 'GET' && url.pathname === '/models') {
     const ids = env.ELEVENLABS_KEY ? [whisper, scribe, live] : [whisper, scribe]
-    return json({sesle:2, editor, data:ids.map(id=>({id}))})
+    return json({sesle:2, editor, editors, data:ids.map(id=>({id}))})
   }
   if (req.method === 'GET' && url.pathname === '/live')
     return stream(req, url, env.ELEVENLABS_KEY, send)

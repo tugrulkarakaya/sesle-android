@@ -90,7 +90,7 @@ class VisualReviewTest {
     }
 
     @Test fun firstRunReadyRecordingAndResult() = review("tr") {
-        capture("tr-setup", R.string.home_demo, R.string.home_choose_provider, R.string.home_microphone)
+        capture("tr-setup", R.string.home_demo, R.string.quick_start, R.string.home_microphone)
         ready()
         capture("tr-ready", R.string.home_start, R.string.home_help)
         phaseChanged(Phase.RECORDING)

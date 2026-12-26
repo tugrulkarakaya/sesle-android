@@ -4,6 +4,7 @@ enum class Provider(val title: String, val keyUrl: String?) {
     GROQ("Groq", "https://console.groq.com/keys"),
     OPENROUTER("OpenRouter", "https://openrouter.ai/settings/keys"),
     OPENAI("OpenAI", "https://platform.openai.com/api-keys"),
+    ANTHROPIC("Claude", "https://console.anthropic.com/settings/keys"),
     GEMINI("Gemini", "https://aistudio.google.com/apikey"),
     WORKER("Cloudflare", null)
 }
@@ -24,6 +25,7 @@ enum class Model(val provider: Provider, val title: String, val id: String) {
     val worker get() = provider == Provider.WORKER
     val editor get() = when (provider) {
         Provider.OPENAI -> "gpt-6-luna"
+        Provider.ANTHROPIC -> error("Claude is text-only")
         Provider.GEMINI -> id
         Provider.WORKER -> "@cf/openai/gpt-oss-20b"
         Provider.OPENROUTER, Provider.GROQ -> "openai/gpt-oss-20b"

@@ -20,8 +20,6 @@
     <string name="home_bubble">Bolha de ditado</string>
     <string name="home_bubble_enabled">Ativa ao abrir o teclado</string>
     <string name="home_bubble_optional">Opcional · Escreva em outros apps</string>
-    <string name="home_model_worker">Cloudflare · Trocar modelo</string>
-    <string name="home_model_direct">Conexão direta · Trocar modelo</string>
     <string name="home_bubble_card_title">Escreva em outros apps</string>
     <string name="home_bubble_card_body">Mostre a bolha de ditado ao abrir o teclado. Continue usando seu teclado de sempre.</string>
     <string name="home_bubble_setup">Configurar bolha</string>

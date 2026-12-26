@@ -10,15 +10,16 @@ internal class Gemini(
     private val transport: Transport,
     private val key: String,
     private val model: Model
-) : SpeechProvider {
+) : SpeechProvider, Writer {
     private val path = "models/${model.id}"
 
+    override fun verifyWriting(): Set<String> {
+        verify()
+        return emptySet()
+    }
+
     override fun verify() {
-        // Auth keys can contain dots and do not necessarily use the old AIza prefix.
-        if (!key.matches(Regex("[!-~]{12,1024}")) || key.startsWith("gsk_") ||
-            key.startsWith("sk_") || key.startsWith("sk-")) {
-            throw UserError(SpeechIssue.GEMINI_KEY)
-        }
+        Provider.GEMINI.checkKey(key)
         val info = transport.request(path, key, "", null)
         val methods = info.optJSONArray("supportedGenerationMethods")
         val matchesModel = info.optString("name") == path || info.optString("baseModelId") == model.id

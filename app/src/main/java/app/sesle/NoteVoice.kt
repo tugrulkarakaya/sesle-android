@@ -89,7 +89,7 @@ internal class NoteVoice(
                         pad(15)
                         background = shape(mint, 16)
                     }, top = 12)
-                    put(prose(getString(R.string.compose_provider, prefs.model.editProvider), size = 14), top = 10)
+                    put(prose(composeNotice(prefs), size = 14), top = 10)
                     put(primary(getString(R.string.compose_start), R.drawable.mic) {
                         setup.close()
                         begin(Session(NoteInsertion(field), true))

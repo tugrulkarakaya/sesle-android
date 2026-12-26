@@ -94,6 +94,7 @@ class OpenRouterTest {
 
     @Test fun writingModelIsScopedToTheSessionAndReasoningOptionsAreModelSpecific() {
         for ((editor, effort) in mapOf("openai/gpt-oss-20b" to "low", "openai/gpt-oss-120b" to "low",
+            "anthropic/claude-haiku-5.5" to "low", "anthropic/claude-sonnet-5.6" to "low",
             "openai/gpt-6-luna" to "none", "custom/model-3.5:free" to null)) {
             val client = adapter(Model.OR_FULL, Transport { path, _, _, bytes ->
                 assertEquals("chat/completions", path)

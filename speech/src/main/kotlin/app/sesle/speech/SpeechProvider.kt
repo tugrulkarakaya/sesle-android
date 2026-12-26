@@ -17,18 +17,16 @@ internal fun editBudget(length: Int) = when {
     else -> 8192
 }
 
-internal interface SpeechProvider {
+internal interface SpeechProvider : WritingProvider {
     fun verify()
     fun transcribe(wav: ByteArray, language: SpokenLanguage): String
-    fun revise(raw: String, instructions: String): String
-    fun draft(input: String, instructions: String): String = revise(input, instructions)
 }
 
 internal fun SpeechProvider.dictate(
     wav: ByteArray, language: SpokenLanguage, cleanup: Boolean, style: Style = Style.FORMAL, formatting: () -> Unit
 ): Transcript = edit(transcribe(wav, language).trim(), cleanup, style, formatting)
 
-internal fun SpeechProvider.edit(raw: String, cleanup: Boolean, style: Style = Style.FORMAL, formatting: () -> Unit): Transcript {
+internal fun WritingProvider.edit(raw: String, cleanup: Boolean, style: Style = Style.FORMAL, formatting: () -> Unit): Transcript {
     if (raw.isBlank()) throw UserError(SpeechIssue.NO_SPEECH)
     if (raw.length > MAX_TRANSCRIPT_LENGTH) throw UserError(SpeechIssue.TOO_LARGE)
     if (!cleanup) return Transcript(raw)
