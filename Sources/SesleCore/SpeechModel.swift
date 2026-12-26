@@ -25,7 +25,7 @@ public enum RouterEditor: String, Codable, CaseIterable, Sendable {
 /// Each case is a complete route. Never reuse a stored route for a different provider.
 public enum SpeechModel: String, CaseIterable, Codable, Sendable {
     case turbo, full, openAIFull, geminiLite, geminiFlash
-    case routerTurbo, routerFull, workersAI, scribe, live
+    case routerTurbo, routerFull, cloudflare, workersAI, scribe, live
 
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
@@ -45,6 +45,7 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
         case .openAIFull: return "OpenAI"
         case .geminiLite, .geminiFlash: return "Gemini"
         case .routerTurbo, .routerFull: return "OpenRouter"
+        case .cloudflare: return "Cloudflare Direct"
         case .workersAI, .scribe, .live: return "Cloudflare"
         }
     }
@@ -58,9 +59,10 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
         case .geminiFlash: return "Gemini 3.8 Flash"
         case .routerTurbo: return "OpenRouter · Whisper Turbo"
         case .routerFull: return "OpenRouter · Whisper V3"
-        case .workersAI: return "Workers AI · Whisper Turbo"
-        case .scribe: return "Cloudflare · ElevenLabs Scribe V3"
-        case .live: return "Cloudflare · Scribe Live"
+        case .cloudflare: return "Cloudflare Direct · Whisper Turbo"
+        case .workersAI: return "Cloudflare Worker · Whisper Turbo"
+        case .scribe: return "Cloudflare Worker · ElevenLabs Scribe V3"
+        case .live: return "Cloudflare Worker · Scribe Live"
         }
     }
 
@@ -73,7 +75,7 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
         case .routerFull: return "openai/whisper-large-v3"
         case .geminiLite: return "gemini-3.5-flash-lite"
         case .geminiFlash: return "gemini-3.8-flash"
-        case .workersAI: return "@cf/openai/whisper-large-v3-turbo"
+        case .cloudflare, .workersAI: return "@cf/openai/whisper-large-v3-turbo"
         case .scribe: return "elevenlabs/scribe-v3"
         case .live: return "scribe_v3_live"
         }
@@ -83,15 +85,20 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
         switch self {
         case .openAIFull: return "gpt-6-luna"
         case .geminiLite, .geminiFlash: return transcriptionID
-        case .workersAI, .scribe, .live: return "@cf/openai/gpt-oss-20b"
+        case .cloudflare, .workersAI, .scribe, .live: return "@cf/openai/gpt-oss-20b"
         default: return RouterEditor.standard.rawValue
         }
     }
 
     public var isRouter: Bool { self == .routerTurbo || self == .routerFull }
-    public var isWorker: Bool { provider == "Cloudflare" }
+    public var isWorker: Bool { self == .workersAI || self == .scribe || self == .live }
+    public var providerTitle: String { isWorker ? "Cloudflare Worker" : provider }
 
     func endpoint(key: String, workerURL: String) throws -> String {
+        if self == .cloudflare {
+            let credential = try CloudflareCredential(key)
+            return "https://api.cloudflare.com/client/v4/accounts/\(credential.accountID)/ai"
+        }
         guard (12...1024).contains(key.utf8.count),
               key.utf8.allSatisfy({ (33...126).contains($0) }) else { throw SpeechError.invalidKey }
         if key.lowercased().hasPrefix("sk-ant-") || (!isRouter && key.lowercased().hasPrefix("sk-or-")) { throw SpeechError.invalidKey }
@@ -122,6 +129,35 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
             else { throw SpeechError.invalidWorker }
             return "https://\(host)"
         }
+    }
+}
+
+/// The two direct API fields form one Keychain item. A Worker token cannot be used here.
+public struct CloudflareCredential: Sendable {
+    public let accountID: String
+    let token: String
+
+    public init(_ stored: String) throws {
+        let pair = stored.components(separatedBy: "\n")
+        guard pair.count == 2, pair[0].utf8.count == 32,
+              pair[0].utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) || (65...70).contains($0) }),
+              pair[1].range(of: #"^[a-zA-Z0-9_.~-]{20,512}\z"#, options: .regularExpression) != nil,
+              !["gsk_", "sk-", "sk_", "AIza", "AQ."].contains(where: pair[1].hasPrefix)
+        else { throw SpeechError.invalidKey }
+        accountID = pair[0].lowercased()
+        token = pair[1]
+    }
+
+    /// A blank token can only reuse the original account, even while editing a saved connection.
+    public static func entry(account: String, token: String, saved: String?) throws -> String {
+        let id = account.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if token.isEmpty {
+            guard let saved, try Self(saved).accountID == id else { throw SpeechError.invalidKey }
+            return ""
+        }
+        let value = id + "\n" + token
+        _ = try Self(value)
+        return value
     }
 }
 

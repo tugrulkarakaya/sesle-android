@@ -35,7 +35,7 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var tones = ["personal":"casual","work":"formal","email":"formal","other":"formal"]
     public var style: String { tones[audience.rawValue] ?? "formal" }
     public var transcriptionID: String {
-        if model.isRouter || model.isWorker { return "" }
+        if model.isRouter || model.isWorker || model == .cloudflare { return "" }
         let override = models[model.rawValue] ?? ""
         if model == .openAIFull && override.trimmingCharacters(in: .whitespacesAndNewlines) == "gpt-4o-mini-transcribe" {
             return ""
@@ -43,7 +43,7 @@ public struct Preferences: Codable, Equatable, Sendable {
         return override
     }
     public var editorID: String {
-        if model.isWorker { return model.editorID }
+        if model.isWorker || model == .cloudflare { return model.editorID }
         guard model.isRouter else { return editors[model.rawValue] ?? "" }
         let choice = routerEditor ?? .standard
         return choice == .custom ? (customRouterEditor ?? "") : choice.rawValue

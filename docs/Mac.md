@@ -42,6 +42,7 @@ For hardware builds, copy Config/Local.xcconfig.example to Config/Local.xcconfig
 Use invented data. Do not publish screenshots containing real keys, meetings or messages.
 
 - [ ] Launch with a Turkish system locale. The main app starts in English. Select Turkish inside the app, restart, then change speech language separately. Check VoiceOver, Reduce Motion, dark appearance and Accessibility text sizes.
+- [ ] Connect Cloudflare Direct with a scoped token. Test Auto and a language hint, switch a writing task to 120B, and remove the Direct key. Check the original Worker connection still works.
 - [ ] Verify a provider, remove its key and verify again. A key from another provider must never appear. Switch Cloudflare origins. A saved token must stay associated with the original origin.
 - [ ] Start with the short Groq form. Review **Monthly example** before connecting. Expect about $0.90 per month with the defaults. Turn Smart editing off and confirm that only its row drops out. Try an unpriced custom model and verify the known subtotal label.
 - [ ] With Groq speech active, verify a separate Anthropic writer for Compose. Set OpenRouter as the revision service. Check both destinations on Voice and the previous-draft reminder. Close and reopen. Change the speech model and verify the two overrides persist. Reset one, then reset all. Also try saving a writing key before any speech key and confirm recording stays disconnected.

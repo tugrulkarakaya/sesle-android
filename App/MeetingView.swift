@@ -29,7 +29,7 @@ struct MeetingView: View {
     private var running: Bool { request != nil }
     private var cleanTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var cleanQuestion: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var provider: String { s.prefs.model.isWorker ? "Cloudflare Workers AI" : s.prefs.model.provider }
+    private var provider: String { s.prefs.model.providerTitle }
 
     var body: some View {
         Group {

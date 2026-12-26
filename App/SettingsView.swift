@@ -20,7 +20,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    link("Provider & key", "key", .provider, value: s.connected ? s.prefs.model.provider : s.t("Set up"))
+                    link("Provider & key", "key", .provider, value: s.connected ? s.prefs.model.providerTitle : s.t("Set up"))
                     link("Use in other apps", "keyboard", .keyboard).accessibilityIdentifier("settings.keyboard")
                     link("Spoken language", "waveform", .language,
                          value: s.prefs.language.isEmpty ? s.t("Auto") : s.prefs.language.uppercased())
@@ -79,10 +79,25 @@ struct SettingsView: View {
     }
 }
 
+struct CloudflareAccountField: View {
+    @EnvironmentObject var s: Studio
+    @Binding var account: String
+
+    var body: some View {
+        Text(s.t("In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed."))
+            .font(.footnote).foregroundStyle(.secondary)
+        TextField(s.t("Account ID"), text: $account)
+            .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
+            .accessibilityIdentifier("cloudflare.account")
+        Text(s.t("Workers AI API token")).font(.subheadline)
+    }
+}
+
 struct ConnectionView: View {
     @EnvironmentObject var s: Studio
     @Environment(\.dismiss) private var dismiss
     @State private var options = Preferences()
+    @State private var directID = ""
     @State private var key = ""
     @State private var validating = false
     @State private var confirm = false
@@ -96,7 +111,9 @@ struct ConnectionView: View {
     private var hasOverrides: Bool { WritingTask.allCases.contains { !options.followsSpeech($0) } }
 
     private func refresh() {
-        saved = (try? Vault.secret(options.account)) != nil
+        let existing = try? Vault.secret(options.account)
+        saved = existing != nil
+        directID = options.model == .cloudflare ? (try? CloudflareCredential(existing ?? "").accountID) ?? "" : ""
         key = ""
         problem = nil
     }
@@ -104,7 +121,16 @@ struct ConnectionView: View {
         validating = true
         problem = nil
         let chosen = options
-        let credential = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let token = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let credential: String
+        do {
+            credential = chosen.model == .cloudflare ? try CloudflareCredential.entry(account: directID, token: token,
+                saved: try? Vault.secret(chosen.account)) : token
+        } catch {
+            validating = false
+            problem = s.t("Check the 32-character Account ID and the Workers AI token with Read and Edit access.")
+            return
+        }
         job = Task {
             defer { validating = false }
             do {
@@ -194,6 +220,7 @@ struct ConnectionView: View {
                     .disabled(s.phase == .retry).keyboardType(.URL)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
             }
+            if options.model == .cloudflare { CloudflareAccountField(account: $directID) }
             SecureField(s.t(saved ? "Saved · enter to replace" : "API key or Worker token"), text: $key)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
                 .accessibilityIdentifier("provider.key")
@@ -224,7 +251,7 @@ struct ConnectionView: View {
         speech
         if options.model.isRouter {
             routerOptions.disabled(s.phase == .retry)
-        } else if !options.model.isWorker && s.phase != .retry {
+        } else if !options.model.isWorker && options.model != .cloudflare && s.phase != .retry {
             DisclosureGroup(s.t("Custom model IDs")) {
                 TextField(options.model.transcriptionID, text: Binding(
                     get: { options.models[options.model.rawValue] ?? "" },

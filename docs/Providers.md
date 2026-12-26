@@ -12,6 +12,7 @@ Choose **Advanced** to see the full form before connecting. Connected users open
 | [OpenRouter](https://openrouter.ai/docs/guides/overview/multimodal/stt) | `openai/whisper-large-v3-turbo` or `openai/whisper-large-v3` | GPT-OSS 20B by default, with GPT-6 Luna, GPT-OSS 120B, Claude or custom chat IDs available |
 | [OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text/) | `gpt-transcribe` | `gpt-6-luna` |
 | [Google Gemini](https://ai.google.dev/gemini-api/docs/audio) | `gemini-3.5-flash-lite` or `gemini-3.8-flash` | Selected Gemini model |
+| Cloudflare Direct | Workers AI Whisper Turbo | GPT-OSS 20B |
 | Personal Cloudflare Worker | Workers AI Whisper Turbo or ElevenLabs Scribe V3 | Workers AI `@cf/openai/gpt-oss-20b` |
 
 For direct connections, use the matching [OpenAI key](https://platform.openai.com/api-keys), [Gemini key](https://aistudio.google.com/apikey) or [Groq key](https://console.groq.com/keys). API billing can be separate from a consumer subscription. The app sends each request to the selected route only. OpenRouter may choose a different upstream provider within that route.
@@ -38,13 +39,28 @@ On upgrade, older Mini Transcribe selections use GPT Transcribe. OpenAI recommen
 
 [SpeechClient](../Sources/SesleCore/SpeechClient.swift) accepts separate transcription and editor model ID overrides for direct connections. Leave each field empty to use its default. For OpenAI and Groq, choose a speech model compatible with file transcription and an editor compatible with chat completions. Gemini overrides must support `generateContent`, structured JSON output and, for transcription, inline WAV audio. A model ID cannot change the service address. Provider catalogs and deprecations change, so test custom models with sample data.
 
+## Cloudflare Direct
+
+Use this connection for Whisper Turbo and GPT-OSS without deploying a Worker. A Cloudflare account and network access are required.
+
+1. Open [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) and choose **Use REST API**. Copy the 32-character **Account ID**.
+2. Choose **Create a Workers AI API Token**. Restrict it to that account with **Workers AI Read** and **Workers AI Edit**. Keep the token private. Avoid using a global API key or a Worker access code. See [Cloudflare's REST instructions](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
+3. In **Settings → Provider & key**, expand **Advanced** if needed. Under **Audio**, select **Cloudflare Direct · Whisper Turbo**. Paste the two values into their respective fields and tap **Verify and save**. This checks the model catalog without sending a recording or generating text. A real request is still needed to confirm inference permissions and available quota.
+4. Use **Auto** or choose a spoken language. Try a short, non-sensitive recording. GPT-OSS 20B handles writing by default. Under **Writing**, open Smart editing, Compose or Revise by voice. Select **Cloudflare Direct** and **GPT-OSS 120B** to try the larger model. Existing per-task choices stay in place when you change speech providers.
+
+The app sends speech as base64 WAV to [Whisper Turbo](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/) and text to the non-streaming [Responses API](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/#responses-api-for-gpt-oss). Both use the fixed host `api.cloudflare.com`. Verification uses the account model search endpoint. Only the account ID goes into the URL. The token travels in the authorization header.
+
+**Cloudflare Worker** remains available for existing deployments, including Scribe and Live. These connections use separate credentials. Removing one preserves the other. To switch accounts, enter a new token along with the new ID. Costs assume one shared daily Workers AI allowance. Other usage on the same account can reduce it.
+
+Meeting summaries and questions use the speech connection’s default editor.
+
 ## Personal Cloudflare Worker
 
 1. [Deploy Worker v2](https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/cloudflare.md) in your own Cloudflare account. Use the `AI` binding and a random `SESLE_TOKEN` of 32 to 512 printable ASCII characters without spaces. Verify Workers AI model availability and billing for your account. Only [Scribe Live](Live.md) additionally needs `ELEVENLABS_KEY`. The Worker does not use Groq.
 2. Enter the HTTPS origin, for example `https://example.workers.dev`, with the matching Worker token. Omit paths, ports and query strings. The operator receives this token and submitted audio and text. Never enter an upstream provider key as the Worker token.
 3. Verify the selected model again after updating. Existing Worker tokens stay in Keychain. The two previous Groq proxy selections migrate to Workers AI Whisper Turbo. A saved token alone cannot enable recording. Verification requires a version 2 response from `GET /models`, the selected speech model and the expected Workers AI editor. This cannot establish quota or model billing access. Test speech and writing separately.
 
-The Worker supports two file transcription presets. Older v2 deployments expose GPT-OSS 20B. Under a writing task choose Cloudflare and **Check available models** to discover GPT-OSS 120B. The Worker must explicitly advertise `@cf/openai/gpt-oss-120b` in `editors` on `GET /models`. Verification rechecks the selected model, and the chat body includes its exact ID. Speech uses `POST /audio/transcriptions`. Text goes to `POST /chat/completions` with exactly one system and one user message. Each message is limited to 32,768 UTF-16 units and the chat request to 131,072 bytes.
+The Worker supports two file transcription presets. Older v2 deployments expose GPT-OSS 20B. Under a writing task choose **Cloudflare Worker** and **Check available models** to discover GPT-OSS 120B. The Worker must explicitly advertise `@cf/openai/gpt-oss-120b` in `editors` on `GET /models`. Verification rechecks the selected model, and the chat body includes its exact ID. Speech uses `POST /audio/transcriptions`. Text goes to `POST /chat/completions` with exactly one system and one user message. Each message is limited to 32,768 UTF-16 units and the chat request to 131,072 bytes.
 
 ## What leaves the device
 

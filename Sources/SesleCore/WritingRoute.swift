@@ -10,7 +10,10 @@ public enum WritingTask: String, CaseIterable, Codable, Sendable {
 /// Speech never goes to a text-only provider. Keys stay in the provider's own Keychain account.
 public enum WritingProvider: String, CaseIterable, Codable, Sendable {
     case groq = "Groq", router = "OpenRouter", anthropic = "Anthropic"
-    case openAI = "OpenAI", gemini = "Gemini", worker = "Cloudflare"
+    case openAI = "OpenAI", gemini = "Gemini", cloudflare = "Cloudflare Direct", worker = "Cloudflare"
+
+    // The original Worker raw value is part of saved routes.
+    public var title: String { self == .worker ? "Cloudflare Worker" : rawValue }
 
     public static let largeWorker = "@cf/openai/gpt-oss-120b"
     public static let haiku = "claude-haiku-5-5"
@@ -23,7 +26,7 @@ public enum WritingProvider: String, CaseIterable, Codable, Sendable {
         case .anthropic: return [Self.haiku, Self.sonnet]
         case .openAI: return [SpeechModel.openAIFull.editorID]
         case .gemini: return [SpeechModel.geminiLite.editorID, SpeechModel.geminiFlash.editorID]
-        case .worker: return [SpeechModel.workersAI.editorID, Self.largeWorker]
+        case .cloudflare, .worker: return [SpeechModel.workersAI.editorID, Self.largeWorker]
         }
     }
 
@@ -33,6 +36,7 @@ public enum WritingProvider: String, CaseIterable, Codable, Sendable {
         case .router: return .routerTurbo
         case .openAI: return .openAIFull
         case .gemini: return .geminiLite
+        case .cloudflare: return .cloudflare
         case .worker: return .workersAI
         case .anthropic: return nil
         }
@@ -72,7 +76,7 @@ public struct WritingRoute: Equatable, Codable, Sendable {
 
     public var title: String {
         let name = WritingProvider.name(modelID)
-        return provider == .gemini && name.hasPrefix("Gemini ") ? name : provider.rawValue + " · " + name
+        return provider == .gemini && name.hasPrefix("Gemini ") ? name : provider.title + " · " + name
     }
 
     /// Verification is always repeated on save, including after changing a Worker token.

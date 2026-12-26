@@ -62,7 +62,7 @@ private struct EstimateView: View {
                         .accessibilityIdentifier("estimate.total")
                     Text(s.t("30 minutes a day · 30 days · USD")).font(.footnote).foregroundStyle(.secondary)
                 }.padding(.vertical, 6)
-                row(s.t("Audio"), options.model.provider + " · " + options.speechID, estimate.speech)
+                row(s.t("Audio"), options.model.providerTitle + " · " + options.speechID, estimate.speech)
                 ForEach(WritingTask.allCases, id: \.self) { task in
                     let name = task == .smart && !options.smart ? s.t("Off") : route(task).title
                     row(s.t(task.label), name, estimate.writing[task])

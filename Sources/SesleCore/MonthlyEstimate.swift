@@ -66,7 +66,7 @@ public struct MonthlyEstimate: Sendable {
         case .routerTurbo: return Cost(0.011988 * hours, 0.04 * hours)
         case .routerFull: return Cost(0.027 * hours, 0.111 * hours)
         case .openAIFull: return Cost(0.27 * hours)
-        case .workersAI: return .worker(46.63 * minutes)
+        case .cloudflare, .workersAI: return .worker(46.63 * minutes)
         case .scribe: return Cost(0.003333 * minutes)
         case .live: return Cost(0.22 * hours)
         case .geminiLite, .geminiFlash:
@@ -90,8 +90,8 @@ public struct MonthlyEstimate: Sendable {
             return Cost(rate(2, 10))
         case (.gemini, SpeechModel.geminiLite.editorID): return Cost(rate(0.30, 2.50))
         case (.gemini, SpeechModel.geminiFlash.editorID): return Cost(rate(0.75, 3.75), rate(1.50, 7.50))
-        case (.worker, SpeechModel.workersAI.editorID): return .worker(rate(18_182, 27_273))
-        case (.worker, WritingProvider.largeWorker): return .worker(rate(31_818, 68_182))
+        case (.cloudflare, SpeechModel.workersAI.editorID), (.worker, SpeechModel.workersAI.editorID): return .worker(rate(18_182, 27_273))
+        case (.cloudflare, WritingProvider.largeWorker), (.worker, WritingProvider.largeWorker): return .worker(rate(31_818, 68_182))
         default: return nil
         }
     }

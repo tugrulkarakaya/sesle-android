@@ -9,6 +9,7 @@ extension WritingProvider {
         case .router: return URL(string: "https://openrouter.ai/settings/keys")
         case .gemini: return URL(string: "https://aistudio.google.com/apikey")
         case .anthropic: return URL(string: "https://platform.claude.com/settings/keys")
+        case .cloudflare: return URL(string: "https://dash.cloudflare.com/?to=/:account/ai/workers-ai")
         case .worker: return nil
         }
     }
@@ -33,6 +34,7 @@ struct WriterView: View {
     @State private var choice = ""
     @State private var custom = ""
     @State private var worker = ""
+    @State private var directID = ""
     @State private var key = ""
     @State private var shared = false
     @State private var hasSpeechKey = false
@@ -59,13 +61,15 @@ struct WriterView: View {
         let base = WritingRoute(provider, path.modelID, workerURL: worker)
         let text = WritingRoute(provider, path.modelID, workerURL: worker, separateKey: true)
         hasSpeechKey = (try? Vault.secret(base.account)) != nil
-        hasWritingKey = (try? Vault.secret(text.account)) != nil
+        let existing = try? Vault.secret(text.account)
+        hasWritingKey = existing != nil
+        directID = provider == .cloudflare ? (try? CloudflareCredential(existing ?? "").accountID) ?? "" : ""
         shared = hasSpeechKey && !path.separateKey
         models = provider == .worker ? s.prefs.workerEditors(route.account) : provider.presets
         if models.contains(path.modelID) {
             choice = path.modelID
             custom = ""
-        } else if provider == .worker || provider == .anthropic {
+        } else if provider == .worker || provider == .cloudflare || provider == .anthropic {
             choice = models.first ?? ""
             custom = ""
         } else {
@@ -90,7 +94,17 @@ struct WriterView: View {
 
     private func verify(checkOnly: Bool = false) {
         let chosen = route
-        let entered = shared ? "" : credential
+        let entered: String
+        do {
+            if shared { entered = "" }
+            else if provider == .cloudflare {
+                entered = try CloudflareCredential.entry(account: directID, token: credential,
+                    saved: try? Vault.secret(chosen.account))
+            } else { entered = credential }
+        } catch {
+            problem = s.t("Check the 32-character Account ID and the Workers AI token with Read and Edit access.")
+            return
+        }
         validating = true
         problem = nil
         job = Task {
@@ -138,7 +152,7 @@ struct WriterView: View {
     private var modelSection: some View {
         Section {
             Picker(s.t("Provider"), selection: Binding(get: { provider }, set: switchProvider)) {
-                ForEach(WritingProvider.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
+                ForEach(WritingProvider.allCases, id: \.self) { item in Text(item.title).tag(item) }
             }.accessibilityIdentifier("writer.provider")
             if provider == .worker {
                 TextField("https://example.workers.dev", text: Binding(get: { worker }, set: { url in
@@ -147,7 +161,7 @@ struct WriterView: View {
             }
             Picker(s.t("Writing model"), selection: $choice) {
                 ForEach(models, id: \.self) { id in Text(WritingProvider.name(id)).tag(id) }
-                if provider != .worker && provider != .anthropic {
+                if provider != .worker && provider != .cloudflare && provider != .anthropic {
                     Text(s.t("Custom model")).tag("")
                 }
             }.accessibilityIdentifier("writer.model")
@@ -171,6 +185,7 @@ struct WriterView: View {
                 }))
             }
             if !shared {
+                if provider == .cloudflare { CloudflareAccountField(account: $directID) }
                 SecureField(s.t(hasWritingKey ? "Saved · enter to replace" : "API key or Worker token"), text: $key)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
                     .onChange(of: key) { _, _ in recheckWorker() }
@@ -191,7 +206,7 @@ struct WriterView: View {
             if !shared && hasWritingKey {
                 Button(s.t("Remove connection"), role: .destructive) { confirmRemoval = true }
             }
-        } header: { Text(provider.rawValue) }
+        } header: { Text(provider.title) }
         footer: {
             if !shared { Text(s.t("One separate writing key per provider. Replacing it affects every task using it.")) }
             if provider == .router && choice.isEmpty {

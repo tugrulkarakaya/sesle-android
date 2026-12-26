@@ -309,3 +309,8 @@
 "personal" = "Personal";
 "very casual" = "Very casual";
 "work" = "Work";
+"Account ID" = "Account ID";
+"Workers AI API token" = "Workers AI API token";
+"Whisper Turbo and GPT-OSS without a Worker" = "Whisper Turbo and GPT-OSS without a Worker";
+"In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed.";
+"Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "Check the 32-character Account ID and the Workers AI token with Read and Edit access.";

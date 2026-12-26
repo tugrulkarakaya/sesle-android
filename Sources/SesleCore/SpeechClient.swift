@@ -28,12 +28,12 @@ public struct SpeechClient: Sendable {
         self.base = try model.endpoint(key: credential, workerURL: workerURL)
         self.model = model
         self.routing = routing
-        self.key = credential
+        self.key = model == .cloudflare ? try CloudflareCredential(credential).token : credential
         self.send = send
         func resolve(_ override: String, fallback: String) throws -> String {
             let name = override.trimmingCharacters(in: .whitespacesAndNewlines)
             if name.isEmpty || name == fallback { return fallback }
-            if workerLarge, model.isWorker, fallback == model.editorID,
+            if (workerLarge && model.isWorker || model == .cloudflare), fallback == model.editorID,
                name == WritingProvider.largeWorker { return name }
             if model.isRouter {
                 guard fallback == model.editorID, name.utf8.count <= 128, !name.contains(".."),
@@ -41,7 +41,7 @@ public struct SpeechClient: Sendable {
                                  options: .regularExpression) != nil else { throw SpeechError.invalidModel }
                 return name
             }
-            guard !model.isWorker, name.utf8.count <= 128, !name.contains(".."),
+            guard !model.isWorker, model != .cloudflare, name.utf8.count <= 128, !name.contains(".."),
                   name.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9][a-zA-Z0-9._-]*)?$"#,
                              options: .regularExpression) != nil,
                   !name.contains("/") || model.provider == "Groq"
@@ -74,6 +74,14 @@ public struct SpeechClient: Sendable {
     func capabilities(writing: Bool) async throws -> [String] {
         let targetID = writing ? editorID : speechID
         switch model {
+        case .cloudflare:
+            let name = String(targetID.split(separator: "/").last ?? "")
+            let reply = try await request("models/search?search=\(name)")
+            try Self.checkCloudflare(reply)
+            guard let rows = reply["result"] as? [SpeechJSON],
+                  rows.contains(where: { ($0["name"] as? String) == targetID ||
+                      ($0["id"] as? String) == targetID || ($0["name"] as? String) == name })
+            else { throw SpeechError.invalidModel }
         case .routerTurbo, .routerFull:
             guard key.range(of: #"^sk-or-[A-Za-z0-9_.-]{12,506}$"#, options: .regularExpression) != nil else {
                 throw SpeechError.invalidKey
@@ -149,7 +157,16 @@ public struct SpeechClient: Sendable {
         guard hint.isEmpty || (hint.utf8.count == 2 && hint.utf8.allSatisfy({ (97...122).contains($0) }))
         else { throw SpeechError.invalidInput }
         let text: String
-        if model.isRouter {
+        if model == .cloudflare {
+            var payload: SpeechJSON = ["audio": wav.base64EncodedString(), "task": "transcribe"]
+            if !hint.isEmpty { payload["language"] = hint }
+            let reply = try await request("run/\(speechID)", body: Self.json(payload))
+            try Self.checkCloudflare(reply)
+            guard let result = reply["result"] as? SpeechJSON, let raw = result["text"] as? String
+            else { throw SpeechError.invalidResponse }
+            try Self.checkCloudflare(result)
+            text = raw
+        } else if model.isRouter {
             // The STT route documents provider.order for JSON, separate from chat routing.
             var payload: SpeechJSON = [
                 "model": speechID, "response_format": "json",
@@ -203,6 +220,13 @@ public struct SpeechClient: Sendable {
         }
         let messages = [["role": "system", "content": instruction], ["role": "user", "content": input]]
         let budget = input.utf16.count < 1200 ? 2048 : input.utf16.count < 2400 ? 4096 : 8192
+        if model == .cloudflare {
+            let data = try Self.json(["model": editorID, "instructions": instruction, "input": input,
+                                      "stream": false, "temperature": 0.1, "reasoning": ["effort": "low"],
+                                      "max_output_tokens": budget])
+            let reply = try await request("v1/responses", body: data)
+            return try Self.cloudflareOutput(reply)
+        }
         var payload: SpeechJSON = ["messages": messages, "model": editorID]
         payload[model.isRouter ? "max_tokens" : "max_completion_tokens"] = budget
         if model.isRouter {
@@ -233,6 +257,39 @@ public struct SpeechClient: Sendable {
               message["refusal"] == nil || message["refusal"] is NSNull,
               let text = message["content"] as? String else { throw SpeechError.invalidResponse }
         return try Self.checked(text, limit: drafts ? 131_072 : 32_768)
+    }
+
+    private static func checkCloudflare(_ obj: SpeechJSON) throws {
+        guard obj["success"] == nil || obj["success"] as? Bool == true,
+              obj["errors"] == nil || obj["errors"] is NSNull || (obj["errors"] as? [Any])?.isEmpty == true,
+              obj["error"] == nil || obj["error"] is NSNull,
+              obj["status"] == nil || obj["status"] as? String == "completed",
+              obj["incomplete_details"] == nil || obj["incomplete_details"] is NSNull
+        else { throw SpeechError.invalidResponse }
+    }
+
+    static func cloudflareOutput(_ reply: SpeechJSON) throws -> String {
+        try checkCloudflare(reply)
+        guard let response = (reply["result"] ?? reply) as? SpeechJSON,
+              let output = response["output"] as? [SpeechJSON] else { throw SpeechError.invalidResponse }
+        try checkCloudflare(response)
+        var final: String?
+        for item in output {
+            try checkCloudflare(item)
+            if item["type"] as? String == "reasoning" { continue }
+            guard final == nil, item["type"] as? String == "message", item["role"] as? String == "assistant",
+                  item["status"] as? String == "completed", let parts = item["content"] as? [SpeechJSON]
+            else { throw SpeechError.invalidResponse }
+            final = try parts.map { part -> String in
+                guard part["type"] as? String == "output_text", let text = part["text"] as? String
+                else { throw SpeechError.invalidResponse }
+                return text
+            }.joined()
+        }
+        guard let final, final.range(of: #"</?(think|thinking|analysis|reasoning)\b|<\|"#,
+                                     options: [.regularExpression, .caseInsensitive]) == nil
+        else { throw SpeechError.invalidResponse }
+        return try checked(final)
     }
 
     private func gemini(id: String, instruction: String, input: String, audio: Data? = nil,

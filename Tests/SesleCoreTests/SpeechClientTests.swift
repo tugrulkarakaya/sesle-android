@@ -32,6 +32,7 @@ private actor Fixture {
 
 private func fixtureKey(_ model: SpeechModel) -> String {
     switch model.provider {
+    case "Cloudflare Direct": return String(repeating: "a", count: 32) + "\n" + String(repeating: "x", count: 40)
     case "Groq": return "gsk_" + "placeholder"
     case "OpenAI": return "sk-" + "placeholder"
     case "OpenRouter": return "sk-or-v1-" + "placeholder"
@@ -88,6 +89,10 @@ final class SpeechClientTests: XCTestCase {
             let metadata: SpeechJSON
             let url: String
             switch model.provider {
+            case "Cloudflare Direct":
+                metadata = ["result": [["name": model.transcriptionID]], "success": true]
+                url = "https://api.cloudflare.com/client/v4/accounts/" + String(repeating: "a", count: 32) +
+                    "/ai/models/search?search=whisper-large-v3-turbo"
             case "OpenAI":
                 metadata = ["id": model.transcriptionID]
                 url = "https://api.openai.com/v1/models/\(model.transcriptionID)"
@@ -108,7 +113,7 @@ final class SpeechClientTests: XCTestCase {
             XCTAssertNil(req.httpBody)
             XCTAssertEqual(req.value(forHTTPHeaderField: "Cache-Control"), "no-store")
             let google = model.provider == "Gemini"
-            XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), google ? nil : "Bearer " + fixtureKey(model))
+            XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), google ? nil : "Bearer " + (model == .cloudflare ? String(repeating: "x", count: 40) : fixtureKey(model)))
             XCTAssertEqual(req.value(forHTTPHeaderField: "x-goog-api-key"), google ? fixtureKey(model) : nil)
         }
     }
@@ -145,7 +150,7 @@ final class SpeechClientTests: XCTestCase {
     }
 
     func testMultipartAudioAndLanguageFieldsOnAllFileRoutes() async throws {
-        for model in SpeechModel.allCases where model.provider != "Gemini" && model != .live && !model.isRouter {
+        for model in SpeechModel.allCases where model.provider != "Gemini" && model != .cloudflare && model != .live && !model.isRouter {
             let fixture = try Fixture([["text": " Mixed words "], ["text": "Words"]])
             let client = try fixture.connection(model)
             let first = try await client.transcribe(wav: wav(), language: "")
@@ -794,5 +799,88 @@ extension SpeechClientTests {
         XCTAssertEqual(calls[2].url?.path, "/v1beta/models/gemini-3.8-flash")
         XCTAssertEqual(calls[3].url?.path, "/v1beta/models/gemini-3.8-flash:generateContent")
         XCTAssertEqual(calls[3].value(forHTTPHeaderField: "x-goog-api-key"), fixtureKey(.geminiLite))
+    }
+}
+
+extension SpeechClientTests {
+    func testCloudflareDirectStorageIsSeparateFromExistingWorkers() throws {
+        let id = String(repeating: "a", count: 32)
+        let token = String(repeating: "x", count: 40)
+        let direct = try CloudflareCredential.entry(account: id, token: token, saved: nil)
+        XCTAssertEqual(direct, fixtureKey(.cloudflare))
+        XCTAssertEqual(try CloudflareCredential.entry(account: id, token: "", saved: direct), "")
+        XCTAssertThrowsError(try CloudflareCredential.entry(account: String(repeating: "b", count: 32),
+                                                            token: "", saved: direct))
+        XCTAssertThrowsError(try CloudflareCredential.entry(account: "wrong", token: token, saved: nil))
+        XCTAssertThrowsError(try CloudflareCredential.entry(account: id, token: "sk-" + token, saved: nil))
+        XCTAssertThrowsError(try SpeechClient(model: .workersAI, key: direct, workerURL: "https://worker.invalid"))
+        XCTAssertThrowsError(try SpeechClient(model: .cloudflare, key: token, workerURL: "https://worker.invalid"))
+        XCTAssertThrowsError(try SpeechClient(model: .cloudflare, key: direct, workerURL: "", editorModel: "bad"))
+        var p = Preferences()
+        p.model = .workersAI
+        p.workerURL = "https://worker.invalid"
+        let old = p.defaultWriter
+        XCTAssertEqual(old.provider.rawValue, "Cloudflare")
+        p.model = .cloudflare
+        XCTAssertNotEqual(old.account, p.account)
+        XCTAssertEqual(p.defaultWriter.account, p.account)
+        p.writingOverrides = [WritingTask.revise.rawValue: old]
+        let stored = try JSONEncoder().encode(p)
+        let restored = try JSONDecoder().decode(Preferences.self, from: stored)
+        XCTAssertEqual(restored.route(.revise), old)
+        XCTAssertEqual(restored.route(.smart).provider, .cloudflare)
+    }
+
+    func testDirectWhisperSendsAudioAndOptionalLanguageOnlyToCloudflare() async throws {
+        for hint in ["", "tr", "en"] {
+            let fixture = try Fixture([["result": ["text": "Hello"], "success": true]])
+            let client = try fixture.connection(.cloudflare)
+            let text = try await client.transcribe(wav: wav(), language: hint)
+            XCTAssertEqual(text, "Hello")
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.count, 1)
+            let req = try XCTUnwrap(requests.first)
+            XCTAssertEqual(req.url?.host, "api.cloudflare.com")
+            XCTAssertEqual(req.url?.path, "/client/v4/accounts/" + String(repeating: "a", count: 32) +
+                           "/ai/run/@cf/openai/whisper-large-v3-turbo")
+            let payload = try body(req)
+            XCTAssertEqual(payload["language"] as? String, hint.isEmpty ? nil : hint)
+            XCTAssertEqual(payload["task"] as? String, "transcribe")
+            XCTAssertEqual(payload["audio"] as? String, wav().base64EncodedString())
+        }
+    }
+
+    func testDirectWritersUseResponsesAndIgnoreReasoning() async throws {
+        let message: SpeechJSON = ["type": "message", "status": "completed", "role": "assistant",
+                                   "content": [["type": "output_text", "text": "Hello."]]]
+        let output: [SpeechJSON] = [["type": "reasoning", "text": "internal"], message]
+        let response: SpeechJSON = ["status": "completed", "output": output, "error": NSNull()]
+        for id in WritingProvider.cloudflare.presets {
+            let fixture = try Fixture([["success": true, "result": [["name": id]]], response])
+            let route = WritingRoute(.cloudflare, id)
+            let key = fixtureKey(.cloudflare)
+            var p = Preferences()
+            try await p.verifyWriter(route, task: .smart, key: key, send: { try await fixture.receive($0) })
+            XCTAssertEqual(p.model, .turbo)
+            let writer = try p.writer(.smart, key: key, send: { try await fixture.receive($0) })
+            let result = try await writer.generate(instruction: "Edit", input: "hello")
+            XCTAssertEqual(result, "Hello.")
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.count, 2)
+            XCTAssertEqual(requests[0].url?.query, "search=" + String(id.split(separator: "/").last!))
+            let req = try XCTUnwrap(requests.last)
+            XCTAssertTrue(req.url?.path.hasSuffix("/ai/v1/responses") == true)
+            XCTAssertEqual(req.url?.host, "api.cloudflare.com")
+            XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer " + String(repeating: "x", count: 40))
+            let payload = try body(req)
+            XCTAssertEqual(payload["model"] as? String, id)
+            XCTAssertEqual(payload["stream"] as? Bool, false)
+            XCTAssertEqual(payload["input"] as? String, "hello")
+            XCTAssertEqual(payload["instructions"] as? String, "Edit")
+        }
+        XCTAssertThrowsError(try SpeechClient.cloudflareOutput(["success": false, "result": response]))
+        XCTAssertThrowsError(try SpeechClient.cloudflareOutput(["status": "incomplete", "output": output]))
+        XCTAssertThrowsError(try SpeechClient.cloudflareOutput(["output": [message, message]]))
+        XCTAssertThrowsError(try SpeechClient.cloudflareOutput(["output": [output[0]]]))
     }
 }

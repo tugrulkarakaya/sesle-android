@@ -2,7 +2,7 @@
 
 An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.3.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.4.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
@@ -16,8 +16,9 @@ The portable tests run on Linux and Mac. The Apple targets still need their firs
 
 You can write a note, try a dictionary rule, or type with the keyboard without a provider account.
 
-## Provider changes in 0.3.0
+## Provider changes in 0.4.0
 
+- **[Cloudflare Direct](docs/Providers.md#cloudflare-direct).** Choose Whisper Turbo and GPT-OSS with a Cloudflare Account ID and Workers AI API token. Personal Worker setups keep their saved credentials.
 - **One key to start.** New users can connect Groq without picking a model. Existing connections, custom IDs and OpenRouter preferences carry forward.
 - **Separate writing choices.** In **Settings → Provider & key → Writing**, choose a provider and model for Smart editing, Compose including translation, or Revise by voice. Each task follows the speech connection until you explicitly choose another route. Meeting summaries and questions keep the speech connection’s editor.
 - **Claude for text.** Connect Anthropic directly or select Claude through OpenRouter. You can keep Groq for speech and choose a different writer for revisions. [Setup and data flow](docs/Providers.md#separate-writing-models).
@@ -41,7 +42,7 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 
 - [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
 - [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.
-- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini, Anthropic and Cloudflare Worker v2.
+- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini, Anthropic, Cloudflare Direct and Cloudflare Worker v2.
 - [Sync and recovery](docs/Sync.md) covers stale documents, migration and Android interoperability.
 - [Privacy](PRIVACY.md) describes what stays local, what can reach a provider and what the keyboard can access.
 
