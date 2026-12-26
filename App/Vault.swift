@@ -71,9 +71,7 @@ enum Vault {
 }
 
 extension Preferences {
-    var account: String { model.isWorker ? "worker." + workerURL.lowercased() : "provider." + model.provider }
-    func client(key: String? = nil) throws -> SpeechClient {
-        try SpeechClient(model: model, key: key ?? Vault.secret(account), workerURL: workerURL,
-                         transcriptionModel: transcriptionID, editorModel: editorID)
+    func client() throws -> SpeechClient {
+        try connection(key: Vault.secret(account))
     }
 }

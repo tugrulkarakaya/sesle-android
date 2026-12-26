@@ -238,6 +238,7 @@ import SesleCore
         }
         try RecordingStatus.start(id: token, seconds: take.seconds, required: requireActivity)
         if requestPrefs.model == .live {
+            guard !requestPrefs.requiresWorkerVerification else { throw SpeechError.workerUpgrade }
             let stream = try LiveConnection(workerURL: requestPrefs.workerURL, key: Vault.secret(requestPrefs.account),
                                             language: requestPrefs.language)
             connection = stream

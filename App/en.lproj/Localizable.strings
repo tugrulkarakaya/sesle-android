@@ -11,6 +11,7 @@
 "Ask everyone first. Audio and the transcript go to the selected provider. Notes stay on this device." = "Ask everyone first. Audio and the transcript go to the selected provider. Notes stay on this device.";
 "Ask" = "Ask";
 "Audio is available until you discard it or the app closes. Retrying may incur another charge." = "Audio is available until you discard it or the app closes. Retrying may incur another charge.";
+"Auto lets OpenRouter choose. Price priority tries DeepInfra first. Speed priority tries Groq first. OpenRouter may use another provider. Prices and response times vary." = "Auto lets OpenRouter choose. Price priority tries DeepInfra first. Speed priority tries Groq first. OpenRouter may use another provider. Prices and response times vary.";
 "Auto" = "Auto";
 "Cancel recording" = "Cancel recording";
 "Cancel" = "Cancel";
@@ -50,6 +51,7 @@
 "Count words and time" = "Count words and time";
 "Create new" = "Create new";
 "Custom model IDs" = "Custom model IDs";
+"Custom model" = "Custom model";
 "Delete saved history?" = "Delete saved history?";
 "Delete this item?" = "Delete this item?";
 "Delete" = "Delete";
@@ -119,6 +121,7 @@
 "Meeting" = "Meeting";
 "Meetings" = "Meetings";
 "Microphone unavailable. Check permissions and try again." = "Microphone unavailable. Check permissions and try again.";
+"Model ID (provider/model)" = "Model ID (provider/model)";
 "Model" = "Model";
 "More" = "More";
 "New entries" = "New entries";
@@ -141,12 +144,14 @@
 "Open Sesle" = "Open Sesle";
 "Open Settings" = "Open Settings";
 "Open existing" = "Open existing";
+"OpenRouter routes audio to a speech provider and text to the writing model for smart editing, Compose and meetings." = "OpenRouter routes audio to a speech provider and text to the writing model for smart editing, Compose and meetings.";
 "Optional. Dictate and Compose results are encrypted for up to two minutes. Notes, meetings, keys and audio are never shared with the keyboard." = "Optional. Dictate and Compose results are encrypted for up to two minutes. Notes, meetings, keys and audio are never shared with the keyboard.";
 "Original" = "Original";
 "Passphrase" = "Passphrase";
 "Pin" = "Pin";
 "Polishing" = "Polishing";
 "Preparing notes" = "Preparing notes";
+"Price priority" = "Price priority";
 "Provider & key" = "Provider & key";
 "Provider limit reached. Check your quota or try again later." = "Provider limit reached. Check your quota or try again later.";
 "Quiet speech uses measurement mode for close, low-volume dictation. Results vary by microphone." = "Quiet speech uses measurement mode for close, low-volume dictation. Results vary by microphone.";
@@ -193,6 +198,8 @@
 "Snippet" = "Snippet";
 "Snippets" = "Snippets";
 "Speak naturally. Review the text before you use it." = "Speak naturally. Review the text before you use it.";
+"Speech routing" = "Speech routing";
+"Speed priority" = "Speed priority";
 "Spoken language" = "Spoken language";
 "Spoken shortcut" = "Spoken shortcut";
 "Start or finish dictation using your Sesle keyboard." = "Start or finish dictation using your Sesle keyboard.";
@@ -234,6 +241,7 @@
 "Unlock your device and retry." = "Unlock your device and retry.";
 "Unpin" = "Unpin";
 "Up to 30 dictations for 7 days. Compose and note recordings stay out of history." = "Up to 30 dictations for 7 days. Compose and note recordings stay out of history.";
+"Update your Sesle Worker to version 2, then verify the connection again." = "Update your Sesle Worker to version 2, then verify the connection again.";
 "Use IDs from your provider. Leave blank for defaults." = "Use IDs from your provider. Leave blank for defaults.";
 "Use a shorter recording or less text." = "Use a shorter recording or less text.";
 "Use at least 12 characters. The passphrase is saved in this device’s Keychain." = "Use at least 12 characters. The passphrase is saved in this device’s Keychain.";
@@ -241,13 +249,16 @@
 "Use up to 120 characters." = "Use up to 120 characters.";
 "Use your own key. Your chosen provider receives audio and may charge for processing." = "Use your own key. Your chosen provider receives audio and may charge for processing.";
 "Verification checks model access without sending audio. Your provider may bill for transcription and writing." = "Verification checks model access without sending audio. Your provider may bill for transcription and writing.";
+"Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges." = "Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges.";
 "Verify and save" = "Verify and save";
 "Version" = "Version";
 "Voice" = "Voice";
 "Waiting" = "Waiting";
 "Words per minute" = "Words per minute";
 "Words" = "Words";
+"Workers AI handles writing. For Scribe, your Worker sends audio to ElevenLabs." = "Workers AI handles writing. For Scribe, your Worker sends audio to ElevenLabs.";
 "Write a note without a key" = "Write a note without a key";
+"Writing model" = "Writing model";
 "Writing style" = "Writing style";
 "Writing" = "Writing";
 "Your data" = "Your data";

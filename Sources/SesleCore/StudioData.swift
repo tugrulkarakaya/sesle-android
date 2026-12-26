@@ -5,16 +5,21 @@ public enum Mode: String, CaseIterable, Codable {
     public var seconds: Int { self == .meeting ? 3600 : 300 }
 }
 
-public enum Audience: String, CaseIterable, Codable {
+public enum Audience: String, CaseIterable, Codable, Sendable {
     case personal, work, email, other
     public var options: [String] {
         ["formal","casual", self == .personal ? "very casual" : "excited"]
     }
 }
 
-public struct Preferences: Codable, Equatable {
+public struct Preferences: Codable, Equatable, Sendable {
     public var model: SpeechModel = .turbo
     public var workerURL = ""
+    // Optional so vaults written before these settings existed still decode in full.
+    public var routingPriority: RoutingPriority?
+    public var routerEditor: RouterEditor?
+    public var customRouterEditor: String?
+    private var verifiedWorker: String?
     public var models: [String: String] = [:]
     public var editors: [String: String] = [:]
     public var language = ""
@@ -27,8 +32,52 @@ public struct Preferences: Codable, Equatable {
     public var audience: Audience = .other
     public var tones = ["personal":"casual","work":"formal","email":"formal","other":"formal"]
     public var style: String { tones[audience.rawValue] ?? "formal" }
-    public var transcriptionID: String { models[model.rawValue] ?? "" }
-    public var editorID: String { editors[model.rawValue] ?? "" }
+    public var transcriptionID: String {
+        if model.isRouter || model.isWorker { return "" }
+        let override = models[model.rawValue] ?? ""
+        if model == .openAIFull && override.trimmingCharacters(in: .whitespacesAndNewlines) == "gpt-4o-mini-transcribe" {
+            return ""
+        }
+        return override
+    }
+    public var editorID: String {
+        if model.isWorker { return model.editorID }
+        guard model.isRouter else { return editors[model.rawValue] ?? "" }
+        let choice = routerEditor ?? .standard
+        return choice == .custom ? (customRouterEditor ?? "") : choice.rawValue
+    }
+
+    public var account: String {
+        model.isWorker ? "worker." + workerURL.lowercased() : "provider." + model.provider
+    }
+
+    // Keep the original Keychain account, but never infer compatibility from a saved token.
+    private var workerStamp: String { "2/" + account + "/" + model.rawValue }
+    public var requiresWorkerVerification: Bool { model.isWorker && verifiedWorker != workerStamp }
+
+    private func candidate(key: String, send: SpeechTransport? = nil) throws -> SpeechClient {
+        if model.isRouter && routerEditor == .custom &&
+            editorID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { throw SpeechError.invalidModel }
+        return try SpeechClient(model: model, key: key, workerURL: workerURL, transcriptionModel: transcriptionID,
+                                editorModel: editorID, routing: routingPriority ?? .automatic,
+                                send: send ?? { try await SpeechHTTP.send($0) })
+    }
+
+    public func connection(key: String) throws -> SpeechClient {
+        guard !requiresWorkerVerification else { throw SpeechError.workerUpgrade }
+        return try candidate(key: key)
+    }
+
+    public mutating func verifyConnection(key: String) async throws {
+        try await verifyConnection(key: key, send: { try await SpeechHTTP.send($0) })
+    }
+
+    mutating func verifyConnection(key: String, send: @escaping SpeechTransport) async throws {
+        try await candidate(key: key, send: send).verify()
+        try Task.checkCancellation()
+        verifiedWorker = model.isWorker ? workerStamp : nil
+    }
+
     public init() {}
 }
 

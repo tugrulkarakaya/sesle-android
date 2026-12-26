@@ -19,7 +19,7 @@ Run `./Tools/ui-test.sh` on a Mac after the first build. The script creates a te
 
 Use `xcrun simctl list devicetypes` and `xcrun simctl list runtimes` to find available alternatives. For iPad or another iOS version pass the device type identifier as the first argument and optionally the runtime identifier as the second. Use a runtime at least as new as the deployment target. In Xcode open the resulting .xcresult to inspect screenshots on each device.
 
-The three cases cover first connection and cancellation, typing and reloading a note without a provider, and returning from keyboard setup to Settings with sharing off. Run these on a clean simulator. The tests save invented text and attach screenshots. Never run them against a personal library. They do not exercise the extension inside a third-party app.
+The four cases cover first connection and cancellation, selecting OpenRouter options without credentials, typing and reloading a note without a provider, and returning from keyboard setup to Settings with sharing off. Run these on a clean simulator. The tests save invented text and attach screenshots. Never run them against a personal library. They do not exercise the extension inside a third-party app.
 
 ## Signing and entitlements
 
@@ -43,6 +43,8 @@ Use invented data. Do not publish screenshots containing real keys, meetings or 
 
 - [ ] Launch with a Turkish system locale. The main app starts in English. Select Turkish inside the app, restart, then change speech language separately. Check VoiceOver, Reduce Motion, dark appearance and Accessibility text sizes.
 - [ ] Verify a provider, remove its key and verify again. A key from another provider must never appear. Switch Cloudflare origins. A saved token must stay associated with the original origin.
+- [ ] For OpenRouter, verify both Whisper variants, all three speech routing choices and an editor switch. Check a bilingual revision, a meeting summary, a refused key and missing credit. Review the actual providers and billed cost. Use only invented samples.
+- [ ] Upgrade a disposable 0.1.0 vault with a Mini Transcribe selection. Confirm GPT Transcribe and test a manual language hint. Upgrade a second vault linked to a Worker. Verify nothing uploads before reconnecting to Worker v2. Confirm an old Worker fails verification. Test speech and writing on v2 without a Groq key.
 - [ ] Deny microphone permission. Return via Settings. Record a short mixed-language message, compare the original, copy and save a note. Confirm the microphone indicator stops. Test both speaker and Bluetooth routes.
 - [ ] Disconnect networking after recording. A file recording should offer retry while the process lives. Test cancellation separately. A Live failure must never upload a second file. Test interruptions and lock/unlock on a disposable take.
 - [ ] In Compose ask for two versions in different languages. Copy one, copy both, revise, undo, and close. Check no draft was saved in History. Check the keyboard cannot still insert the rejected revision.

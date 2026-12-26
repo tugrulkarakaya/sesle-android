@@ -33,6 +33,31 @@ final class FirstUseTests: XCTestCase {
         XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
     }
 
+    func testOpenRouterSettingsCanBeReviewedWithoutCredentials() {
+        tap("Connect a provider")
+        func choose(_ picker: String, _ option: String) {
+            let button = app.descendants(matching: .any)[picker].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            button.tap()
+            let item = app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == %@", option)
+            ).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            item.tap()
+        }
+        choose("provider.model", "OpenRouter · Whisper Turbo")
+        choose("provider.routing", "Price priority")
+        choose("provider.editor", "Custom model")
+        XCTAssertTrue(app.textFields["provider.custom-editor"].waitForExistence(timeout: 5))
+        let verify = app.buttons["Verify and save"]
+        if !verify.exists { app.swipeUp() }
+        XCTAssertTrue(verify.waitForExistence(timeout: 5))
+        XCTAssertFalse(verify.isEnabled)
+        capture("OpenRouter speech and writing options")
+        tap("Done")
+        XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
+    }
+
     func testNoteWithoutCredentialsSurvivesRelaunch() {
         tap("Write a note without a key")
         let editor = app.textViews["note.editor"]

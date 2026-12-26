@@ -1,16 +1,49 @@
 import Foundation
 
+/// OpenRouter STT supports provider priorities with fallback via provider.order.
+public enum RoutingPriority: String, Codable, CaseIterable, Sendable {
+    case automatic, price, speed
+
+    var firstProvider: String? {
+        switch self {
+        case .automatic: return nil
+        case .price: return "deepinfra/us"
+        case .speed: return "groq"
+        }
+    }
+}
+
+public enum RouterEditor: String, Codable, CaseIterable, Sendable {
+    case standard = "openai/gpt-oss-20b"
+    case luna = "openai/gpt-6-luna"
+    case large = "openai/gpt-oss-120b"
+    case custom = ""
+}
+
 /// Each case is a complete route. Never reuse a stored route for a different provider.
 public enum SpeechModel: String, CaseIterable, Codable, Sendable {
-    case turbo, full, openAIFull, openAIMini, geminiLite, geminiFlash
-    case edgeTurbo, edgeFull, workersAI, scribe, live
+    case turbo, full, openAIFull, geminiLite, geminiFlash
+    case routerTurbo, routerFull, workersAI, scribe, live
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        switch raw {
+        case "openAIMini": self = .openAIFull
+        // Retired Worker routes stay disconnected until the user verifies the new route.
+        case "edgeTurbo", "edgeFull": self = .workersAI
+        default:
+            guard let model = Self(rawValue: raw) else { throw SpeechError.invalidModel }
+            self = model
+        }
+    }
 
     public var provider: String {
         switch self {
         case .turbo, .full: return "Groq"
-        case .openAIFull, .openAIMini: return "OpenAI"
+        case .openAIFull: return "OpenAI"
         case .geminiLite, .geminiFlash: return "Gemini"
-        case .edgeTurbo, .edgeFull, .workersAI, .scribe, .live: return "Cloudflare"
+        case .routerTurbo, .routerFull: return "OpenRouter"
+        case .workersAI, .scribe, .live: return "Cloudflare"
         }
     }
 
@@ -19,11 +52,10 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
         case .turbo: return "Groq · Whisper Turbo"
         case .full: return "Groq · Whisper V3"
         case .openAIFull: return "OpenAI · GPT Transcribe"
-        case .openAIMini: return "OpenAI · GPT-4o Mini Transcribe"
         case .geminiLite: return "Gemini 3.5 Flash-Lite"
         case .geminiFlash: return "Gemini 3.8 Flash"
-        case .edgeTurbo: return "Cloudflare · Groq Whisper Turbo"
-        case .edgeFull: return "Cloudflare · Groq Whisper V3"
+        case .routerTurbo: return "OpenRouter · Whisper Turbo"
+        case .routerFull: return "OpenRouter · Whisper V3"
         case .workersAI: return "Workers AI · Whisper Turbo"
         case .scribe: return "Cloudflare · ElevenLabs Scribe V3"
         case .live: return "Cloudflare · Scribe Live"
@@ -32,10 +64,11 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
 
     public var transcriptionID: String {
         switch self {
-        case .turbo, .edgeTurbo: return "whisper-large-v3-turbo"
-        case .full, .edgeFull: return "whisper-large-v3"
+        case .turbo: return "whisper-large-v3-turbo"
+        case .full: return "whisper-large-v3"
         case .openAIFull: return "gpt-transcribe"
-        case .openAIMini: return "gpt-4o-mini-transcribe"
+        case .routerTurbo: return "openai/whisper-large-v3-turbo"
+        case .routerFull: return "openai/whisper-large-v3"
         case .geminiLite: return "gemini-3.5-flash-lite"
         case .geminiFlash: return "gemini-3.8-flash"
         case .workersAI: return "@cf/openai/whisper-large-v3-turbo"
@@ -46,24 +79,30 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
 
     public var editorID: String {
         switch self {
-        case .openAIFull, .openAIMini: return "gpt-6-luna"
+        case .openAIFull: return "gpt-6-luna"
         case .geminiLite, .geminiFlash: return transcriptionID
-        default: return "openai/gpt-oss-20b"
+        case .workersAI, .scribe, .live: return "@cf/openai/gpt-oss-20b"
+        default: return RouterEditor.standard.rawValue
         }
     }
 
+    public var isRouter: Bool { self == .routerTurbo || self == .routerFull }
     public var isWorker: Bool { provider == "Cloudflare" }
 
     func endpoint(key: String, workerURL: String) throws -> String {
         guard (12...1024).contains(key.utf8.count),
               key.utf8.allSatisfy({ (33...126).contains($0) }) else { throw SpeechError.invalidKey }
+        if !isRouter && key.lowercased().hasPrefix("sk-or-") { throw SpeechError.invalidKey }
         switch self {
         case .turbo, .full:
             guard key.hasPrefix("gsk_") else { throw SpeechError.invalidKey }
             return "https://api.groq.com/openai/v1"
-        case .openAIFull, .openAIMini:
+        case .openAIFull:
             guard key.hasPrefix("sk-") else { throw SpeechError.invalidKey }
             return "https://api.openai.com/v1"
+        case .routerTurbo, .routerFull:
+            guard key.hasPrefix("sk-or-") else { throw SpeechError.invalidKey }
+            return "https://openrouter.ai/api/v1"
         case .geminiLite, .geminiFlash:
             guard !["gsk_", "sk-", "sk_"].contains(where: key.hasPrefix) else { throw SpeechError.invalidKey }
             return "https://generativelanguage.googleapis.com/v1beta"
@@ -87,12 +126,13 @@ public enum SpeechModel: String, CaseIterable, Codable, Sendable {
 /// Responses, provider messages, transcripts and credentials never become error descriptions.
 public enum SpeechError: Error, LocalizedError, Equatable, Sendable {
     case invalidKey, invalidWorker, invalidModel, invalidInput, tooLarge, noSpeech
-    case invalidResponse, unsafeEdit, timeout, network, http(Int)
+    case workerUpgrade, invalidResponse, unsafeEdit, timeout, network, http(Int)
 
     public var errorDescription: String? {
         switch self {
         case .invalidKey: return "Check the credential for this provider."
         case .invalidWorker: return "Check the HTTPS address of your Sesle Worker."
+        case .workerUpgrade: return "Update your Sesle Worker to version 2, then verify the connection again."
         case .invalidModel: return "Check the selected model and your account’s access."
         case .invalidInput: return "Check the recording or text and try again."
         case .tooLarge, .http(413): return "Use a shorter recording or less text."

@@ -11,6 +11,7 @@
 "Ask everyone first. Audio and the transcript go to the selected provider. Notes stay on this device." = "Önce herkesten izin al. Ses ve konuşma dökümü seçtiğin sağlayıcıya gönderilir. Notlar bu cihazda kalır.";
 "Ask" = "Sor";
 "Audio is available until you discard it or the app closes. Retrying may incur another charge." = "Sen silene veya uygulama kapanana kadar ses kaydı saklanır. Tekrar denersen yeniden ücret alınabilir.";
+"Auto lets OpenRouter choose. Price priority tries DeepInfra first. Speed priority tries Groq first. OpenRouter may use another provider. Prices and response times vary." = "Otomatik modda seçimi OpenRouter yapar. Fiyat önceliğinde önce DeepInfra, hız önceliğinde önce Groq denenir. OpenRouter başka bir sağlayıcı da kullanabilir. Ücret ve yanıt süresi değişebilir.";
 "Auto" = "Otomatik";
 "Cancel recording" = "Kaydı iptal et";
 "Cancel" = "İptal";
@@ -50,6 +51,7 @@
 "Count words and time" = "Kelime sayısını ve süreyi takip et";
 "Create new" = "Yeni oluştur";
 "Custom model IDs" = "Özel model kimlikleri";
+"Custom model" = "Özel model";
 "Delete saved history?" = "Kayıtlı geçmiş silinsin mi?";
 "Delete this item?" = "Bu öğe silinsin mi?";
 "Delete" = "Sil";
@@ -119,6 +121,7 @@
 "Meeting" = "Toplantı";
 "Meetings" = "Toplantılar";
 "Microphone unavailable. Check permissions and try again." = "Mikrofon kullanılamıyor. İzinleri kontrol edip tekrar dene.";
+"Model ID (provider/model)" = "Model kimliği (sağlayıcı/model)";
 "Model" = "Model";
 "More" = "Daha fazla";
 "New entries" = "Yeni kayıtlar";
@@ -141,12 +144,14 @@
 "Open Sesle" = "Sesle’yi aç";
 "Open Settings" = "Ayarlar’ı aç";
 "Open existing" = "Mevcut dosyayı aç";
+"OpenRouter routes audio to a speech provider and text to the writing model for smart editing, Compose and meetings." = "OpenRouter sesi konuşma tanıma hizmetine gönderir. Akıllı düzenleme, Anlat → Yaz ve toplantılar için metni seçtiğin yazı modeline iletir.";
 "Optional. Dictate and Compose results are encrypted for up to two minutes. Notes, meetings, keys and audio are never shared with the keyboard." = "İsteğe bağlı. Dikte ve Anlat → Yaz sonuçları en fazla iki dakika şifreli tutulur. Notlar, toplantılar, anahtarlar ve ses kayıtları klavyeyle asla paylaşılmaz.";
 "Original" = "Orijinal";
 "Passphrase" = "Parola";
 "Pin" = "Sabitle";
 "Polishing" = "Düzenleniyor";
 "Preparing notes" = "Notlar hazırlanıyor";
+"Price priority" = "Fiyat öncelikli";
 "Provider & key" = "Sağlayıcı ve anahtar";
 "Provider limit reached. Check your quota or try again later." = "Sağlayıcının kullanım sınırına ulaştın. Kotanı kontrol et veya daha sonra tekrar dene.";
 "Quiet speech uses measurement mode for close, low-volume dictation. Results vary by microphone." = "Mikrofona yakın ve kısık sesle konuştuğunda ölçüm modu kullanılır. Sonuç mikrofona göre değişir.";
@@ -193,6 +198,8 @@
 "Snippet" = "Kısayol";
 "Snippets" = "Kısayollar";
 "Speak naturally. Review the text before you use it." = "Doğal konuş. Kullanmadan önce metni gözden geçir.";
+"Speech routing" = "Ses yönlendirme";
+"Speed priority" = "Hız öncelikli";
 "Spoken language" = "Konuşma dili";
 "Spoken shortcut" = "Sesli kısayol";
 "Start or finish dictation using your Sesle keyboard." = "Sesle klavyeni kullanarak dikteyi başlat veya bitir.";
@@ -234,6 +241,7 @@
 "Unlock your device and retry." = "Cihazının kilidini açıp tekrar dene.";
 "Unpin" = "Sabitlemeyi kaldır";
 "Up to 30 dictations for 7 days. Compose and note recordings stay out of history." = "En fazla 30 dikte 7 gün saklanır. Anlat → Yaz ve not kayıtları geçmişe eklenmez.";
+"Update your Sesle Worker to version 2, then verify the connection again." = "Sesle Worker’ı 2. sürüme güncelle, ardından bağlantıyı tekrar doğrula.";
 "Use IDs from your provider. Leave blank for defaults." = "Sağlayıcının verdiği kimlikleri kullan. Varsayılan modeller için boş bırak.";
 "Use a shorter recording or less text." = "Daha kısa bir kayıt veya metin kullan.";
 "Use at least 12 characters. The passphrase is saved in this device’s Keychain." = "En az 12 karakter kullan. Parola bu cihazın Anahtar Zinciri’nde saklanır.";
@@ -241,13 +249,16 @@
 "Use up to 120 characters." = "En fazla 120 karakter kullan.";
 "Use your own key. Your chosen provider receives audio and may charge for processing." = "Kendi anahtarını kullan. Ses kaydın seçtiğin sağlayıcıya gönderilir. Sağlayıcı işlem için ücret alabilir.";
 "Verification checks model access without sending audio. Your provider may bill for transcription and writing." = "Doğrulama, ses göndermeden modele erişimi kontrol eder. Sağlayıcın yazıya aktarma ve metin oluşturma için ücret alabilir.";
+"Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges." = "Doğrulama sırasında ses veya metin göndermeden OpenRouter anahtarın ve konuşma modelin kontrol edilir. Kullanım ücretli olabilir.";
 "Verify and save" = "Doğrula ve kaydet";
 "Version" = "Sürüm";
 "Voice" = "Ses";
 "Waiting" = "Bekliyor";
 "Words per minute" = "Dakikadaki kelime sayısı";
 "Words" = "Kelimeler";
+"Workers AI handles writing. For Scribe, your Worker sends audio to ElevenLabs." = "Metni Workers AI işler. Scribe seçiliyse Worker sesi ElevenLabs’e gönderir.";
 "Write a note without a key" = "Anahtar olmadan not yaz";
+"Writing model" = "Yazı modeli";
 "Writing style" = "Yazım üslubu";
 "Writing" = "Yazılıyor";
 "Your data" = "Verilerin";

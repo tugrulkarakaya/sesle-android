@@ -21,9 +21,10 @@ private actor Fixture {
         return (replies.removeFirst(), status)
     }
 
-    nonisolated func connection(_ model: SpeechModel = .turbo, transcription: String = "", editor: String = "") throws -> SpeechClient {
+    nonisolated func connection(_ model: SpeechModel = .turbo, transcription: String = "", editor: String = "",
+                                routing: RoutingPriority = .automatic) throws -> SpeechClient {
         try SpeechClient(model: model, key: fixtureKey(model), workerURL: "https://worker.invalid/",
-                         transcriptionModel: transcription, editorModel: editor) { request in
+                         transcriptionModel: transcription, editorModel: editor, routing: routing) { request in
             try await self.receive(request)
         }
     }
@@ -33,6 +34,7 @@ private func fixtureKey(_ model: SpeechModel) -> String {
     switch model.provider {
     case "Groq": return "gsk_" + "placeholder"
     case "OpenAI": return "sk-" + "placeholder"
+    case "OpenRouter": return "sk-or-v1-" + "placeholder"
     case "Gemini": return "AQ." + "placeholder"
     default: return String(repeating: "x", count: 40)
     }
@@ -82,7 +84,7 @@ private func rejects(_ expected: SpeechError, file: StaticString = #filePath, li
 
 final class SpeechClientTests: XCTestCase {
     func testVerifyEachProviderWithoutSendingAudio() async throws {
-        for model in SpeechModel.allCases {
+        for model in SpeechModel.allCases where !model.isRouter {
             let metadata: SpeechJSON
             let url: String
             switch model.provider {
@@ -93,7 +95,7 @@ final class SpeechClientTests: XCTestCase {
                 metadata = ["name": "models/\(model.transcriptionID)", "supportedGenerationMethods": ["generateContent"]]
                 url = "https://generativelanguage.googleapis.com/v1beta/models/\(model.transcriptionID)"
             default:
-                metadata = ["data": [["id": model.transcriptionID]], "sesle": 1]
+                metadata = ["data": [["id": model.transcriptionID]], "sesle": 2, "editor": "@cf/openai/gpt-oss-20b"]
                 url = model.isWorker ? "https://worker.invalid/models" : "https://api.groq.com/openai/v1/models"
             }
             let fixture = try Fixture([metadata])
@@ -115,7 +117,7 @@ final class SpeechClientTests: XCTestCase {
         for url in ["", "https://name", "https://a.example/extra", "https://a.example?token",
                     "http://a.example", "https://a.example:443", "https://a.example@b.example",
                     "https://a.example#fragment", "https://a.example%2f", "https://127.0.0.1"] {
-            XCTAssertThrowsError(try SpeechClient(model: .edgeFull, key: fixtureKey(.edgeFull), workerURL: url)) {
+            XCTAssertThrowsError(try SpeechClient(model: .workersAI, key: fixtureKey(.workersAI), workerURL: url)) {
                 XCTAssertEqual($0 as? SpeechError, .invalidWorker)
             }
         }
@@ -132,10 +134,10 @@ final class SpeechClientTests: XCTestCase {
     }
 
     func testVerificationRejectsUnrelatedWorkerAndMissingGeneratedContentMethod() async throws {
-        let worker = try Fixture([["data": [["id": "whisper-large-v3"]]]]).connection(.edgeFull)
-        await rejects(.invalidWorker) { try await worker.verify() }
-        let other = try Fixture([["sesle": true, "data": [["id": "whisper-large-v3"]]]]).connection(.edgeFull)
-        await rejects(.invalidWorker) { try await other.verify() }
+        let worker = try Fixture([["data": [["id": "whisper-large-v3"]]]]).connection(.workersAI)
+        await rejects(.workerUpgrade) { try await worker.verify() }
+        let other = try Fixture([["sesle": true, "data": [["id": "whisper-large-v3"]]]]).connection(.workersAI)
+        await rejects(.workerUpgrade) { try await other.verify() }
         let gem = try Fixture([["name": "models/gemini-3.8-flash", "supportedGenerationMethods": []]]).connection(.geminiFlash)
         await rejects(.invalidModel) { try await gem.verify() }
         let groq = try Fixture([["data": []]]).connection()
@@ -143,7 +145,7 @@ final class SpeechClientTests: XCTestCase {
     }
 
     func testMultipartAudioAndLanguageFieldsOnAllFileRoutes() async throws {
-        for model in SpeechModel.allCases where model.provider != "Gemini" && model != .live {
+        for model in SpeechModel.allCases where model.provider != "Gemini" && model != .live && !model.isRouter {
             let fixture = try Fixture([["text": " Mixed words "], ["text": "Words"]])
             let client = try fixture.connection(model)
             let first = try await client.transcribe(wav: wav(), language: "")
@@ -263,6 +265,8 @@ final class SpeechClientTests: XCTestCase {
         XCTAssertEqual(second, ["A", "B"])
         let requests = await fixture.requests
         XCTAssertEqual(requests[1].url?.absoluteString, "https://worker.invalid/chat/completions")
+        XCTAssertEqual(try body(requests[1])["model"] as? String, "@cf/openai/gpt-oss-20b")
+        XCTAssertNil(try body(requests[1])["reasoning_effort"])
         XCTAssertEqual(try messages(requests[1]).map { $0["role"] }, ["system", "user"])
         XCTAssertEqual(try content(requests[1])["previous"] as? [String], ["First", "Second"])
         XCTAssertEqual(try content(requests[1])["speech"] as? String, "Make it shorter")
@@ -316,7 +320,7 @@ final class SpeechClientTests: XCTestCase {
         XCTAssertEqual(sections.joined(), transcript)
         let notes = sections.indices.map { "Part \($0)" }
         let fixture = try Fixture(notes.map { chat($0) } + [chat("Summary")])
-        let client = try fixture.connection(.edgeTurbo)
+        let client = try fixture.connection(.workersAI)
         let summary = try await client.summarize(transcript: transcript)
         XCTAssertEqual(summary, "Summary")
         let requests = await fixture.requests
@@ -328,12 +332,264 @@ final class SpeechClientTests: XCTestCase {
     }
 
     func testLiveCanVerifyTheWorkerButNeverPostsARecordingAsAFile() async throws {
-        let fixture = try Fixture([["sesle": 1, "data": [["id": "whisper-large-v3-turbo"]]]])
+        let fixture = try Fixture([["sesle": 2, "editor": "@cf/openai/gpt-oss-20b", "data": [["id": "scribe_v3_live"]]]])
         let live = try fixture.connection(.live)
         try await live.verify()
         await rejects(.invalidModel) { _ = try await live.transcribe(wav: wav(), language: "") }
         let sent = await fixture.requests
         XCTAssertEqual(sent.count, 1)
         XCTAssertEqual(sent.first?.httpMethod, "GET")
+    }
+}
+
+extension SpeechClientTests {
+    func testRouterChecksKeyAndDedicatedSpeechCatalogWithoutBillableData() async throws {
+        let keyInfo: SpeechJSON = ["data": ["label": "Test key"]]
+        for model in [SpeechModel.routerTurbo, .routerFull] {
+            let details: SpeechJSON = ["id": model.transcriptionID, "endpoints": [["provider_slug": "groq"]]]
+            let fixture = try Fixture([keyInfo, details])
+            try await fixture.connection(model).verify()
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.compactMap { $0.url?.absoluteString }, [
+                "https://openrouter.ai/api/v1/key",
+                "https://openrouter.ai/api/v1/audio/transcriptions/models/" + model.transcriptionID
+            ])
+            for request in requests {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + fixtureKey(model))
+                XCTAssertEqual(request.httpMethod, "GET")
+                XCTAssertNil(request.httpBody)
+            }
+            let badKey = try Fixture([[:]])
+            await rejects(.invalidResponse) { try await badKey.connection(model).verify() }
+            let attempted = await badKey.requests
+            XCTAssertEqual(attempted.count, 1)
+            let unavailable = try Fixture([keyInfo, ["id": model.transcriptionID, "endpoints": []]])
+            await rejects(.invalidModel) { try await unavailable.connection(model).verify() }
+        }
+    }
+
+    func testRouterVerificationStopsBeforeModelLookupForRestrictedOrExhaustedKeys() async throws {
+        let blocked: [(SpeechJSON, SpeechError)] = [
+            ([:], .invalidResponse),
+            (["label": NSNull()], .invalidResponse),
+            (["label": 123], .invalidResponse),
+            (["is_management_key": true], .invalidKey),
+            (["label": "Key", "is_provisioning_key": true], .invalidKey),
+            (["label": "Key", "is_management_key": "true", "limit_remaining": 0], .invalidKey),
+            (["label": "Key", "limit_remaining": 0], .http(402)),
+            (["label": "Key", "limit_remaining": "-0.001"], .http(402)),
+            (["label": "Key", "limit_remaining": NSNull(), "effective_budget": ["remaining_usd": "0.00"]], .http(402)),
+            (["label": "Key", "limit_remaining": 10, "effective_budget": ["remaining_usd": -0.01]], .http(402))
+        ]
+        for (account, expected) in blocked {
+            let fixture = try Fixture([["data": account]])
+            await rejects(expected) { try await fixture.connection(.routerTurbo).verify() }
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.map { $0.url?.path }, ["/api/v1/key"])
+            XCTAssertNil(requests.first?.httpBody)
+        }
+        let fixture = try Fixture([])
+        for key in ["sk-or-tooShort", "sk-or-invalid=value", "sk-or-" + String(repeating: "a", count: 507)] {
+            await rejects(.invalidKey) {
+                let client = try SpeechClient(model: .routerFull, key: key) { try await fixture.receive($0) }
+                try await client.verify()
+            }
+        }
+        let sent = await fixture.requests
+        XCTAssertTrue(sent.isEmpty)
+    }
+
+    func testRouterVerificationAllowsUncappedAndPositiveBudgets() async throws {
+        let details: SpeechJSON = ["id": SpeechModel.routerFull.transcriptionID, "endpoints": [["provider_slug": "groq"]]]
+        let accounts: [SpeechJSON] = [
+            ["label": "Key", "is_free_tier": true, "limit_remaining": NSNull()],
+            ["label": "Key", "is_management_key": false, "effective_budget": NSNull()],
+            ["label": "Key", "limit_remaining": 0.01, "effective_budget": ["remaining_usd": NSNull()]],
+            ["label": "Key", "limit_remaining": "12", "effective_budget": ["remaining_usd": "0.03"]],
+            ["label": "Key", "limit_remaining": false, "effective_budget": ["remaining_usd": false]]
+        ]
+        for account in accounts {
+            let fixture = try Fixture([["data": account], ["data": details]])
+            try await fixture.connection(.routerFull).verify()
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.count, 2)
+        }
+        let unavailable = try Fixture([["data": accounts[0]],
+            ["id": SpeechModel.routerFull.transcriptionID, "endpoints": [["provider_slug": "   "]]]])
+        await rejects(.invalidModel) { try await unavailable.connection(.routerFull).verify() }
+    }
+
+    func testRouterHTTP200ErrorsOverrideOtherwiseValidMetadataSpeechAndChat() async throws {
+        let account: SpeechJSON = ["data": ["label": "Key"]]
+        var answer = chat("Hello.")
+        answer["error"] = ["code": 503, "message": "private upstream details"] as SpeechJSON
+        let fixture = try Fixture([
+            ["data": ["label": "Key"], "error": ["code": 401]],
+            account, ["error": ["code": "402"]],
+            ["text": "Partial", "error": ["code": 429]],
+            answer,
+            ["text": "Partial", "error": ["code": 200]],
+            ["text": "Partial", "error": "blocked"],
+            ["text": "Good", "error": NSNull()]
+        ])
+        let client = try fixture.connection(.routerFull)
+        await rejects(.http(401)) { try await client.verify() }
+        await rejects(.http(402)) { try await client.verify() }
+        await rejects(.http(429)) { _ = try await client.transcribe(wav: wav(), language: "") }
+        await rejects(.http(503)) { _ = try await client.edit(text: "Hello", style: "formal") }
+        for _ in 0..<2 {
+            await rejects(.invalidResponse) { _ = try await client.transcribe(wav: wav(), language: "") }
+        }
+        let result = try await client.transcribe(wav: wav(), language: "")
+        XCTAssertEqual(result, "Good")
+    }
+
+    func testRouterAudioIsWavJSONWithOptionalLanguageAndOnlyDocumentedPriorities() async throws {
+        for model in [SpeechModel.routerTurbo, .routerFull] {
+            for routing in RoutingPriority.allCases {
+                let fixture = try Fixture([["text": " Hello "], ["text": "Words"]])
+                let client = try fixture.connection(model, routing: routing)
+                let first = try await client.transcribe(wav: wav(), language: "")
+                XCTAssertEqual(first, "Hello")
+                _ = try await client.transcribe(wav: wav(), language: "tr")
+                let requests = await fixture.requests
+                for (index, request) in requests.enumerated() {
+                    XCTAssertEqual(request.url?.absoluteString, "https://openrouter.ai/api/v1/audio/transcriptions")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
+                    let payload = try body(request)
+                    XCTAssertEqual(payload["model"] as? String, model.transcriptionID)
+                    XCTAssertEqual(payload["response_format"] as? String, "json")
+                    XCTAssertEqual(payload["input_audio"] as? [String: String],
+                                   ["format": "wav", "data": wav().base64EncodedString()])
+                    XCTAssertEqual(payload["language"] as? String, index == 0 ? nil : "tr")
+                    switch routing {
+                    case .automatic: XCTAssertNil(payload["provider"])
+                    case .price: XCTAssertEqual(payload["provider"] as? [String: [String]], ["order": ["deepinfra/us"]])
+                    case .speed: XCTAssertEqual(payload["provider"] as? [String: [String]], ["order": ["groq"]])
+                    }
+                }
+            }
+        }
+    }
+
+    func testRouterEditorOptionsApplyToEditingComposeSummariesAndQuestions() async throws {
+        for name in ["", "openai/gpt-6-luna", "openai/gpt-oss-120b", "example/other", "example/model:free"] {
+            let fixture = try Fixture([chat("Hello."), chat(#"{"drafts":["A","B"]}"#), chat("Notes"), chat("Reply")])
+            let client = try fixture.connection(.routerFull, editor: name, routing: .speed)
+            _ = try await client.edit(text: "Hello", style: "formal")
+            _ = try await client.compose(text: "Create two versions", previous: [])
+            _ = try await client.summarize(transcript: "Topics")
+            _ = try await client.ask(question: "What happened?", transcript: "Topics")
+            let requests = await fixture.requests
+            XCTAssertEqual(requests.count, 4)
+            for request in requests {
+                XCTAssertEqual(request.url?.absoluteString, "https://openrouter.ai/api/v1/chat/completions")
+                let payload = try body(request)
+                XCTAssertEqual(payload["model"] as? String, name.isEmpty ? "openai/gpt-oss-20b" : name)
+                XCTAssertNil(payload["provider"])
+                XCTAssertNil(payload["store"])
+                XCTAssertNil(payload["input_audio"])
+                XCTAssertNotNil(payload["max_tokens"])
+                let reasoning = payload["reasoning"] as? SpeechJSON
+                if name.hasPrefix("example/") {
+                    XCTAssertNil(reasoning)
+                    XCTAssertNil(payload["temperature"])
+                } else {
+                    let luna = name == "openai/gpt-6-luna"
+                    XCTAssertEqual(reasoning?["effort"] as? String, luna ? "none" : "low")
+                    XCTAssertEqual(reasoning?["exclude"] as? Bool, true)
+                    XCTAssertEqual(payload["temperature"] as? Double, luna ? nil : 0.1)
+                }
+            }
+        }
+        let direct = try Fixture([chat("Hello.")])
+        _ = try await direct.connection(.openAIFull).edit(text: "Hello", style: "formal")
+        let requests = await direct.requests
+        let payload = try body(requests[0])
+        XCTAssertEqual(payload["model"] as? String, "gpt-6-luna")
+        XCTAssertEqual(payload["store"] as? Bool, false)
+        XCTAssertEqual(payload["reasoning_effort"] as? String, "none")
+        XCTAssertNil(payload["temperature"])
+    }
+
+    func testRouterCredentialIsolationAndInputValidation() throws {
+        let key = "sk-or-v1-" + String(repeating: "x", count: 48)
+        for model in SpeechModel.allCases where !model.isRouter {
+            for supplied in [key, key.uppercased()] {
+                XCTAssertThrowsError(try SpeechClient(model: model, key: supplied, workerURL: "https://test.invalid")) {
+                    XCTAssertEqual($0 as? SpeechError, .invalidKey)
+                }
+            }
+        }
+        for other in [SpeechModel.openAIFull, .turbo, .workersAI, .geminiLite] {
+            XCTAssertThrowsError(try SpeechClient(model: .routerTurbo, key: fixtureKey(other), workerURL: ""))
+        }
+        for editor in ["owner", "/model", "org/../model", "org/model?foo", "org/model\nbad"] {
+            XCTAssertThrowsError(try SpeechClient(model: .routerTurbo, key: key, workerURL: "", editorModel: editor))
+        }
+        XCTAssertThrowsError(try SpeechClient(model: .routerFull, key: key, workerURL: "", transcriptionModel: "org/id"))
+        XCTAssertThrowsError(try LiveWire.request(workerURL: "https://test.invalid", key: key, language: ""))
+        var settings = Preferences()
+        settings.model = .routerFull
+        XCTAssertEqual(settings.account, "provider.OpenRouter")
+        settings.routerEditor = .custom
+        XCTAssertThrowsError(try settings.connection(key: key))
+        settings.customRouterEditor = "example/other"
+        settings.routingPriority = .price
+        let copy = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(copy.editorID, "example/other")
+        XCTAssertEqual(copy.routingPriority, .price)
+        settings.model = .openAIFull
+        XCTAssertEqual(settings.account, "provider.OpenAI")
+        XCTAssertThrowsError(try settings.connection(key: key))
+    }
+
+    func testLegacyVaultMigrationKeepsDataAndBlocksEveryUnverifiedWorkerRoute() async throws {
+        var old = StudioData()
+        old.library.notes = [.init(text: "Keep this")]
+        old.preferences.workerURL = "https://example.invalid/"
+        old.preferences.interface = "fr"
+        let data = try JSONEncoder().encode(old)
+        let source = String(decoding: data, as: UTF8.self)
+        for name in ["openAIMini", "edgeTurbo", "edgeFull", "workersAI", "scribe", "live"] {
+            let bytes = Data(source.replacingOccurrences(of: #""model":"turbo""#, with: "\"model\":\"\(name)\"").utf8)
+            let migrated = try JSONDecoder().decode(StudioData.self, from: bytes)
+            XCTAssertEqual(migrated.library, old.library)
+            var settings = migrated.preferences
+            XCTAssertEqual(settings.interface, "fr")
+            if name == "openAIMini" {
+                XCTAssertEqual(settings.model, .openAIFull)
+                XCTAssertEqual(settings.model.transcriptionID, "gpt-transcribe")
+                XCTAssertEqual(settings.model.editorID, "gpt-6-luna")
+                XCTAssertEqual(settings.account, "provider.OpenAI")
+                continue
+            }
+            let expected: SpeechModel = name == "live" ? .live : name == "scribe" ? .scribe : .workersAI
+            XCTAssertEqual(settings.model, expected)
+            XCTAssertEqual(settings.account, "worker.https://example.invalid/")
+            let key = fixtureKey(expected)
+            XCTAssertThrowsError(try settings.connection(key: key)) {
+                XCTAssertEqual($0 as? SpeechError, .workerUpgrade)
+            }
+            let valid: SpeechJSON = ["sesle": 2, "editor": "@cf/openai/gpt-oss-20b", "data": [["id": expected.transcriptionID]]]
+            for mismatch: SpeechJSON in [["sesle": 1], ["editor": "openai/gpt-oss-20b"], ["data": [["id": "other"]]]] {
+                let fixture = try Fixture([valid.merging(mismatch) { _, new in new }])
+                await rejects(mismatch["data"] == nil ? .workerUpgrade : .invalidModel) {
+                    try await settings.verifyConnection(key: key) { try await fixture.receive($0) }
+                }
+                XCTAssertThrowsError(try settings.connection(key: key))
+                let requests = await fixture.requests
+                XCTAssertTrue(requests.allSatisfy { $0.httpMethod == "GET" && $0.httpBody == nil })
+            }
+            let worker = try Fixture([valid])
+            try await settings.verifyConnection(key: key) { try await worker.receive($0) }
+            settings = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(settings))
+            XCTAssertNoThrow(try settings.connection(key: key))
+            settings.model = expected == .live ? .scribe : .live
+            XCTAssertThrowsError(try settings.connection(key: key))
+            settings.model = expected
+            settings.workerURL = "https://other.invalid/"
+            XCTAssertThrowsError(try settings.connection(key: key))
+        }
     }
 }

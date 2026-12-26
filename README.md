@@ -2,7 +2,7 @@
 
 An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.1.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.2.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
@@ -15,6 +15,12 @@ The portable tests run on Linux and Mac. The Apple targets still need their firs
 5. Select **Dictate**, tap the microphone and allow recording. Stop and compare **Edited** and **Original**. Ordinary dictations use a seven-day local history by default. Disable it from Settings if you prefer.
 
 You can write a note, try a dictionary rule, or type with the keyboard without a provider account.
+
+## Provider changes in 0.2.0
+
+- **OpenRouter** connects Whisper Turbo or Whisper V3 to your choice of writing model with one API key. Set speech routing and writing in **Settings → Provider & key**.
+- **Cloudflare Worker v2** uses Workers AI for both Whisper Turbo and writing. [Update your Worker](docs/Providers.md#personal-cloudflare-worker) and verify the connection in Sesle before using it. Credentials stay in Keychain.
+- **OpenAI** now uses GPT Transcribe for previous Mini Transcribe selections. GPT-6 Luna handles text. See the [model and cost comparison](https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/models.md).
 
 ## What you can do
 
@@ -34,7 +40,7 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 
 - [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
 - [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.
-- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) explain direct Groq, OpenAI, Gemini and personal Cloudflare routes.
+- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini and Cloudflare Worker v2.
 - [Sync and recovery](docs/Sync.md) covers stale documents, migration and Android interoperability.
 - [Privacy](PRIVACY.md) describes what stays local, what can reach a provider and what the keyboard can access.
 

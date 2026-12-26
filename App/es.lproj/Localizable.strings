@@ -11,6 +11,7 @@
 "Ask everyone first. Audio and the transcript go to the selected provider. Notes stay on this device." = "Pide permiso a todos antes de grabar. El audio y la transcripción se envían al proveedor elegido. Las notas se guardan en este dispositivo.";
 "Ask" = "Preguntar";
 "Audio is available until you discard it or the app closes. Retrying may incur another charge." = "El audio estará disponible hasta que lo descartes o se cierre la app. Si lo intentas de nuevo, podrían volver a cobrarte.";
+"Auto lets OpenRouter choose. Price priority tries DeepInfra first. Speed priority tries Groq first. OpenRouter may use another provider. Prices and response times vary." = "En modo automático, OpenRouter elige. Si priorizas el precio, prueba primero DeepInfra. Si priorizas la velocidad, prueba primero Groq. OpenRouter puede usar otro proveedor. Los precios y los tiempos de respuesta varían.";
 "Auto" = "Automático";
 "Cancel recording" = "Cancelar grabación";
 "Cancel" = "Cancelar";
@@ -50,6 +51,7 @@
 "Count words and time" = "Contar palabras y tiempo";
 "Create new" = "Crear nuevo";
 "Custom model IDs" = "ID de modelo personalizados";
+"Custom model" = "Modelo personalizado";
 "Delete saved history?" = "¿Eliminar el historial guardado?";
 "Delete this item?" = "¿Eliminar este elemento?";
 "Delete" = "Eliminar";
@@ -119,6 +121,7 @@
 "Meeting" = "Reunión";
 "Meetings" = "Reuniones";
 "Microphone unavailable. Check permissions and try again." = "Micrófono no disponible. Revisa los permisos y vuelve a intentarlo.";
+"Model ID (provider/model)" = "ID del modelo (proveedor/modelo)";
 "Model" = "Modelo";
 "More" = "Más";
 "New entries" = "Nuevas entradas";
@@ -141,12 +144,14 @@
 "Open Sesle" = "Abrir Sesle";
 "Open Settings" = "Abrir Ajustes";
 "Open existing" = "Abrir existente";
+"OpenRouter routes audio to a speech provider and text to the writing model for smart editing, Compose and meetings." = "OpenRouter envía el audio al proveedor de transcripción y el texto al modelo de redacción para la edición inteligente, la redacción y las reuniones.";
 "Optional. Dictate and Compose results are encrypted for up to two minutes. Notes, meetings, keys and audio are never shared with the keyboard." = "Opcional. Los resultados de Dictar y Redactar se guardan cifrados hasta dos minutos. El teclado nunca recibe notas, reuniones, claves ni audio.";
 "Original" = "Original";
 "Passphrase" = "Contraseña";
 "Pin" = "Fijar";
 "Polishing" = "Revisando el texto";
 "Preparing notes" = "Preparando notas";
+"Price priority" = "Priorizar precio";
 "Provider & key" = "Proveedor y clave";
 "Provider limit reached. Check your quota or try again later." = "Has alcanzado el límite del proveedor. Revisa tu cuota o inténtalo más tarde.";
 "Quiet speech uses measurement mode for close, low-volume dictation. Results vary by microphone." = "La opción Voz baja usa el modo de medición para dictar en voz baja cerca del micrófono. El resultado depende del micrófono.";
@@ -193,6 +198,8 @@
 "Snippet" = "Texto rápido";
 "Snippets" = "Textos rápidos";
 "Speak naturally. Review the text before you use it." = "Habla con naturalidad. Revisa el texto antes de usarlo.";
+"Speech routing" = "Enrutamiento del audio";
+"Speed priority" = "Priorizar velocidad";
 "Spoken language" = "Idioma hablado";
 "Spoken shortcut" = "Atajo de voz";
 "Start or finish dictation using your Sesle keyboard." = "Inicia o finaliza un dictado con el teclado de Sesle.";
@@ -234,6 +241,7 @@
 "Unlock your device and retry." = "Desbloquea el dispositivo y vuelve a intentarlo.";
 "Unpin" = "Desfijar";
 "Up to 30 dictations for 7 days. Compose and note recordings stay out of history." = "Hasta 30 dictados durante 7 días. El historial no incluye las grabaciones de Redactar ni las de las notas.";
+"Update your Sesle Worker to version 2, then verify the connection again." = "Actualiza tu Sesle Worker a la versión 2 y vuelve a verificar la conexión.";
 "Use IDs from your provider. Leave blank for defaults." = "Usa los ID de tu proveedor. Deja los campos en blanco para usar los predeterminados.";
 "Use a shorter recording or less text." = "Usa una grabación más corta o menos texto.";
 "Use at least 12 characters. The passphrase is saved in this device’s Keychain." = "Usa al menos 12 caracteres. La contraseña se guarda en el llavero de este dispositivo.";
@@ -241,13 +249,16 @@
 "Use up to 120 characters." = "Usa hasta 120 caracteres.";
 "Use your own key. Your chosen provider receives audio and may charge for processing." = "Usa tu propia clave. El proveedor elegido recibe el audio y puede cobrar por procesarlo.";
 "Verification checks model access without sending audio. Your provider may bill for transcription and writing." = "La verificación comprueba el acceso al modelo sin enviar audio. El proveedor puede cobrar por transcribir y redactar.";
+"Verification checks your OpenRouter key and speech model without sending audio or text. Usage may incur charges." = "La verificación comprueba la clave de OpenRouter y el modelo de transcripción sin enviar audio ni texto. El uso puede tener un coste.";
 "Verify and save" = "Verificar y guardar";
 "Version" = "Versión";
 "Voice" = "Voz";
 "Waiting" = "Esperando";
 "Words per minute" = "Palabras por minuto";
 "Words" = "Palabras";
+"Workers AI handles writing. For Scribe, your Worker sends audio to ElevenLabs." = "Workers AI procesa el texto. Si usas Scribe, tu Worker envía el audio a ElevenLabs.";
 "Write a note without a key" = "Escribir una nota sin clave";
+"Writing model" = "Modelo de redacción";
 "Writing style" = "Estilo de escritura";
 "Writing" = "Redactando";
 "Your data" = "Tus datos";

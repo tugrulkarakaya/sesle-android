@@ -10,26 +10,34 @@ public struct SpeechClient: Sendable {
     private let model: SpeechModel
     private let key: String
     private let base: String
+    private let routing: RoutingPriority
     private let speechID: String
     private let editorID: String
     private let send: SpeechTransport
 
     public init(model: SpeechModel, key: String, workerURL: String,
-                transcriptionModel: String = "", editorModel: String = "") throws {
+                transcriptionModel: String = "", editorModel: String = "", routing: RoutingPriority = .automatic) throws {
         try self.init(model: model, key: key, workerURL: workerURL, transcriptionModel: transcriptionModel,
-                      editorModel: editorModel, send: { try await SpeechHTTP.send($0) })
+                      editorModel: editorModel, routing: routing, send: { try await SpeechHTTP.send($0) })
     }
 
     init(model: SpeechModel, key: String, workerURL: String = "", transcriptionModel: String = "",
-         editorModel: String = "", send: @escaping SpeechTransport) throws {
+         editorModel: String = "", routing: RoutingPriority = .automatic, send: @escaping SpeechTransport) throws {
         let credential = key.trimmingCharacters(in: .whitespacesAndNewlines)
         self.base = try model.endpoint(key: credential, workerURL: workerURL)
         self.model = model
+        self.routing = routing
         self.key = credential
         self.send = send
         func resolve(_ override: String, fallback: String) throws -> String {
             let name = override.trimmingCharacters(in: .whitespacesAndNewlines)
             if name.isEmpty || name == fallback { return fallback }
+            if model.isRouter {
+                guard fallback == model.editorID, name.utf8.count <= 128, !name.contains(".."),
+                      name.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9._-]*/[a-zA-Z0-9][a-zA-Z0-9._-]*(?::free)?$"#,
+                                 options: .regularExpression) != nil else { throw SpeechError.invalidModel }
+                return name
+            }
             guard !model.isWorker, name.utf8.count <= 128, !name.contains(".."),
                   name.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9][a-zA-Z0-9._-]*)?$"#,
                              options: .regularExpression) != nil,
@@ -41,10 +49,50 @@ public struct SpeechClient: Sendable {
         self.editorID = try resolve(editorModel, fallback: model.editorID)
     }
 
+    // Budget fields may be JSON numbers or numeric strings. A JSON boolean is also
+    // an NSNumber in Foundation, but false must never be mistaken for zero credit.
+    private static func routerNumber(_ value: Any?) -> Double? {
+        let number: Double
+        if let raw = value as? NSNumber, String(cString: raw.objCType) != "c" {
+            number = raw.doubleValue
+        } else if let raw = value as? String, let parsed = Double(raw.trimmingCharacters(in: .whitespacesAndNewlines)) {
+            number = parsed
+        } else {
+            return nil
+        }
+        return number.isFinite ? number : nil
+    }
+
     /// Checks model metadata without uploading audio or a sample prompt.
     public func verify() async throws {
         switch model {
-        case .openAIFull, .openAIMini:
+        case .routerTurbo, .routerFull:
+            guard key.range(of: #"^sk-or-[A-Za-z0-9_.-]{12,506}$"#, options: .regularExpression) != nil else {
+                throw SpeechError.invalidKey
+            }
+            let keyInfo = try await request("key")
+            guard let data = keyInfo["data"] as? SpeechJSON else { throw SpeechError.invalidResponse }
+            for flag in ["is_management_key", "is_provisioning_key"] {
+                if data[flag] as? Bool == true || (data[flag] as? String)?.lowercased() == "true" {
+                    throw SpeechError.invalidKey
+                }
+            }
+            guard data["label"] is String else { throw SpeechError.invalidResponse }
+            // Uncapped keys report a null or missing limit, including some free-tier keys.
+            let budget = data["effective_budget"] as? SpeechJSON
+            for amount in [data["limit_remaining"], budget?["remaining_usd"]] {
+                if let remaining = Self.routerNumber(amount), remaining <= 0 { throw SpeechError.http(402) }
+            }
+            let reply = try await request("audio/transcriptions/models/\(speechID)")
+            let details = reply["data"] as? SpeechJSON ?? reply
+            guard details["id"] as? String == speechID,
+                  let endpoints = details["endpoints"] as? [SpeechJSON],
+                  endpoints.contains(where: {
+                      ($0["provider_slug"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+                  }) else {
+                throw SpeechError.invalidModel
+            }
+        case .openAIFull:
             let info = try await request("models/\(speechID)")
             guard info["id"] as? String == speechID else { throw SpeechError.invalidModel }
         case .geminiLite, .geminiFlash:
@@ -58,10 +106,9 @@ public struct SpeechClient: Sendable {
             if model.isWorker {
                 // Foundation also bridges JSON true to the integer 1.
                 guard let marker = info["sesle"] as? NSNumber,
-                      String(cString: marker.objCType) != "c", marker == 1 else { throw SpeechError.invalidWorker }
+                      String(cString: marker.objCType) != "c", marker == 2,
+                      info["editor"] as? String == model.editorID else { throw SpeechError.workerUpgrade }
             }
-            // The Worker advertises file models only. The Live handshake verifies the route.
-            if model == .live { return }
             guard let data = info["data"] as? [SpeechJSON],
                   data.contains(where: { $0["id"] as? String == speechID })
             else { throw SpeechError.invalidModel }
@@ -78,7 +125,18 @@ public struct SpeechClient: Sendable {
         guard hint.isEmpty || (hint.utf8.count == 2 && hint.utf8.allSatisfy({ (97...122).contains($0) }))
         else { throw SpeechError.invalidInput }
         let text: String
-        if model.provider == "Gemini" {
+        if model.isRouter {
+            // The STT route documents provider.order for JSON, separate from chat routing.
+            var payload: SpeechJSON = [
+                "model": speechID, "response_format": "json",
+                "input_audio": ["data": wav.base64EncodedString(), "format": "wav"]
+            ]
+            if !hint.isEmpty { payload["language"] = hint }
+            if let provider = routing.firstProvider { payload["provider"] = ["order": [provider]] }
+            let reply = try await request("audio/transcriptions", body: Self.json(payload))
+            guard let raw = reply["text"] as? String else { throw SpeechError.invalidResponse }
+            text = raw
+        } else if model.provider == "Gemini" {
             let instruction = hint.isEmpty ? "Detect languages automatically from the audio." :
                 "Use the ISO 639-1 code \(hint) only as a recognition hint."
             text = try await gemini(id: speechID, instruction: """
@@ -120,11 +178,19 @@ public struct SpeechClient: Sendable {
             return try Self.checked(output, limit: drafts ? 131_072 : 32_768)
         }
         let messages = [["role": "system", "content": instruction], ["role": "user", "content": input]]
-        var payload: SpeechJSON = [
-            "messages": messages, "model": editorID,
-            "max_completion_tokens": input.utf16.count < 1200 ? 2048 : input.utf16.count < 2400 ? 4096 : 8192
-        ]
-        if model.provider == "OpenAI" {
+        let budget = input.utf16.count < 1200 ? 2048 : input.utf16.count < 2400 ? 4096 : 8192
+        var payload: SpeechJSON = ["messages": messages, "model": editorID]
+        payload[model.isRouter ? "max_tokens" : "max_completion_tokens"] = budget
+        if model.isRouter {
+            switch editorID {
+            case RouterEditor.luna.rawValue:
+                payload["reasoning"] = ["effort": "none", "exclude": true] as SpeechJSON
+            case RouterEditor.standard.rawValue, RouterEditor.large.rawValue:
+                payload["reasoning"] = ["effort": "low", "exclude": true] as SpeechJSON
+                payload["temperature"] = 0.1
+            default: break
+            }
+        } else if model.provider == "OpenAI" {
             payload["store"] = false
             if editorID == model.editorID { payload["reasoning_effort"] = "none" }
         } else if editorID.hasPrefix("openai/gpt-oss-") {
@@ -210,6 +276,7 @@ public struct SpeechClient: Sendable {
         }
         if let body {
             req.httpBody = body
+            req.setValue(String(body.count), forHTTPHeaderField: "Content-Length")
             req.setValue(type, forHTTPHeaderField: "Content-Type")
         }
         do {
@@ -217,7 +284,15 @@ public struct SpeechClient: Sendable {
             let (data, status) = try await send(req)
             try Task.checkCancellation()
             guard (200...299).contains(status) else { throw SpeechError.http(status) }
-            return try Self.object(data)
+            let response = try Self.object(data)
+            // The router can report an upstream failure after committing HTTP success headers.
+            if model.isRouter, let failure = response["error"], !(failure is NSNull) {
+                guard let detail = failure as? SpeechJSON,
+                      let code = Self.routerNumber(detail["code"]), let status = Int(exactly: code),
+                      (400...599).contains(status) else { throw SpeechError.invalidResponse }
+                throw SpeechError.http(status)
+            }
+            return response
         } catch let error as SpeechError { throw error }
         catch is CancellationError { throw CancellationError() }
         catch let error as URLError where error.code == .cancelled { throw CancellationError() }
