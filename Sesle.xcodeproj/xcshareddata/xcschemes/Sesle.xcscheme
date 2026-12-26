@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="1620" version="1.7">
+ <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+  <BuildActionEntries>
+   <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
+    <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B65430530D38BA5763E5B38B" BuildableName="Sesle.app" BlueprintName="Sesle" ReferencedContainer="container:Sesle.xcodeproj"/>
+   </BuildActionEntry>
+   <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+    <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="7804C089AA6C29583ED01CB6" BuildableName="SesleUITests.xctest" BlueprintName="SesleUITests" ReferencedContainer="container:Sesle.xcodeproj"/>
+   </BuildActionEntry>
+  </BuildActionEntries>
+ </BuildAction>
+ <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+  <Testables><TestableReference skipped="NO" parallelizable="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="7804C089AA6C29583ED01CB6" BuildableName="SesleUITests.xctest" BlueprintName="SesleUITests" ReferencedContainer="container:Sesle.xcodeproj"/></TestableReference></Testables>
+ </TestAction>
+ <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
+  <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B65430530D38BA5763E5B38B" BuildableName="Sesle.app" BlueprintName="Sesle" ReferencedContainer="container:Sesle.xcodeproj"/></BuildableProductRunnable>
+ </LaunchAction>
+ <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B65430530D38BA5763E5B38B" BuildableName="Sesle.app" BlueprintName="Sesle" ReferencedContainer="container:Sesle.xcodeproj"/></BuildableProductRunnable></ProfileAction>
+ <AnalyzeAction buildConfiguration="Debug"/>
+ <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
+</Scheme>

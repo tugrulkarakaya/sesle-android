@@ -1,0 +1,5 @@
+// Change identifiers for local signing in Local.xcconfig. Never put API keys here.
+SESLE_BUNDLE_ID = com.example.sesle
+#include? "Local.xcconfig"
+SESLE_GROUP = group.$(SESLE_BUNDLE_ID).voice
+SESLE_SHARED_KEYCHAIN = $(AppIdentifierPrefix)$(SESLE_BUNDLE_ID).transfer

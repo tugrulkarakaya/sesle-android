@@ -1,0 +1,19 @@
+# Privacy and data flow
+
+Sesle has no developer-operated account, telemetry or analytics. It uses the provider you select. A provider account, API limits and costs are independent of the app.
+
+**Audio leaves the device for transcription.** File models send a recording after Stop. Meeting recordings can require multiple requests. Scribe Live sends frames during recording. Cancellation cannot retrieve content already transmitted. With a personal Cloudflare Worker the Worker and downstream service receive the relevant requests. Use only a Worker you trust. See [Providers](docs/Providers.md) and [Live](docs/Live.md).
+
+**Writing requests.** Smart editing sends the transcript to the configured editor. Compose sends spoken instructions and, for revisions, the current draft or pair. That also applies with Smart editing off. The existing note and surrounding host field are excluded. A summary or question sends the selected meeting transcript, plus the question where applicable. This can require multiple calls. Providers apply their own retention and data policies.
+
+**Local storage.** Credentials and the optional sync passphrase use the device Keychain. The app seals its local library and preferences with AES-GCM using a separate device-only Keychain key. The app excludes that folder from backups. Saved notes, meetings, dictionary and snippets stay until removed. Dictation history starts on, holds up to 30 entries and prunes entries older than seven days on the next relevant app access. Turning it off clears saved history. Compose, meetings and in-note speech skip history. Word and time counters can be reset separately.
+
+**Temporary content.** File recording uses an iOS-protected temporary WAV, removed on success or discard. An interrupted request can keep the file available for retry within the app process. Old temporary takes are removed at the next clean launch. A crash, suspension, uninstallation or the OS purging temporary storage may interrupt recovery. Streaming audio uses memory buffers. Current Compose drafts and one undo step stay in memory. Copy uses a local clipboard item with a two-minute expiration. Explicit sharing and export can create external copies. Dictionary JSON is plaintext.
+
+**Shortcuts.** Running the iOS 18+ Dictate with Sesle action a second time returns that shortcut recording's completed dictation to Apple Shortcuts. It skips the keyboard transfer. Only use shortcuts you trust. Later actions can copy, store or share the result outside the app. Those actions control their own storage and clipboard settings.
+
+**Keyboard.** Basic typing works without Full Access. Full Access has broad operating-system permissions. Sesle uses it to coordinate an encrypted, short-lived transfer with the host app. There is no microphone capture or network request from the keyboard. A recording session can share dictation or Compose results when enabled. The keyboard does not request the text before or after the cursor. An unconsumed preview can appear in another eligible field within two minutes. Inserting a selected result consumes the transfer. Expired transfers are rejected and removed on the next accessible cleanup. Turn off sharing or clear the pending result from Settings.
+
+**Optional file sync.** Only explicitly saved notes, dictionary entries, snippets and revision/deletion metadata enter the encrypted sync document. A meeting summary saved as a note is now a note. The Files provider can see metadata such as the filename and retain earlier copies. Disconnecting leaves local and remote entries intact. Keep separate backups and the passphrase. See [Sync](docs/Sync.md).
+
+Removing a key in the app does not revoke it at the provider. Keychain items may survive uninstall. Before handing over a device, remove credentials, disconnect sync, delete saved content and revoke credentials at the provider if appropriate. Delete external exports separately.

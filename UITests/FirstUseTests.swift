@@ -1,0 +1,72 @@
+import XCTest
+
+/// Run on a fresh simulator with Tools/ui-test.sh. No provider, audio, or keyboard permission is used.
+final class FirstUseTests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+    }
+
+    private func tap(_ name: String) {
+        let item = app.buttons[name].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 8), "Missing button \(name)")
+        item.tap()
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testOpenConnectionAndReturnToVoice() {
+        XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 8))
+        capture("First use")
+        tap("Connect a provider")
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Verify and save"].isEnabled)
+        tap("Done")
+        XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
+    }
+
+    func testNoteWithoutCredentialsSurvivesRelaunch() {
+        tap("Write a note without a key")
+        let editor = app.textViews["note.editor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        XCTAssertTrue(app.buttons["Dictate"].exists)
+        XCTAssertTrue(app.buttons["Compose"].exists)
+        editor.tap()
+        let example = "Project Aurora 42"
+        editor.typeText(example)
+        capture("Note with system keyboard")
+        tap("Save")
+        XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        tap("Library")
+        let match = NSPredicate(format: "label CONTAINS[c] %@", example)
+        let row = app.buttons.matching(match).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, example)
+        tap("Cancel")
+    }
+
+    func testClosingKeyboardHelpKeepsSettingsAndSharingOff() {
+        tap("Settings")
+        tap("settings.keyboard")
+        let sharing = app.switches["Share results with the keyboard"].firstMatch
+        XCTAssertTrue(sharing.waitForExistence(timeout: 5))
+        XCTAssertEqual(sharing.value as? String, "0")
+        capture("Optional keyboard setup")
+        tap("Done")
+        XCTAssertTrue(app.buttons["settings.keyboard"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Connect a provider"].exists)
+    }
+}

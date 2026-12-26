@@ -1,0 +1,50 @@
+# Sesle for iPhone and iPad
+
+An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
+
+**0.1.0 development build** · iOS and iPadOS 17.4+ · MIT
+
+The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
+
+## Start on a Mac
+
+1. Install Xcode 16.2 or newer with an iOS simulator and Python 3. Open Xcode once to finish installing components.
+2. Open Terminal at the project root and run `./Tools/check.sh`. This includes a simulator build on macOS. [Mac and device checklist](docs/Mac.md).
+3. Open `Sesle.xcodeproj` and select the **Sesle** scheme. Choose a simulator, then Run. For hardware configure your team, unique bundle IDs, shared App Group and Keychain access group first.
+4. Open **Settings → Provider & key**, choose a model, enter its credential and tap **Verify and save**. Verification checks metadata. Provider-specific processing and billing still apply.
+5. Select **Dictate**, tap the microphone and allow recording. Stop and compare **Edited** and **Original**. Ordinary dictations use a seven-day local history by default. Disable it from Settings if you prefer.
+
+You can write a note, try a dictionary rule, or type with the keyboard without a provider account.
+
+## What you can do
+
+| Area | Behavior |
+|---|---|
+| Dictate | Automatic language detection or 36 hints. Smart editing starts on. Optional low-volume recording mode, manual audience and style, original text review and retry on file requests. |
+| Compose | Describe a message, audience, tone or length aloud. Request a translation or two language versions. Review, copy one or both, revise with a follow-up and undo the last revision. |
+| Notes | Keep the system keyboard. Type or dictate at a caret or selection. Preview a composed message before insertion. Save, pin, copy, share selected results, search and delete. |
+| Meetings | Ask everyone first. Record up to an hour using a file model. Review transcript and summary, look up a specific detail by asking about one meeting, and explicitly save a summary as a note. |
+| Apple keyboard | On iOS 18+ use [Dictate with Sesle in Shortcuts](docs/Keyboard.md#keep-the-apple-keyboard). Run once to start and again to get the text. No extension or Full Access needed. |
+| Other apps | An optional English / Turkish keyboard, expiring voice previews and manual insertion. Use Live Activity controls, an iOS 18+ Action button shortcut or Control Center control on supported devices. A small Home Screen or Lock Screen widget opens a new blank note. |
+| Library | Search notes, meetings and history. Up to 200 dictionary entries and 200 snippets with local preview and Android-compatible JSON import and export. Optional word and time stats. |
+| Sync | An encrypted document in Files with Android 0.7.1-compatible payloads. Use one device at a time. Test with a disposable file first. Only notes, dictionary and snippets sync. |
+| Languages | The main app defaults to English. Select Turkish, Spanish, German, French or Portuguese independently of dictation. System widgets and the keyboard use the device’s preferred supported localization. |
+
+## Read before testing
+
+- [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
+- [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.
+- [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) explain direct Groq, OpenAI, Gemini and personal Cloudflare routes.
+- [Sync and recovery](docs/Sync.md) covers stale documents, migration and Android interoperability.
+- [Privacy](PRIVACY.md) describes what stays local, what can reach a provider and what the keyboard can access.
+
+## Project map
+
+- `App/` holds the SwiftUI app, native note editor, microphone, recording coordinator, Files UI and private storage.
+- `Keyboard/` contains the UIKit input extension. `Shared/VoiceBridge.swift` implements the host-to-keyboard handoff.
+- `Live/` contains WidgetKit controls, Live Activity and the note shortcut. `Shared/RecordingIntents.swift` defines their cross-target contracts.
+- `Sources/SesleCore/` contains the dependency-free Swift package for speech, matching, sync, retention and keyboard logic. Its tests are in `Tests/SesleCoreTests/`.
+- `UITests/` contains first-use UI checks for a clean simulator. Run `./Tools/ui-test.sh` on macOS to collect screenshots.
+- `Tools/project.py` regenerates the checked-in Xcode project after adding or removing target source files. It uses Python’s standard library. Keep local signing settings in the ignored `Config/Local.xcconfig`.
+
+No Android source tree or network dependency is needed to build the iOS project. For a personal Worker use your own [compatible deployment](docs/Providers.md#personal-cloudflare-worker).
