@@ -18,6 +18,7 @@ internal fun Provider.checkKey(key: String) {
         Provider.ANTHROPIC -> if (!anthropicKey.matches(key)) throw UserError(SpeechIssue.ANTHROPIC_KEY)
         // Google auth keys may include dots and may lack the legacy AIza prefix.
         Provider.GEMINI -> if (other || !googleKey.matches(key)) throw UserError(SpeechIssue.GEMINI_KEY)
+        Provider.CLOUDFLARE -> CloudflareCredential.validate(key)
         Provider.WORKER -> if (other || key.startsWith("AIza") || key.startsWith("AQ.") || !workerKey.matches(key)) {
             throw UserError(SpeechIssue.WORKER_KEY)
         }

@@ -159,7 +159,7 @@ class ComposeHomeTest {
         home.drawPage()
         home.selectPage(Page.DICTATE)
         assertNull(screen.find(drafts.first.text))
-        val provider = home.getString(R.string.compose_provider, "Cloudflare Workers AI")
+        val provider = home.getString(R.string.compose_provider, "Cloudflare Worker")
         assertTrue(screen.hasTextContaining(provider))
         assertTrue(screen.hasTextContaining("Cloudflare"))
         home.prefs.model = Model.TURBO

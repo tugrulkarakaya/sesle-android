@@ -50,4 +50,9 @@
     <string name="writer_next">Vérifier la sélection</string>
     <string name="writer_default_label">Rédaction par défaut</string>
     <string name="writer_ai_notice">OpenRouter transmet l’audio à un service de reconnaissance vocale.</string>
+    <string name="cf_account">Identifiant du compte</string>
+    <string name="cf_token">Jeton API Workers AI</string>
+    <string name="cf_guide">Whisper Turbo et GPT-OSS sans déployer de Worker</string>
+    <string name="cf_help">Dans Workers AI, sélectionnez Use REST API. Copiez votre identifiant de compte et créez un jeton API Workers AI avec les droits de lecture et de modification pour ce compte. Aucun Worker à déployer.</string>
+    <string name="cf_error">Vérifiez les 32 caractères de votre identifiant de compte et les droits de lecture et de modification du jeton Workers AI.</string>
 </resources>

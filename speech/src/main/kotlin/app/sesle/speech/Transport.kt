@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 /** Stable categories only. Do not forward exception text or provider messages to the UI. */
 enum class SpeechIssue {
     TIMEOUT, NETWORK, INVALID_RESPONSE, UNKNOWN, REJECTED,
-    WORKER_KEY, GROQ_KEY, OPENAI_KEY, OPENROUTER_KEY, ANTHROPIC_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
+    CLOUDFLARE_KEY, WORKER_KEY, GROQ_KEY, OPENAI_KEY, OPENROUTER_KEY, ANTHROPIC_KEY, GEMINI_KEY, GEMINI_AUTH, CREDIT, NO_ACCESS,
     WORKER_ADDRESS, MODEL_UNAVAILABLE, TOO_LARGE, RATE_LIMIT, WORKER_SETUP,
     BUSY, REDIRECT, SERVER, NO_SPEECH, INCOMPLETE,
     LIVE_CONNECTION, LIVE_ACCESS, LIVE_QUOTA, LIVE_LIMIT, LIVE_SETTINGS, LIVE_EXPIRED
@@ -36,9 +36,11 @@ fun safeError(error: Exception): UserError = when (error) {
 }
 
 internal fun serverError(code: Int, provider: Provider, retryAfter: String? = null): UserError {
+    if (provider == Provider.CLOUDFLARE && code in listOf(401, 403, 404)) return UserError(SpeechIssue.CLOUDFLARE_KEY)
     val issue = when (code) {
         400, 422 -> SpeechIssue.REJECTED
         401 -> when (provider) {
+            Provider.CLOUDFLARE -> SpeechIssue.CLOUDFLARE_KEY
             Provider.WORKER -> SpeechIssue.WORKER_KEY
             Provider.GROQ -> SpeechIssue.GROQ_KEY
             Provider.OPENAI -> SpeechIssue.OPENAI_KEY
@@ -78,6 +80,7 @@ internal val speechClient by lazy {
 
 internal fun timeoutSeconds(path: String, bytes: Int): Long = when {
     bytes > 2_000_000 -> 120L
+    path.endsWith("/ai/v1/responses") || path.contains("/ai/run/") -> 60L
     path == "audio/transcriptions" || path.endsWith(":generateContent") -> 60L
     path == "messages" || path == "chat/completions" && bytes > 5000 -> 60L
     else -> 15L
@@ -96,11 +99,14 @@ internal class HttpTransport(private val provider: Provider, host: String?) : Se
         Provider.ANTHROPIC -> "https://api.anthropic.com/v1"
         Provider.OPENROUTER -> "https://openrouter.ai/api/v1"
         Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta"
+        Provider.CLOUDFLARE -> "https://api.cloudflare.com/client/v4/accounts"
         Provider.WORKER -> requireNotNull(host)
     }
 
     internal fun buildRequest(path: String, key: String, contentType: String, body: ByteArray?): Request {
-        require(path.matches(Regex("[A-Za-z0-9_.:/-]+")) && !path.contains("..") && !path.startsWith('/'))
+        if (provider == Provider.CLOUDFLARE) {
+            require(path.matches(Regex("[a-fA-F0-9]{32}/ai/(models/search[?]search=[a-z0-9-]+|run/@cf/openai/whisper-large-v3-turbo|v1/responses)")))
+        } else require(path.matches(Regex("[A-Za-z0-9_.:/-]+")) && !path.contains("..") && !path.startsWith('/'))
         val builder = Request.Builder().url("$base/$path")
             .header("Accept", "application/json").header("Cache-Control", "no-store")
         when (provider) {

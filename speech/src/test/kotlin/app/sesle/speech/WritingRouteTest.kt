@@ -20,6 +20,7 @@ class WritingRouteTest {
         Provider.OPENROUTER to listOf("openai/gpt-oss-120b", "custom/model:free", "anthropic/claude-sonnet-5.6"),
         Provider.ANTHROPIC to listOf(haiku, "claude-sonnet-5-6"),
         Provider.GEMINI to listOf(Model.GEMINI_LITE.id, Model.GEMINI_FLASH.id),
+        Provider.CLOUDFLARE to listOf(workerSmall, workerLarge),
         Provider.WORKER to listOf(workerSmall, workerLarge)
     ).flatMap { (provider, ids) -> ids.map { WritingRoute(provider, it) } }
 
@@ -29,6 +30,7 @@ class WritingRouteTest {
         Provider.OPENROUTER -> "sk-or-v1-$token"
         Provider.ANTHROPIC -> "sk-ant-api03-$token"
         Provider.GEMINI -> "AQ.$token"
+        Provider.CLOUDFLARE -> cloudflareKey
         Provider.WORKER -> token
     }, host.takeIf { route.provider == Provider.WORKER })
 
@@ -109,7 +111,7 @@ class WritingRouteTest {
             val access = access(route)
             val transport = Fake { path, key, bytes ->
                 assertNull(bytes)
-                assertEquals(access.key, key)
+                assertEquals(access.key.substringAfter('\n'), key)
                 when (route.provider) {
                     Provider.GROQ -> {
                         assertEquals("models", path)
@@ -128,6 +130,7 @@ class WritingRouteTest {
                         JSONObject().put("data", JSONObject().put("label", "test")
                             .put("limit_remaining", if (route.id.endsWith(":free")) 0 else 1))
                     }
+                    Provider.CLOUDFLARE -> cloudflareCatalog(route.id)
                     Provider.WORKER -> {
                         assertEquals("models", path)
                         worker().put("editors", JSONArray().put(workerSmall).put(workerLarge))
@@ -151,7 +154,7 @@ class WritingRouteTest {
                 assertEquals(route.provider, provider)
                 assertEquals(access.workerHost, url)
                 Fake { path, key, bytes ->
-                    assertEquals(access.key, key)
+                    assertEquals(access.key.substringAfter('\n'), key)
                     if (path == "models") {
                         assertEquals(workerLarge, route.id)
                         assertNull(bytes)
@@ -165,6 +168,11 @@ class WritingRouteTest {
                     val body = JSONObject(text)
                     if (route.provider != Provider.GEMINI) assertEquals(route.id, body.getString("model"))
                     when (route.provider) {
+                        Provider.CLOUDFLARE -> {
+                            assertTrue(path.endsWith("/ai/v1/responses"))
+                            assertEquals("Hello", body.getString("input"))
+                            cloudflareMessage("Hello.")
+                        }
                         Provider.GEMINI -> {
                             assertEquals("models/${route.id}:generateContent", path)
                             val content = JSONObject().put("text", "Hello.").toString()

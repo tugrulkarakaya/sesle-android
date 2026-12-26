@@ -1,8 +1,8 @@
-# Sesle 0.9.0 · Android device testing
+# Sesle 0.10.0 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading?** Install version 0.9.0 (code 14) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.10.0 (code 15) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
 
@@ -24,7 +24,7 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 ## Connect and record
 
 1. On a fresh installation, tap **Dictate → Connect Groq**. Check the Whisper Turbo and GPT-OSS 20B defaults. Tap **Advanced** to see all speech providers. Go back to the Groq form. Check that an empty key shows an inline message.
-2. Enter your own Groq API key and tap **Verify and save**. To test another service, start with **Advanced** instead. Verification should send no audio. For Cloudflare, [set up your own Worker](cloudflare.md) first and use its HTTPS address and `SESLE_TOKEN`.
+2. Enter your own Groq API key and tap **Verify and save**. To test another service, start with **Advanced** instead. Verification should send no audio. For [Cloudflare Direct](cloudflare.md#cloudflare-direct), enter the account ID and API token. For a personal Worker, use its HTTPS address and `SESLE_TOKEN`.
 3. Tap **Microphone**. Try denying access once. Then grant access while using the app. If Android no longer prompts, use **Settings → Microphone → Open app info → Permissions → Microphone**. Dictate should work with the bubble disabled.
 4. With **Auto** and **Smart editing** enabled, tap the mic. Wait for **Listening**, say “I won’t send fifteen pounds on Tuesday” and tap the square. Check the amount, day and negation. If the text changed, switch between **Original** and **Edited**. Verify that **Copy** copies the version on screen.
 5. Open **Settings → Models & cost → Speech recognition** and select another model. Repeat the same sentence several times on the same network with the same editing setting. The time beside the model measures the wait from stop to result. Record errors and timeouts alongside successful attempts.
@@ -127,8 +127,9 @@ Use fictional details. Record your latest History entry and stats first. With Sm
 
 For a bug report, include the app and Android versions, phone, keyboard, navigation mode, model and exact steps with fictional data. Keep credentials and private messages out of reports. Use [private reporting](../SECURITY.md) for security or privacy concerns.
 
-## Provider upgrade tests for 0.9.0
+## Provider upgrade tests for 0.10.0
 
+- Upgrade a 0.9.0 Worker installation. Add Cloudflare Direct, verify Whisper with Auto and a manual language, and compare 20B editing with a 120B revision. Check that an invalid account ID and an ID change with no new token are rejected. Remove Direct and confirm the saved Worker still works.
 - Upgrade a 0.8.0 test installation with an existing connection. Check that its speech model, saved keys and OpenRouter preferences survive. Until you select overrides, all three writing roles should follow the existing speech default.
 - Test both Whisper models on OpenRouter with **Auto**, **Prefer lower cost** and **Prefer speed**. Verify a malformed custom model ID stays on the form. Changing the writing model or routing preference should invalidate revision of an existing draft.
 - With the original Worker v2, check 20B still works and 120B requires an update. [Upgrade the same Worker](cloudflare.md#update-an-existing-worker), keep the URL and token, then verify again. Test a 20B edit and a 120B draft. Confirm the cost details show one shared daily Workers AI allowance. A v1 Worker should fail verification.

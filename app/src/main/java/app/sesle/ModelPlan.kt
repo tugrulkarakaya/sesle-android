@@ -26,7 +26,7 @@ internal val Provider.writers: List<WritingRoute> get() = when (this) {
     Provider.ANTHROPIC -> listOf(HAIKU, SONNET)
     Provider.OPENAI -> listOf(Model.OPENAI_FULL.editor)
     Provider.GEMINI -> listOf(Model.GEMINI_LITE.id, Model.GEMINI_FLASH.id)
-    Provider.WORKER -> listOf(Model.CF_TURBO.editor, WORKER_LARGE)
+    Provider.CLOUDFLARE, Provider.WORKER -> listOf(Model.CF_TURBO.editor, WORKER_LARGE)
 }.map { WritingRoute(this, it) }
 
 internal val WritingRoute.modelName: String get() = when (id) {
@@ -41,7 +41,7 @@ internal val WritingRoute.modelName: String get() = when (id) {
 }
 
 internal val WritingRoute.service: String get() = when (provider) {
-    Provider.WORKER -> "Cloudflare Workers AI"
+    Provider.WORKER -> "Cloudflare Worker"
     Provider.ANTHROPIC -> "Anthropic"
     else -> provider.title
 }

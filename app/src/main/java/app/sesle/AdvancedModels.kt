@@ -118,7 +118,7 @@ private fun Panels.writerChoices(
     for (candidate in provider.writers) {
         val next = plan.withWriter(task, candidate)
         val caption = when {
-            candidate.id == WORKER_LARGE && prefs.connected(provider) && !prefs.available(candidate) ->
+            provider == Provider.WORKER && candidate.id == WORKER_LARGE && prefs.connected(provider) && !prefs.available(candidate) ->
                 getString(R.string.writer_worker_update)
             else -> getString(R.string.cost_preview) + " · " + monthly(next, prefs.cleanup)
         }
@@ -159,7 +159,7 @@ private fun Panels.reviewWriter(
     explain(getString(task.detail))
     put(estimateCard(next, prefs.cleanup, true), top = 12)
     if (task == WritingTask.EDIT && !prefs.cleanup) explain(getString(R.string.cost_edit_off))
-    if (writer.id == WORKER_LARGE && !ready && prefs.connected(Provider.WORKER)) {
+    if (writer.provider == Provider.WORKER && writer.id == WORKER_LARGE && !ready && prefs.connected(Provider.WORKER)) {
         explain(getString(R.string.writer_worker_update))
         put(action(getString(R.string.writer_worker_guide), true) { home.visitGuide("cloudflare") }, top = 10)
     }

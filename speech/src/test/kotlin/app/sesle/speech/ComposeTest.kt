@@ -55,6 +55,10 @@ class ComposeTest {
             val live = if (model == Model.LIVE) committedSpeech() else null
             val calls = mutableListOf<String>()
             val provider = adapter(model, Transport { path, _, _, bytes ->
+                if (path.endsWith("/run/" + model.id)) {
+                    calls += "audio"
+                    return@Transport JSONObject().put("result", JSONObject().put("text", speech))
+                }
                 if (path == "audio/transcriptions") {
                     calls += "audio"
                     return@Transport JSONObject().put("text", speech)
@@ -62,7 +66,11 @@ class ComposeTest {
                 val request = JSONObject(String(bytes!!))
                 val system: String
                 val data: String
-                if (model.provider == Provider.GEMINI) {
+                if (model.provider == Provider.CLOUDFLARE) {
+                    assertTrue(path.endsWith("/ai/v1/responses"))
+                    system = request.getString("instructions")
+                    data = request.getString("input")
+                } else if (model.provider == Provider.GEMINI) {
                     assertEquals("models/${model.id}:generateContent", path)
                     val parts = request.getJSONArray("contents").getJSONObject(0).getJSONArray("parts")
                     val part = parts.getJSONObject(0)
@@ -100,8 +108,8 @@ class ComposeTest {
                 val input = JSONObject(data)
                 assertEquals(speech, input.getString("speech"))
                 assertEquals(0, input.getJSONArray("previous").length())
-                if (model.provider == Provider.GEMINI) gemini(response) else chat(response)
-            }, "fixture")
+                if (model.provider == Provider.CLOUDFLARE) cloudflareMessage(response) else if (model.provider == Provider.GEMINI) gemini(response) else chat(response)
+            }, if (model.provider == Provider.CLOUDFLARE) cloudflareKey else "fixture")
             val result = provider.compose(wav, SpokenLanguage.AUTO, live, null) { calls += "formatting" }
             assertEquals(model.name, DraftPair(first, second), result)
             val audio = if (live == null) listOf("audio") else emptyList()

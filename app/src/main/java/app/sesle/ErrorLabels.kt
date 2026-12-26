@@ -18,6 +18,7 @@ internal fun Context.errorLabel(error: Exception): String {
         SpeechIssue.INVALID_RESPONSE -> R.string.err_invalid_response
         SpeechIssue.UNKNOWN -> R.string.err_unknown
         SpeechIssue.REJECTED -> R.string.err_rejected
+        SpeechIssue.CLOUDFLARE_KEY -> R.string.cf_error
         SpeechIssue.WORKER_KEY -> R.string.err_worker_key
         SpeechIssue.ANTHROPIC_KEY -> R.string.err_anthropic_key
         SpeechIssue.GROQ_KEY -> R.string.err_groq_key

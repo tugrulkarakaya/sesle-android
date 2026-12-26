@@ -31,6 +31,7 @@ private val Provider.defaultModel get() = when (this) {
     Provider.GEMINI -> Model.GEMINI_LITE
     Provider.OPENAI -> Model.OPENAI_FULL
     Provider.OPENROUTER -> Model.OR_TURBO
+    Provider.CLOUDFLARE -> Model.CF_DIRECT
     Provider.WORKER -> Model.CF_TURBO
 }
 
@@ -40,6 +41,7 @@ private val Provider.introduction get() = when (this) {
     Provider.GEMINI -> R.string.guide_gemini
     Provider.OPENAI -> R.string.guide_openai
     Provider.OPENROUTER -> R.string.router_guide
+    Provider.CLOUDFLARE -> R.string.cf_guide
     Provider.WORKER -> R.string.guide_worker
 }
 
@@ -49,7 +51,7 @@ private val Model.description get() = when (this) {
     Model.GEMINI_LITE -> R.string.guide_lite
     Model.GEMINI_FLASH -> R.string.guide_flash
     Model.OPENAI_FULL -> R.string.guide_transcribe
-    Model.CF_TURBO -> R.string.guide_cf
+    Model.CF_DIRECT, Model.CF_TURBO -> R.string.guide_cf
     Model.SCRIBE -> R.string.guide_scribe
     Model.LIVE -> R.string.stream_mode
 }
@@ -62,7 +64,7 @@ internal val Provider.mark get() = when (this) {
     Provider.OPENROUTER -> Mark(R.drawable.provider_openrouter, 0xFF334C98.toInt(), 0xFFE7ECFF.toInt())
     Provider.OPENAI -> Mark(R.drawable.provider_openai, ink, mint)
     Provider.GEMINI -> Mark(R.drawable.provider_gemini, 0xFF5857BD.toInt(), 0xFFE9E9FF.toInt())
-    Provider.WORKER -> Mark(R.drawable.provider_cloudflare, 0xFFAC570B.toInt(), 0xFFFFECCE.toInt())
+    Provider.CLOUDFLARE, Provider.WORKER -> Mark(R.drawable.provider_cloudflare, 0xFFAC570B.toInt(), 0xFFFFECCE.toInt())
 }
 
 internal fun Context.providerBadge(provider: Provider) = badge(provider.mark, 40)
@@ -278,7 +280,8 @@ internal fun Panels.key(
 ) {
     val provider = writing?.provider ?: choice.provider
     val worker = provider == Provider.WORKER
-    val heading = if (simple) getString(R.string.quick_start) else if (worker) getString(R.string.worker_label) else getString(R.string.key_label, provider.title)
+    val direct = provider == Provider.CLOUDFLARE
+    val heading = if (direct) provider.title else if (simple) getString(R.string.quick_start) else if (worker) getString(R.string.worker_label) else getString(R.string.key_label, provider.title)
     panel(heading, back) { dialog ->
         var model = choice
         var showPrice: () -> Unit = {}
@@ -296,6 +299,7 @@ internal fun Panels.key(
             Provider.GEMINI -> R.string.gemini_billing
             Provider.ANTHROPIC -> R.string.writer_auth
             Provider.GROQ -> if (simple) R.string.quick_help else R.string.groq_billing
+            Provider.CLOUDFLARE -> R.string.cf_help
             Provider.WORKER -> R.string.worker_instructions
         }
         val mark = provider.mark
@@ -306,7 +310,7 @@ internal fun Panels.key(
                 if (resources.configuration.run { screenWidthDp >= 350 && fontScale <= 1.3f }) {
                     put(badge(mark, 36, inverted = true), 36, 36)
                 }
-                put(prose(if (writing == null || worker) getString(info)
+                put(prose(if (writing == null || worker || direct) getString(info)
                     else getString(R.string.writer_credential, writing.service), ink, 14), 0, weight = 1f, left = if (childCount == 0) 0 else 11)
             })
             if (!worker) {
@@ -328,7 +332,19 @@ internal fun Panels.key(
             if (task != null && prefs.connected(provider)) host.isEnabled = false
             put(host, top = 14)
         }
-        val name = if (worker) "SESLE_TOKEN" else getString(R.string.key_label, provider.title)
+        val account = if (direct) {
+            val title = getString(R.string.cf_account)
+            put(label(title, 14, ink, true), top = 12)
+            home.providerInput(title, title, false).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                if (prefs.connected(provider)) {
+                    val stored = runCatching { prefs.readKey(provider, null) }.getOrNull()
+                    setText(stored?.substringBefore('\n', "").orEmpty())
+                }
+                put(this, top = 7)
+            }
+        } else null
+        val name = if (direct) getString(R.string.cf_token) else if (worker) "SESLE_TOKEN" else getString(R.string.key_label, provider.title)
         put(label(name, 14, ink, true), top = 16)
         val hint = when {
             prefs.canReuse(provider, if (worker) prefs.workerUrl else null) -> getString(R.string.key_reuse)
@@ -379,6 +395,7 @@ internal fun Panels.key(
         dialog.setOnDismissListener {
             cancelRequest?.invoke()
             field.text.clear()
+            account?.text?.clear()
             host.text.clear()
         }
         fun warn(text: String) {
@@ -391,6 +408,7 @@ internal fun Panels.key(
             host.isEnabled = !pending && !reuseOnly
             save.isEnabled = !pending
             save.alpha = if (pending) .78f else 1f
+            account?.isEnabled = !pending
             field.isEnabled = !pending
             modelControl?.visibility = if (pending) View.GONE else View.VISIBLE
             router?.view?.visibility = if (pending) View.GONE else View.VISIBLE
@@ -414,11 +432,16 @@ internal fun Panels.key(
             val entered = field.text.toString().trim()
             val url = if (worker) host.text.toString().trim().trimEnd('/') else null
             if (url != null && !validWorker(url)) return@action warn(getString(R.string.need_host))
-            val key = if (entered.isNotEmpty()) entered else {
+            val accountId = account?.text?.toString()?.trim()?.lowercase()
+            val key = if (direct && entered.isNotEmpty()) {
+                runCatching { CloudflareCredential.pack(accountId.orEmpty(), entered) }
+                    .getOrNull() ?: return@action warn(getString(R.string.cf_error))
+            } else if (entered.isNotEmpty()) entered else {
                 if (!prefs.canReuse(provider, url)) return@action warn(getString(R.string.need_key, provider.title))
                 runCatching { prefs.readKey(provider, url) }.getOrNull()
                     ?: return@action warn(getString(R.string.need_key, provider.title))
             }
+            if (direct && key.substringBefore('\n') != accountId) return@action warn(getString(R.string.cf_error))
             val selected = model
             val options = router?.options ?: prefs.routerOptions.takeIf { provider == Provider.OPENROUTER && writing == null }
             if (options != null && !validRouterEditor(options.editor))

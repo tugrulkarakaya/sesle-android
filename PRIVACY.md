@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.9.0 (14) · `app.sesle`
+Android 0.10.0 (15) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising, remote analytics or developer-operated relay.
 
@@ -14,12 +14,14 @@ With microphone permission, recording starts when you use the microphone, **Star
 
 | Step | Data sent | Who receives it |
 |---|---|---|
-| Speech recognition | New audio and any language hint | Groq, OpenAI, Gemini, OpenRouter or your Worker, according to your selection |
+| Speech recognition | New audio and any language hint | Groq, OpenAI, Gemini, OpenRouter, Cloudflare Direct or your Worker, according to your selection |
 | Smart editing, when on | Transcript and cleanup instructions, including style | The service selected for Smart editing |
 | Compose | Transcribed directions and drafting instructions | The service selected for Compose |
 | Revise | New transcribed directions and current draft versions | The service selected for Revise, which may differ from Compose |
 
-Each writing service receives text. Direct options are Groq, OpenAI, Gemini and Anthropic (Claude). A separate writing provider receives no audio. OpenRouter forwards each request to a provider serving that model. Its routing and fallback settings can change the underlying provider. When you use a personal Cloudflare Worker, Workers AI handles Whisper and GPT-OSS requests. Scribe sends audio to ElevenLabs through Cloudflare, including during a Live session.
+Each writing service receives text. Direct options are Groq, OpenAI, Gemini, Cloudflare Direct and Anthropic (Claude). A separate writing provider receives no audio. OpenRouter forwards each request to a provider serving that model. Its routing and fallback settings can change the underlying provider. When you use a personal Cloudflare Worker, Workers AI handles Whisper and GPT-OSS requests. Scribe sends audio to ElevenLabs through Cloudflare, including during a Live session.
+
+**Cloudflare Direct.** Sesle stores the Cloudflare account ID and Workers AI token together encrypted with Android Keystore, separately from your personal Worker credentials. It sends them only to `api.cloudflare.com` for catalog checks and the tasks you select. The account ID is in the URL and the token is in the authorization header. No personal Worker is involved. [Cloudflare's data policies](https://developers.cloudflare.com/workers-ai/platform/data-usage/) apply.
 
 Requests identify the model. Providers may see network and usage information such as IP addresses, request times and billable usage. Your account settings and provider policies apply. Sesle does not switch to a different writing service if the selected one is disconnected.
 

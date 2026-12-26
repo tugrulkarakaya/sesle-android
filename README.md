@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/sesle.svg" width="80" height="80" alt="Sesle speech bubble"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.9.0 (14) · MIT</p>
+<p align="center"><strong>Dictate with your own keyboard and your own provider.</strong><br>Android 13 and later · Version 0.10.0 (15) · MIT</p>
 <p align="center"><a href="docs/features.md">Features</a> · <a href="docs/testing.md">Phone test guide</a> · <a href="PRIVACY.md">Privacy</a> · <a href="docs/architecture.md">Architecture</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
 Dictate into a chat or email with the floating microphone, or use the built-in microphone to write a note in Sesle. **Dictate** keeps your wording and lets you compare the edited and original text. **Compose** turns spoken directions into a draft in one or two languages.
@@ -101,9 +101,10 @@ Open **Settings → Models & cost**. Tap **Speech recognition**, **Smart editing
 | OpenAI | GPT Transcribe | GPT-6 Luna | [OpenAI key](https://platform.openai.com/api-keys) |
 | Anthropic | Writing only | Claude Haiku 5.5 or Sonnet 5.6 | [Claude API key](https://console.anthropic.com/settings/keys) |
 | Google Gemini | Gemini 3.5 Flash-Lite or 3.8 Flash | Either Gemini model | [Google AI Studio key](https://aistudio.google.com/apikey) |
+| Cloudflare Direct | Whisper Turbo | GPT-OSS 20B or 120B | [Account ID and Workers AI API token](docs/cloudflare.md#cloudflare-direct) |
 | Personal Cloudflare Worker | Workers AI Whisper Turbo, ElevenLabs Scribe V3 or V3 Live | Workers AI GPT-OSS 20B or 120B | [Worker guide](docs/cloudflare.md) |
 
-For example, keep Groq for speech and assign **Compose → Claude** to use your Anthropic key for drafts. To use Whisper and Claude with one key, choose OpenRouter for both. Review the services receiving audio and text before recording. **Settings → API keys** shows which steps share a credential. Verification sends no audio.
+**Cloudflare Direct** only needs an Account ID and Workers AI API token. Existing **Cloudflare Worker** connections keep their own URL, access token and model selections. For example, keep Groq for speech and assign **Compose → Claude** to use your Anthropic key for drafts. To use Whisper and Claude with one key, choose OpenRouter for both. Review the services receiving audio and text before recording. **Settings → API keys** shows which steps share a credential. Verification sends no audio.
 
 **Tap the monthly estimate** to see the assumptions. The example uses 30 minutes of speech a day for 30 days. With Smart editing on, the default Groq setup works out to about $0.90 at the [published rates and example token counts](docs/models.md#how-the-monthly-estimate-works). The calculation runs locally. Actual charges depend on length, model, routing and quota. Custom models with unknown rates are excluded from the subtotal.
 

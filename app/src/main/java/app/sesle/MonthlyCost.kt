@@ -66,7 +66,8 @@ internal fun estimateCost(
 
     fun addTokens(route: WritingRoute, inputs: Int, outputs: Int) {
         val rate = dollarsPerMillion[route]
-        val workerRate = neuronsPerMillion[route]
+        val workerRate = neuronsPerMillion[if (route.provider == Provider.CLOUDFLARE)
+            route.copy(provider = Provider.WORKER) else route]
         when {
             workerRate != null -> neurons += workerRate.cost(inputs, outputs)
             rate != null -> {
@@ -86,7 +87,7 @@ internal fun estimateCost(
         Model.OPENAI_FULL -> addUsd(MINUTES * 0.0045)
         Model.SCRIBE -> addUsd(MINUTES * 0.003333)
         Model.LIVE -> addUsd(hours * 0.22)
-        Model.CF_TURBO -> neurons += MINUTES * 46.63
+        Model.CF_DIRECT, Model.CF_TURBO -> neurons += MINUTES * 46.63
         Model.GEMINI_LITE, Model.GEMINI_FLASH -> {
             val recordings = DICTATIONS + COMPOSITIONS + REVISIONS
             addTokens(WritingRoute(model.provider, model.id), MINUTES * 1_920 + recordings * 100, MINUTES * 200)

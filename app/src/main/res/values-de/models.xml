@@ -50,4 +50,9 @@
     <string name="writer_next">Auswahl prüfen</string>
     <string name="writer_default_label">Standard zum Schreiben</string>
     <string name="writer_ai_notice">OpenRouter leitet Audio an einen Dienst für Spracherkennung weiter.</string>
+    <string name="cf_account">Konto-ID</string>
+    <string name="cf_token">Workers AI-API-Token</string>
+    <string name="cf_guide">Whisper Turbo und GPT-OSS ohne eigenen Worker</string>
+    <string name="cf_help">Wähle in Workers AI die Option „Use REST API“. Kopiere die Konto-ID und erstelle ein Workers AI-API-Token mit Lese- und Bearbeitungsrechten für dieses Konto. Kein eigener Worker erforderlich.</string>
+    <string name="cf_error">Prüfe die 32-stellige Konto-ID und die Lese- und Bearbeitungsrechte des Workers AI-Tokens.</string>
 </resources>

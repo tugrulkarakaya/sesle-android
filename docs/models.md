@@ -1,10 +1,10 @@
 # Choosing speech and writing models
 
-In Sesle for Android 0.9.0 and iOS 0.3.0, one connection can handle everything, or you can pick a different writing model for each task. Costs below are estimates for comparison. Providers bill your own accounts.
+In Sesle for Android 0.10.0 and iOS 0.4.0, one connection can handle everything, or you can pick a different writing model for each task. Costs below are estimates for comparison. Providers bill your own accounts.
 
 ## Start with one key
 
-On Android, **Connect Groq** uses Whisper Turbo for speech and GPT-OSS 20B for writing. Get a [Groq key](https://console.groq.com/keys), then verify and save it. To start with another provider, choose **Advanced**. In particular, [OpenRouter](https://openrouter.ai/settings/keys) offers Whisper and Claude with one key. Cloudflare uses a [personal Worker](cloudflare.md).
+On Android, **Connect Groq** uses Whisper Turbo for speech and GPT-OSS 20B for writing. Get a [Groq key](https://console.groq.com/keys), then verify and save it. To start with another provider, choose **Advanced**. In particular, [OpenRouter](https://openrouter.ai/settings/keys) offers Whisper and Claude with one key. [Cloudflare Direct](cloudflare.md#cloudflare-direct) uses an Account ID and a Workers AI token. A [personal Worker](cloudflare.md#personal-cloudflare-worker) is optional.
 
 Once connected, open **Settings → Models & cost** and tap a role to change it.
 
@@ -42,7 +42,7 @@ USD list prices checked **December 26, 2026**. Speech prices assume one billed h
 | Direct Groq | Whisper Turbo / V3 | $0.040 / $0.111 |
 | OpenRouter | Whisper Turbo · DeepInfra / Groq or Prime Intellect | $0.012 / $0.040 |
 | OpenRouter | Whisper V3 · DeepInfra / Together / Groq | $0.027 / $0.090 / $0.111 |
-| Personal Worker | Workers AI Whisper Turbo | $0.0308 before daily allowance |
+| Direct or personal Worker | Workers AI Whisper Turbo | $0.0308 before daily allowance |
 | Personal Worker | ElevenLabs Scribe V3 / Live | $0.200 / $0.220 |
 | Direct OpenAI | GPT Transcribe | $0.270 |
 | Direct Gemini | Flash-Lite or Flash | Token-based, see below |
@@ -59,8 +59,8 @@ USD list prices checked **December 26, 2026**. Speech prices assume one billed h
 | Direct Gemini | 3.5 Flash-Lite | $0.30 | $2.50 |
 | Direct Gemini | 3.8 Flash through December 31, 2026 | $0.75 | $3.75 |
 | Direct Gemini | 3.8 Flash from January 1, 2027 | $1.50 | $7.50 |
-| Personal Worker | Workers AI GPT-OSS 20B | $0.20 | $0.30 |
-| Personal Worker | Workers AI GPT-OSS 120B | $0.35 | $0.75 |
+| Direct or personal Worker | Workers AI GPT-OSS 20B | $0.20 | $0.30 |
+| Direct or personal Worker | Workers AI GPT-OSS 120B | $0.35 | $0.75 |
 
 Sources for speech and writing include [Groq](https://console.groq.com/docs/models), [OpenRouter writing models](https://openrouter.ai/api/v1/models), OpenRouter [Turbo](https://openrouter.ai/api/v1/models/openai/whisper-large-v3-turbo/endpoints) and [V3](https://openrouter.ai/api/v1/models/openai/whisper-large-v3/endpoints) endpoints, [OpenAI](https://developers.openai.com/api/docs/pricing/), [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [Gemini](https://ai.google.dev/gemini-api/docs/pricing), [Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Cloudflare Scribe](https://developers.cloudflare.com/ai/models/elevenlabs/scribe-v3/) and [ElevenLabs Live](https://elevenlabs.io/pricing/api).
 

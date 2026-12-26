@@ -11,7 +11,7 @@ fun validWritingRoute(provider: Provider, id: String): Boolean = when (provider)
     Provider.OPENAI -> id == Model.OPENAI_FULL.editor
     Provider.ANTHROPIC -> id == "claude-haiku-5-5" || id == "claude-sonnet-5-6"
     Provider.GEMINI -> id == Model.GEMINI_FLASH.id || id == Model.GEMINI_LITE.id
-    Provider.WORKER -> id == Model.CF_TURBO.editor || id == "@cf/openai/gpt-oss-120b"
+    Provider.CLOUDFLARE, Provider.WORKER -> id == Model.CF_TURBO.editor || id == "@cf/openai/gpt-oss-120b"
 }
 
 /** Pass credentials only for the chosen route. Avoid generated toString/copy methods on secrets. */
@@ -63,6 +63,7 @@ internal fun writer(route: WritingRoute, transport: Transport, key: String): Wri
         Provider.GEMINI -> Gemini(transport, key, Model.entries.single {
             it.provider == Provider.GEMINI && it.id == route.id
         })
+        Provider.CLOUDFLARE -> CloudflareWriter(transport, key, route.id)
         Provider.WORKER -> WorkerWriter(transport, key, route.id)
     }
 }

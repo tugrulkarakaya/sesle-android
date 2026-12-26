@@ -1,6 +1,25 @@
-# Sesle · Personal Cloudflare Worker
+# Sesle · Cloudflare connections
 
-Android 0.9.0 and iOS 0.3.0 can use your own Cloudflare Worker for speech, writing or both. Choose **Advanced** to configure each operation. This single-owner setup needs a Workers AI binding named `AI` and a secret named `SESLE_TOKEN`. The phone stores the HTTPS address and token. Cloudflare bills the Worker owner. Requests assigned to another provider bypass the Worker.
+## Cloudflare Direct
+
+Use this connection for Whisper Turbo and GPT-OSS without deploying a Worker. A Cloudflare account and network access are required.
+
+1. Open [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) and choose **Use REST API**. Copy the 32-character **Account ID**.
+2. Choose **Create a Workers AI API Token**. Restrict it to that account with **Workers AI Read** and **Workers AI Edit**. Keep the token private. Avoid using a global API key or a Worker access code. See [Cloudflare's REST instructions](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
+3. In Android, open **Connect Groq → Advanced → Cloudflare Direct** on first setup or **Settings → Models & cost → Speech recognition → Cloudflare Direct** later. On iOS, use **Provider & key → Advanced** and select **Cloudflare Direct · Whisper Turbo**. Paste the two values into their respective fields and tap **Verify and save**. This checks the model catalog without sending a recording or generating text. A real request is still needed to confirm inference permissions and available quota.
+4. Use **Auto** or choose a spoken language. Try a short, non-sensitive recording. GPT-OSS 20B handles writing by default. Open a writing task in **Models & cost** on Android or **Writing** on iOS. Select **Cloudflare Direct** and **GPT-OSS 120B** to try the larger model. Existing per-task choices stay in place when you change speech providers.
+
+The app sends speech as base64 WAV to [Whisper Turbo](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/) and text to the non-streaming [Responses API](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/#responses-api-for-gpt-oss). Both use the fixed host `api.cloudflare.com`. Verification uses the account model search endpoint. Only the account ID goes into the URL. The token travels in the authorization header.
+
+**Cloudflare Worker** remains available for existing deployments, including Scribe and Live. These connections use separate credentials. Removing one preserves the other. To switch accounts, enter a new token along with the new ID. Costs assume one shared daily Workers AI allowance. Other usage on the same account can reduce it.
+
+| Connect directly | Choose a writing model for each task |
+|:---:|:---:|
+| <img src="cloudflare-direct.png" width="265" alt="Cloudflare Direct account ID and API token fields"/> | <img src="cloudflare-models.png" width="265" alt="Whisper Turbo with 120B for editing and 20B for drafts"/> |
+
+## Personal Cloudflare Worker
+
+Android 0.10.0 and iOS 0.4.0 can use your own Cloudflare Worker for speech, writing or both. Choose **Advanced** to configure each operation. This single-owner setup needs a Workers AI binding named `AI` and a secret named `SESLE_TOKEN`. The phone stores the HTTPS address and token. Cloudflare bills the Worker owner. Requests assigned to another provider bypass the Worker.
 
 ## Choose your model
 

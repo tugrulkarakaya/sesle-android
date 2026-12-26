@@ -13,13 +13,15 @@ class RoutingTest {
                 HttpTransport(provider, if (worker) null else host)
             }
             val transport = HttpTransport(provider, if (worker) host else null)
-            val request = transport.buildRequest("models", "test-credential", "", null)
+            val path = if (provider == Provider.CLOUDFLARE) "a".repeat(32) + "/ai/models/search?search=whisper-large-v3-turbo" else "models"
+            val request = transport.buildRequest(path, "test-credential", "", null)
             val url = when (provider) {
                 Provider.OPENAI -> "https://api.openai.com/v1/models"
                 Provider.ANTHROPIC -> "https://api.anthropic.com/v1/models"
                 Provider.OPENROUTER -> "https://openrouter.ai/api/v1/models"
                 Provider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/models"
                 Provider.GROQ -> "https://api.groq.com/openai/v1/models"
+                Provider.CLOUDFLARE -> "https://api.cloudflare.com/client/v4/accounts/$path"
                 Provider.WORKER -> "$host/models"
             }
             assertEquals(url, request.url.toString())
@@ -43,6 +45,7 @@ class RoutingTest {
                 Provider.OPENROUTER -> assertTrue(provider is OpenRouter)
                 Provider.GEMINI -> assertTrue(provider is Gemini)
                 Provider.GROQ -> assertTrue(provider is Groq)
+                Provider.CLOUDFLARE -> assertTrue(provider is Cloudflare)
                 Provider.WORKER -> assertTrue(provider is Worker)
             }
         }

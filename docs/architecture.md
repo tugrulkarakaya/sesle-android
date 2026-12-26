@@ -1,4 +1,4 @@
-# Sesle 0.9.0 · Android architecture
+# Sesle 0.10.0 · Android architecture
 
 Sesle has two Gradle modules and an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
 
@@ -12,7 +12,7 @@ Sesle has two Gradle modules and an optional Cloudflare Worker. The Android clie
 
 [MainActivity](../app/src/main/java/app/sesle/MainActivity.kt) owns the **Dictate**, **Library** and **Settings** destinations defined in [Navigation.kt](../app/src/main/java/app/sesle/Navigation.kt). Pages share a scroll container and keep separate offsets. Selecting the current tab scrolls it to the top. Android Back returns from a secondary page to Dictate. During an active session it cancels dictation.
 
-- **Dictate** offers the offline demo, **Connect Groq** for a single-key setup and **Advanced** for alternative speech providers. Cloudflare requires a model and Worker connection. Once the selected account and microphone are ready, the recorder appears. On compact displays or at large font sizes it scrolls with the page when space is limited.
+- **Dictate** offers the offline demo, **Connect Groq** for a single-key setup and **Advanced** for alternative speech providers. Cloudflare Direct uses an account-scoped token. Cloudflare Worker uses an address and a separate secret. Once the selected account and microphone are ready, the recorder appears. On compact displays or at large font sizes it scrolls with the page when space is limited.
 - **Library** loads encrypted journal data asynchronously. [JournalScreens](../app/src/main/java/app/sesle/JournalScreens.kt) discards responses for superseded requests and inactive pages. History and Notes keep separate in-memory search filters and page sizes. The page and selected section can be restored from the activity state bundle. The bundle contains no note, query or transcript content.
 - **Settings** groups dictation, writing tools, connections and general preferences. [Panels](../app/src/main/java/app/sesle/Panels.kt) owns one child dialog at a time. Its caller supplies the return action. [Sheet.kt](../app/src/main/java/app/sesle/Sheet.kt) handles system bars, cutouts and keyboard insets so the header remains accessible and the body can scroll.
 
@@ -24,6 +24,7 @@ The activity retains the Dictate tab’s recording session and latest result in 
 
 - [WritingRoute](../speech/src/main/kotlin/app/sesle/speech/WritingRoute.kt) identifies a provider and text model. A writing-only connection can verify a credential without changing the microphone destination. Direct [Claude](../speech/src/main/kotlin/app/sesle/speech/Claude.kt) uses Anthropic’s Messages API. Claude through OpenRouter uses OpenRouter’s chat interface and credential.
 - [MonthlyCost](../app/src/main/java/app/sesle/MonthlyCost.kt) combines a fixed daily workload with local rates for exact provider and model pairs. It tracks the shared Workers AI allowance separately from Scribe, preserves known costs for unpriced custom IDs and makes no network requests. [Calculation and sources](models.md#how-the-monthly-estimate-works).
+- [Cloudflare Direct](../speech/src/main/kotlin/app/sesle/speech/Cloudflare.kt) stores the account ID and API token together under a distinct Keystore-backed slot. It accepts only an account-scoped catalog lookup, Whisper Turbo inference and GPT-OSS Responses on the fixed API host.
 - [Worker v2](cloudflare.md#worker-protocol-v2) retains the 20B default in `editor` and adds an `editors` array. A legacy v2 manifest without that array supports only 20B. The Android client checks 120B availability before sending text. The updated Worker rejects unsupported editor IDs before inference.
 
 ## Ordinary dictation

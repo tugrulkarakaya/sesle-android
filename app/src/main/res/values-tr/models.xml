@@ -50,4 +50,9 @@
     <string name="writer_next">Seçimi gözden geçir</string>
     <string name="writer_default_label">Varsayılan yazım modeli</string>
     <string name="writer_ai_notice">OpenRouter sesi bir konuşma tanıma hizmetine iletir.</string>
+    <string name="cf_account">Hesap kimliği (Account ID)</string>
+    <string name="cf_token">Workers AI API tokenı</string>
+    <string name="cf_guide">Worker kurmadan Whisper Turbo ve GPT-OSS kullan</string>
+    <string name="cf_help">Workers AI panelinde Use REST API seçeneğini aç. Account ID değerini kopyala ve bu hesap için Read ve Edit izinli bir Workers AI API tokenı oluştur. Worker kurman gerekmez.</string>
+    <string name="cf_error">32 karakterli hesap kimliğini ve Workers AI tokenının Read ve Edit izinlerini kontrol et.</string>
 </resources>

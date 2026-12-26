@@ -213,6 +213,7 @@ private val WritingRoute.persisted get() = provider.name + ":" + id
 private data class KeySlot(val secret: String, val iv: String)
 private val Provider.slot get() = when (this) {
     Provider.GROQ -> KeySlot("secret", "iv")
+    Provider.CLOUDFLARE -> KeySlot("cfDirectSecret", "cfDirectIv")
     Provider.WORKER -> KeySlot("workerSecret", "workerIv")
     Provider.GEMINI -> KeySlot("geminiSecret", "geminiIv")
     Provider.OPENROUTER -> KeySlot("routerSecret", "routerIv")

@@ -27,7 +27,7 @@ class SpokenLanguageTest {
     }
 
     @Test fun everyMultipartModelUsesItsOwnLanguageFieldOrOmitsItForAuto() {
-        for (model in Model.entries.filter { it != Model.LIVE && it.provider !in listOf(Provider.GEMINI, Provider.OPENROUTER) }) {
+        for (model in Model.entries.filter { it != Model.LIVE && it.provider !in listOf(Provider.GEMINI, Provider.OPENROUTER, Provider.CLOUDFLARE) }) {
             for (language in SpokenLanguage.entries) {
                 val transport = Transport { path, _, _, bytes ->
                     assertEquals("audio/transcriptions", path)

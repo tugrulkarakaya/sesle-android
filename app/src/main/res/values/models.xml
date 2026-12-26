@@ -50,4 +50,9 @@
     <string name="writer_next">Review selection</string>
     <string name="writer_default_label">Writing default</string>
     <string name="writer_ai_notice">OpenRouter forwards audio to a speech provider.</string>
+    <string name="cf_account">Account ID</string>
+    <string name="cf_token">Workers AI API token</string>
+    <string name="cf_guide">Whisper Turbo and GPT-OSS without a Worker</string>
+    <string name="cf_help">In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed.</string>
+    <string name="cf_error">Check the 32-character Account ID and the Workers AI token with Read and Edit access.</string>
 </resources>

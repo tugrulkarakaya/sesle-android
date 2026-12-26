@@ -1,8 +1,8 @@
-# Sesle 0.9.0 · Android features and limits
+# Sesle 0.10.0 · Android features and limits
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 
-**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo and GPT-OSS 20B with one key. **Advanced** offers additional speech providers and a [personal Cloudflare Worker](cloudflare.md).
+**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo and GPT-OSS 20B with one key. **Advanced** offers additional speech providers including [Cloudflare Direct and an optional personal Worker](cloudflare.md).
 
 ## Where to start
 

@@ -117,5 +117,6 @@ internal fun adapter(
         Provider.ANTHROPIC -> error("Claude is text-only")
         Provider.GEMINI -> Gemini(transport, key, model)
         Provider.GROQ -> Groq(transport, key, model)
+        Provider.CLOUDFLARE -> Cloudflare(transport, key)
         Provider.WORKER -> Worker(transport, key, model)
     }

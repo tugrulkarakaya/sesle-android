@@ -50,6 +50,8 @@ class MonthlyCostTest {
     }
 
     @Test fun whisperAndBothWorkerEditorsDrawOnOneDailyAllowance() {
+        checkPrice(all(Model.CF_DIRECT), 0.0, 0.78264021, 2371.637)
+        checkPrice(all(Model.CF_DIRECT, workerLarge.copy(provider = Provider.CLOUDFLARE)), 0.0, 1.08413514, 3285.258)
         checkPrice(all(Model.CF_TURBO), 0.0, 0.78264021, 2371.637)
         checkPrice(all(Model.CF_TURBO, workerLarge), 0.0, 1.08413514, 3285.258)
         checkPrice(estimateCost(Model.CF_TURBO, worker, workerLarge, workerLarge), 0.0, 0.90413829, 2739.813)
