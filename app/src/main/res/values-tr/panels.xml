@@ -10,6 +10,7 @@
     <string name="appearance_summary">Boyut, küçültme ve opaklık</string>
     <string name="privacy_help">Yardım ve gizlilik</string>
     <string name="privacy">Gizlilik</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
     <string name="licenses">Açık kaynak lisansları</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">Kaydı durdurduğunda ses doğrudan %1$s hizmetine gönderilir.</string>

@@ -96,7 +96,9 @@ internal fun Context.draftReview(
         val selected = draft.selected
         val language = languageName(selected.language)
         val title = getString(R.string.compose_title)
-        if (!inSheet || draft.canUndo || second == null) put(row().apply {
+        val hasHeading = !inSheet || draft.canUndo || second == null
+        val report = contentReportMenu(ReportSource.DRAFT, selected.text)
+        if (hasHeading) put(row().apply {
             put(icon(R.drawable.spark, green), 20, 20)
             put(label(when {
                 second != null -> title
@@ -107,6 +109,7 @@ internal fun Context.draftReview(
                 draft.undo()
                 render()
             }.apply { scaleX = -1f }, 48, 48)
+            if (report != null) put(report, 48, 48)
             if (!inSheet) put(tool(R.drawable.close, getString(R.string.sheet_close), onTap = onClose), 48, 48)
         })
         if (second != null) {
@@ -182,7 +185,10 @@ internal fun Context.draftReview(
             pad(3, 6)
         }, top = 5)
         if (second != null) {
-            put(copyButton(true))
+            if (!hasHeading && report != null) put(row().apply {
+                put(copyButton(true), 0, weight = 1f)
+                put(report, 48, 48)
+            }) else put(copyButton(true))
             put(prose(getString(R.string.compose_both), dim, 13), top = 3)
         }
         if (overlay || inSheet) put(prose(context.composeNotice(Preferences(context)), dim, 13), top = 7)

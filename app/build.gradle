@@ -11,8 +11,10 @@ android {
         applicationId 'app.sesle'
         minSdk 33
         targetSdk 36
-        versionCode 15
+        versionCode 16
         versionName "0.10.0"
+        buildConfigField 'String', 'CONTENT_REPORT_URL',
+            groovy.json.JsonOutput.toJson(providers.gradleProperty('sesleContentReportUrl').orElse('').get())
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }

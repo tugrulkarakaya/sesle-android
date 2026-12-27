@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">More options</string>
+    <string name="report_content">Report content</string>
+    <string name="report_explanation">Send a report to the Sesle team. The reason is sent with the app version. The text is included only if you select it. No audio, API keys or drafts other than the displayed text are sent.</string>
+    <string name="report_reason_harmful">Harmful or offensive</string>
+    <string name="report_reason_sexual">Sexual content</string>
+    <string name="report_reason_misleading">Misleading content</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_include_text">Include the displayed text</string>
+    <string name="report_send">Send report</string>
+    <string name="report_sent">Report sent</string>
+    <string name="report_failed">The report could not be sent. You can try again.</string>
+</resources>

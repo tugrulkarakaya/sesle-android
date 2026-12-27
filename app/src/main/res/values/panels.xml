@@ -10,6 +10,7 @@
     <string name="appearance_summary">Size, shrinking and opacity</string>
     <string name="privacy_help">Help and privacy</string>
     <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="licenses">Open source licenses</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">When you stop, audio goes directly to %1$s.</string>

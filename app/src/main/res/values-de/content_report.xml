@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">Weitere Optionen</string>
+    <string name="report_content">Inhalt melden</string>
+    <string name="report_explanation">Sende eine Meldung an das Sesle-Team. Grund und App-Version werden übertragen. Der Text wird nur auf Wunsch beigefügt. Audio, API-Schlüssel und andere Entwürfe werden nicht gesendet.</string>
+    <string name="report_reason_harmful">Schädlich oder anstößig</string>
+    <string name="report_reason_sexual">Sexuelle Inhalte</string>
+    <string name="report_reason_misleading">Irreführende Inhalte</string>
+    <string name="report_reason_other">Sonstiges</string>
+    <string name="report_include_text">Angezeigten Text beifügen</string>
+    <string name="report_send">Meldung senden</string>
+    <string name="report_sent">Meldung gesendet</string>
+    <string name="report_failed">Die Meldung konnte nicht gesendet werden. Versuche es erneut.</string>
+</resources>

@@ -182,5 +182,8 @@ private fun Panels.privacy(): Unit = panel(getString(R.string.privacy), { help()
     info(R.string.compose_scope)
     info(R.string.journal_default)
     info(R.string.privacy_local)
+    put(action(getString(R.string.privacy_policy), true) {
+        openBrowserLink("https://sesle-content-reports.tugrul-karakaya.workers.dev/privacy")
+    }, top = 14)
     put(action(getString(R.string.personal_done)) { help() }, top = 16)
 }

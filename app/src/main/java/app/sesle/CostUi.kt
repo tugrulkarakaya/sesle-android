@@ -34,8 +34,10 @@ internal fun Context.monthly(plan: ModelPlan, editing: Boolean): String {
     else getString(R.string.cost_short, price(cost))
 }
 
-internal fun Context.visitGuide(page: String) {
-    val url = "https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/$page.md"
+internal fun Context.visitGuide(page: String) =
+    openBrowserLink("https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/$page.md")
+
+internal fun Context.openBrowserLink(url: String) {
     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.onFailure { toast(url) }
 }
 

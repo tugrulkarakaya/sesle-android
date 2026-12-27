@@ -388,7 +388,10 @@ internal class JournalScreens(
         fun leave() = if (changed) returnAfterChange() else panels.close()
         fun restore() = detail(item, changed)
         panels.panel(s(R.string.journal_history), ::leave, closeOverride = ::leave) {
-            put(label(stamp.format(Date(item.time)), 14, dim, true), top = 12)
+            put(row().apply {
+                put(label(stamp.format(Date(item.time)), 14, dim, true), 0, weight = 1f)
+                contentReportMenu(ReportSource.HISTORY, item.text)?.let { put(it, 48, 48) }
+            }, top = 12)
             actions(R.string.journal_save_as_note, { item.text }) {
                 editor(NoteDraft(initial = item.text, fromHistory = item, historyChanged = changed))
             }

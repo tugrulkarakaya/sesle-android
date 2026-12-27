@@ -10,6 +10,7 @@
     <string name="appearance_summary">Tamanho, redução e opacidade</string>
     <string name="privacy_help">Ajuda e privacidade</string>
     <string name="privacy">Privacidade</string>
+    <string name="privacy_policy">Política de privacidade</string>
     <string name="licenses">Licenças de código aberto</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">Ao parar a gravação, o áudio é enviado diretamente a %1$s.</string>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">Más opciones</string>
+    <string name="report_content">Denunciar contenido</string>
+    <string name="report_explanation">Envía un aviso al equipo de Sesle. Se envían el motivo y la versión. El texto solo se incluye si lo seleccionas. No se envían audio, claves API ni otros borradores.</string>
+    <string name="report_reason_harmful">Dañino u ofensivo</string>
+    <string name="report_reason_sexual">Contenido sexual</string>
+    <string name="report_reason_misleading">Contenido engañoso</string>
+    <string name="report_reason_other">Otro</string>
+    <string name="report_include_text">Incluir el texto visible</string>
+    <string name="report_send">Enviar aviso</string>
+    <string name="report_sent">Aviso enviado</string>
+    <string name="report_failed">No se pudo enviar el aviso. Puedes intentarlo de nuevo.</string>
+</resources>

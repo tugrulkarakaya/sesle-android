@@ -10,6 +10,7 @@
     <string name="appearance_summary">Größe, Verkleinerung und Deckkraft</string>
     <string name="privacy_help">Hilfe und Datenschutz</string>
     <string name="privacy">Datenschutz</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="licenses">Open-Source-Lizenzen</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">Nach dem Stopp geht die Aufnahme direkt an %1$s.</string>
