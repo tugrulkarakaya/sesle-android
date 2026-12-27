@@ -121,7 +121,7 @@
 "Keep editing" = "Keep editing";
 "Keep the Apple keyboard" = "Keep the Apple keyboard";
 "Keyboard unavailable. Results will stay in Sesle." = "Keyboard unavailable. Results will stay in Sesle.";
-"Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking." = "Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking.";
+"Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required." = "Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required.";
 "Known costs only" = "Known costs only";
 "Last sync" = "Last sync";
 "Library" = "Library";
@@ -314,3 +314,8 @@
 "Whisper Turbo and GPT-OSS without a Worker" = "Whisper Turbo and GPT-OSS without a Worker";
 "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed.";
 "Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "Check the 32-character Account ID and the Workers AI token with Read and Edit access.";
+"Usage and diagnostics" = "Usage and diagnostics";
+"Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings." = "Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings.";
+"PostHog · Usage" = "PostHog · Usage";
+"Sentry · Performance and errors" = "Sentry · Performance and errors";
+"Turn off all" = "Turn off all";

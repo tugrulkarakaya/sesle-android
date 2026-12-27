@@ -104,7 +104,7 @@ def configs(name, settings):
 def phase(name, kind, refs):
     builds = []
     for item in refs:
-        if item == ref('package:'+name):
+        if item in (ref('package:'+name), ref('telemetry:'+name)):
             opts = dict(productRef=item)
         else:
             opts = dict(fileRef=item)
@@ -130,6 +130,9 @@ for name, folder in zip(names, ['App','Keyboard','Live']):
     if folder != 'Live':
         frameworks.append(add('XCSwiftPackageProductDependency','package:'+name,
                               package=package,productName='SesleCore'))
+    if app:
+        frameworks.append(add('XCSwiftPackageProductDependency','telemetry:'+name,
+                              package=package,productName='SesleTelemetry'))
     phases = [phase(name,'Sources',[v for k,v in own.items() if k.endswith('.swift')]),
               phase(name,'Frameworks',frameworks),
               phase(name,'Resources',[v for k,v in own.items() if k.endswith(('.strings','.xcassets','.xcprivacy'))])]
@@ -168,8 +171,8 @@ ui_id = add('PBXNativeTarget','target:'+test_name,buildConfigurationList=configs
             productReference=products[test_name], productType='com.apple.product-type.bundle.ui-testing')
 ids.append(ui_id)
 
-flags = dict(CLANG_ENABLE_MODULES='YES',CODE_SIGN_STYLE='Automatic',CURRENT_PROJECT_VERSION='4',
-             IPHONEOS_DEPLOYMENT_TARGET='17.4',MARKETING_VERSION='0.4.0',SDKROOT='iphoneos',
+flags = dict(CLANG_ENABLE_MODULES='YES',CODE_SIGN_STYLE='Automatic',CURRENT_PROJECT_VERSION='5',
+             IPHONEOS_DEPLOYMENT_TARGET='17.4',MARKETING_VERSION='0.5.0',SDKROOT='iphoneos',
              SUPPORTED_PLATFORMS='iphoneos iphonesimulator', SUPPORTS_MACCATALYST='NO',
              SWIFT_VERSION='5.0',TARGETED_DEVICE_FAMILY='1,2',SWIFT_EMIT_LOC_STRINGS='NO')
 root = add('PBXProject','project',attributes=dict(BuildIndependentTargetsInParallel='YES',

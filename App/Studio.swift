@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import NaturalLanguage
 import SesleCore
+import SesleTelemetry
 
 @MainActor final class Studio: ObservableObject {
     static let shared = Studio()
@@ -339,6 +340,7 @@ import SesleCore
     }
     func finish() {
         guard recording || phase == .retry else { return }
+        let stoppedAt = ProcessInfo.processInfo.systemUptime
         if recording {
             switch VoiceBridge.command(for: bridge) {
             case .cancel: cancel(); return
@@ -369,6 +371,27 @@ import SesleCore
         phase = .processing
         progress = t("Transcribing")
         work = Task {
+            var writingAt: TimeInterval?
+            var outcome = Outcome.success
+            @MainActor func reportVoice(_ result: Outcome, issue: Issue = .none) {
+                let now = ProcessInfo.processInfo.systemUptime
+                let action: SesleTelemetry.Action
+                let writer: WritingProvider?
+                switch take {
+                case .meeting:
+                    action = .meeting
+                    writer = nil
+                case .compose:
+                    action = previous.isEmpty ? .compose : .revise
+                    writer = requestPrefs.route(previous.isEmpty ? .compose : .revise).provider
+                case .dictate:
+                    action = requestPrefs.smart ? .edit : .dictate
+                    writer = requestPrefs.smart ? requestPrefs.route(.smart).provider : nil
+                }
+                Telemetry.shared.record(.init(model: requestPrefs.model, action: action, writer: writer,
+                    outcome: result, elapsedMS: Int((now - stoppedAt) * 1000),
+                    writingMS: Int((now - (writingAt ?? now)) * 1000), issue: issue))
+            }
             do {
                 let client = try requestPrefs.client()
                 if partTranscript == nil {
@@ -386,13 +409,16 @@ import SesleCore
                     partTranscript = result
                 }
                 guard let raw = partTranscript else { throw SpeechError.noSpeech }
+                if take != .dictate || requestPrefs.smart { writingAt = ProcessInfo.processInfo.systemUptime }
                 switch take {
                 case .meeting:
                     progress = t("Preparing notes")
                     let summary = (try? await client.summarize(transcript: raw)) ?? ""
                     guard !Task.isCancelled, token == current else { return }
+                    if summary.isEmpty { outcome = .fallback }
                     let meeting = Meeting(title: String(raw.prefix(60)), transcript: raw, summary: summary)
                     guard update({ $0.meetings.insert(meeting, at: 0) }) else {
+                        reportVoice(.failure, issue: .unknown)
                         pauseForRetry("Unlock your device and retry.")
                         return
                     }
@@ -411,13 +437,16 @@ import SesleCore
                         edited = try? await requestPrefs.writer(.smart).edit(text: raw, style: requestPrefs.style)
                     }
                     guard !Task.isCancelled, token == current else { return }
+                    if edited == nil { outcome = .fallback }
                     let final = edited.map { data.library.expand($0, original: raw, turkish: requestPrefs.language == "tr") } ?? raw
                     _ = update { $0.count(final, seconds: recordedSeconds, privateNote: inNote) }
                     present(Draft(mode: .dictate, results: [final], original: final == raw ? nil : raw, warning: edited == nil))
                 }
+                reportVoice(outcome)
                 cleanTake()
             } catch {
                 guard !Task.isCancelled, token == current else { return }
+                reportVoice(.failure, issue: Issue(error as? SpeechError))
                 if let issue = error as? SpeechError { pauseForRetry(issue.localizedDescription) }
                 else { pauseForRetry("Unlock your device and retry.") }
             }

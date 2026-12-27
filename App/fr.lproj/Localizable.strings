@@ -121,7 +121,7 @@
 "Keep editing" = "Continuer à modifier";
 "Keep the Apple keyboard" = "Conserver le clavier Apple";
 "Keyboard unavailable. Results will stay in Sesle." = "Clavier indisponible. Les résultats restent dans Sesle.";
-"Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking." = "Les clés restent dans le trousseau. Les demandes de transcription et de rédaction sont envoyées à votre prestataire. Sesle ne crée aucun compte et ne vous suit pas.";
+"Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required." = "Les clés restent dans le trousseau. Les demandes de transcription et de rédaction sont envoyées à votre prestataire. Sesle ne crée aucun compte.";
 "Known costs only" = "Coûts connus uniquement";
 "Last sync" = "Dernière synchronisation";
 "Library" = "Bibliothèque";
@@ -314,3 +314,8 @@
 "Whisper Turbo and GPT-OSS without a Worker" = "Whisper Turbo et GPT-OSS sans déployer de Worker";
 "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "Dans Workers AI, sélectionnez Use REST API. Copiez votre identifiant de compte et créez un jeton API Workers AI avec les droits de lecture et de modification pour ce compte. Aucun Worker à déployer.";
 "Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "Vérifiez les 32 caractères de votre identifiant de compte et les droits de lecture et de modification du jeton Workers AI.";
+"Usage and diagnostics" = "Utilisation et diagnostic";
+"Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings." = "Les services affichés sont activés par défaut. Le mode, le fournisseur, le modèle, la durée et le statut sont partagés. Aucun son, texte, identifiant permanent ou clé de reconnaissance vocale. Les services peuvent voir votre adresse IP. Modifiable dans les réglages.";
+"PostHog · Usage" = "PostHog · Utilisation";
+"Sentry · Performance and errors" = "Sentry · Performances et erreurs";
+"Turn off all" = "Tout désactiver";

@@ -121,7 +121,7 @@
 "Keep editing" = "Düzenlemeye devam et";
 "Keep the Apple keyboard" = "Apple klavyesiyle devam et";
 "Keyboard unavailable. Results will stay in Sesle." = "Klavyeye ulaşılamıyor. Sonuçlar Sesle’de kalacak.";
-"Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking." = "Anahtarların Anahtar Zinciri’nde saklanır. Ses ve yazı istekleri sağlayıcına gönderilir. Sesle hesap gerektirmez ve seni takip etmez.";
+"Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required." = "Anahtarların Anahtar Zinciri’nde saklanır. Ses ve yazı istekleri sağlayıcına gönderilir. Sesle hesap gerektirmez.";
 "Known costs only" = "Yalnızca fiyatı bilinenler";
 "Last sync" = "Son eşzamanlama";
 "Library" = "Arşiv";
@@ -314,3 +314,8 @@
 "Whisper Turbo and GPT-OSS without a Worker" = "Worker kurmadan Whisper Turbo ve GPT-OSS kullan";
 "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "Workers AI panelinde Use REST API seçeneğini aç. Account ID değerini kopyala ve bu hesap için Read ve Edit izinli bir Workers AI API tokenı oluştur. Worker kurman gerekmez.";
 "Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "32 karakterli hesap kimliğini ve Workers AI tokenının Read ve Edit izinlerini kontrol et.";
+"Usage and diagnostics" = "Kullanım ve tanılama";
+"Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings." = "Gösterilen servisler varsayılan olarak açık. Mod, sağlayıcı, model, süre ve işlem sonucu paylaşılır. Ses, metin, konuşma servislerinin anahtarları ve kalıcı kullanıcı kimliği gönderilmez. Servisler IP adresini görebilir. Ayarlar’dan istediğin zaman değiştirebilirsin.";
+"PostHog · Usage" = "PostHog · Kullanım";
+"Sentry · Performance and errors" = "Sentry · Performans ve hatalar";
+"Turn off all" = "Tümünü kapat";

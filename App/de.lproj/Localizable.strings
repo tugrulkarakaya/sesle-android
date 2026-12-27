@@ -121,7 +121,7 @@
 "Keep editing" = "Weiter bearbeiten";
 "Keep the Apple keyboard" = "Apple-Tastatur behalten";
 "Keyboard unavailable. Results will stay in Sesle." = "Tastatur nicht verfügbar. Die Ergebnisse bleiben in Sesle.";
-"Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking." = "Schlüssel bleiben im Schlüsselbund. Sprach- und Textanfragen gehen an deinen Anbieter. Sesle verwendet weder Konten noch Tracking.";
+"Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required." = "Schlüssel bleiben im Schlüsselbund. Sprach- und Textanfragen gehen an deinen Anbieter. Sesle erfordert kein Konto.";
 "Known costs only" = "Nur bekannte Kosten";
 "Last sync" = "Letzte Synchronisierung";
 "Library" = "Mediathek";
@@ -314,3 +314,8 @@
 "Whisper Turbo and GPT-OSS without a Worker" = "Whisper Turbo und GPT-OSS ohne eigenen Worker";
 "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "Wähle in Workers AI die Option „Use REST API“. Kopiere die Konto-ID und erstelle ein Workers AI-API-Token mit Lese- und Bearbeitungsrechten für dieses Konto. Kein eigener Worker erforderlich.";
 "Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "Prüfe die 32-stellige Konto-ID und die Lese- und Bearbeitungsrechte des Workers AI-Tokens.";
+"Usage and diagnostics" = "Nutzung und Diagnose";
+"Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings." = "Die angezeigten Dienste sind standardmäßig aktiv. Geteilt werden Modus, Anbieter, Modell, Dauer und Ergebnisstatus. Keine Audiodaten, Texte, Sprachdienstschlüssel oder dauerhaften Nutzerkennungen. Die Dienste können deine IP-Adresse sehen. In den Einstellungen jederzeit änderbar.";
+"PostHog · Usage" = "PostHog · Nutzung";
+"Sentry · Performance and errors" = "Sentry · Leistung und Fehler";
+"Turn off all" = "Alle deaktivieren";

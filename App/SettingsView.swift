@@ -43,6 +43,7 @@ struct SettingsView: View {
                     }
                 } header: { Text(s.t("Your data")) }
                 footer: { Text(s.t("Up to 30 dictations for 7 days. Compose and note recordings stay out of history.")) }
+                DiagnosticOptions()
                 Section(s.t("Dictation stats")) {
                     Toggle(s.t("Count words and time"), isOn: s.setting(\.statistics))
                     LabeledContent(s.t("Words"), value: s.data.words.formatted())
@@ -60,7 +61,7 @@ struct SettingsView: View {
                     }
                 } footer: {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(s.t("Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking."))
+                        Text(s.t("Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required."))
                         Text("Sesle · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · MIT")
                     }
                 }

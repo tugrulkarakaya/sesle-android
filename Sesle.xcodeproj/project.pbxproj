@@ -23,6 +23,12 @@
 			path = "App/Capture.swift";
 			sourceTree = "SOURCE_ROOT";
 		};
+		910629CC1672DB8C34406987 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Diagnostics.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
 		4FB7F1196D236BE5E370A63D = {
 			isa = PBXFileReference;
 			lastKnownFileType = "sourcecode.swift";
@@ -237,6 +243,7 @@
 				96420B1F91BD6CB2374D9CB0,
 				4AD441DFB1033D3B6CA64FBE,
 				CEA2D7FC668542859746B872,
+				910629CC1672DB8C34406987,
 				4FB7F1196D236BE5E370A63D,
 				F2DFCFA5335FF78B603BB046,
 				E72685212AF966A85FF3F9E9,
@@ -506,9 +513,18 @@
 			package = 0D45F5FD462B8C70BFFB1002;
 			productName = SesleCore;
 		};
+		822983E9ED4085C226CEBE21 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0D45F5FD462B8C70BFFB1002;
+			productName = SesleTelemetry;
+		};
 		E36EDED0921A4F8359DCA70D = {
 			isa = PBXBuildFile;
 			fileRef = CEA2D7FC668542859746B872;
+		};
+		C8A45C97DD40E2CDED6D8781 = {
+			isa = PBXBuildFile;
+			fileRef = 910629CC1672DB8C34406987;
 		};
 		0A5A40349FC7EB5E31378FFC = {
 			isa = PBXBuildFile;
@@ -579,6 +595,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E36EDED0921A4F8359DCA70D,
+				C8A45C97DD40E2CDED6D8781,
 				0A5A40349FC7EB5E31378FFC,
 				B0A27DF4843CD453C498B5BB,
 				93FB74631D7E5F5781CCB025,
@@ -602,11 +619,16 @@
 			isa = PBXBuildFile;
 			productRef = 6933AE97129821FD6D5001D6;
 		};
+		515D7064360CC20C0972B3F2 = {
+			isa = PBXBuildFile;
+			productRef = 822983E9ED4085C226CEBE21;
+		};
 		AA66E79E15BB9026E30FF5DE = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				82F7681DBC447EB7C2908ECB,
+				515D7064360CC20C0972B3F2,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -752,6 +774,7 @@
 			name = Sesle;
 			packageProductDependencies = (
 				6933AE97129821FD6D5001D6,
+				822983E9ED4085C226CEBE21,
 			);
 			productName = Sesle;
 			productReference = 548428F5815D56FE2F51AA0F;
@@ -1087,9 +1110,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.4.0";
+				MARKETING_VERSION = "0.5.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1109,9 +1132,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.4.0";
+				MARKETING_VERSION = "0.5.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

@@ -13,6 +13,9 @@ languages = ['en', 'tr', 'es', 'de', 'fr', 'pt']
 pbx = Path('Sesle.xcodeproj/project.pbxproj')
 project = pbx.read_text()
 assert project.count('isa = PBXNativeTarget;') == 4
+assert project.count('productName = SesleTelemetry;') == 1
+for area in ('Keyboard', 'Live', 'Shared'):
+    assert all('SesleTelemetry' not in path.read_text() for path in Path(area).glob('*.swift'))
 for key in ('PBXCopyFilesBuildPhase', 'SesleCore', 'XCLocalSwiftPackageReference', 'SESLE_APP'):
     assert key in project
 for target in ('App', 'Keyboard', 'Live', 'Shared', 'UITests'):

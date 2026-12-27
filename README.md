@@ -2,7 +2,7 @@
 
 An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.4.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.5.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
@@ -39,6 +39,8 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 | Languages | The main app defaults to English. Select Turkish, Spanish, German, French or Portuguese independently of dictation. System widgets and the keyboard use the device’s preferred supported localization. |
 
 ## Read before testing
+
+[Optional PostHog and Sentry modules](docs/telemetry.md) require no setup for a normal source build. Configured builds show a first-use notice and independent switches in **Settings → Usage and diagnostics**.
 
 - [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
 - [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.

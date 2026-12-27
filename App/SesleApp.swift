@@ -1,5 +1,6 @@
 import SwiftUI
 import SesleCore
+import SesleTelemetry
 
 @main struct SesleApp: App {
     @StateObject private var studio = Studio.shared
@@ -27,6 +28,7 @@ import SesleCore
 }
 
 struct RootView: View {
+    @State private var showDiagnostics = false
     @EnvironmentObject var s: Studio
     var body: some View {
         Group {
@@ -76,6 +78,8 @@ struct RootView: View {
             }
         }
         .studioFeedback(primary: true)
+        .onAppear { showDiagnostics = Telemetry.shared.needsNotice }
+        .sheet(isPresented: $showDiagnostics) { DiagnosticsNotice() }
     }
 }
 

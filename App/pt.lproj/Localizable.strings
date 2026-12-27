@@ -121,7 +121,7 @@
 "Keep editing" = "Continuar editando";
 "Keep the Apple keyboard" = "Manter o teclado da Apple";
 "Keyboard unavailable. Results will stay in Sesle." = "Teclado indisponível. Os resultados ficarão no Sesle.";
-"Keys stay in Keychain. Speech and writing requests go to your provider. There is no Sesle account or tracking." = "As credenciais ficam no Keychain do iOS. As solicitações de voz e escrita vão para o provedor. O Sesle não exige conta nem rastreia você.";
+"Keys stay in Keychain. Speech and writing requests go to your provider. No Sesle account is required." = "As credenciais ficam no Keychain do iOS. As solicitações de voz e escrita vão para o provedor. O Sesle não exige conta.";
 "Known costs only" = "Apenas custos conhecidos";
 "Last sync" = "Última sincronização";
 "Library" = "Biblioteca";
@@ -314,3 +314,8 @@
 "Whisper Turbo and GPT-OSS without a Worker" = "Whisper Turbo e GPT-OSS sem instalar um Worker";
 "In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed." = "No Workers AI, selecione Use REST API. Copie o ID da conta e crie um token da API do Workers AI com permissões de leitura e edição para essa conta. Não é preciso instalar um Worker.";
 "Check the 32-character Account ID and the Workers AI token with Read and Edit access." = "Confira o ID da conta de 32 caracteres e as permissões de leitura e edição do token do Workers AI.";
+"Usage and diagnostics" = "Uso e diagnóstico";
+"Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings." = "Os serviços exibidos estão ativos por padrão. São compartilhados modo, provedor, modelo, duração e status. Nenhum áudio, texto, chave de voz ou identificador permanente é enviado. Os serviços podem ver seu IP. Altere isso nos ajustes a qualquer momento.";
+"PostHog · Usage" = "PostHog · Uso";
+"Sentry · Performance and errors" = "Sentry · Desempenho e erros";
+"Turn off all" = "Desativar tudo";

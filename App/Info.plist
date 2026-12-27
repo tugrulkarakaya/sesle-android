@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>SeslePostHogToken</key>
+	<string>$(SESLE_POSTHOG_TOKEN_$(SESLE_POSTHOG_ENABLED))</string>
+	<key>SeslePostHogRegion</key>
+	<string>$(SESLE_POSTHOG_REGION)</string>
+	<key>SesleSentryDSN</key>
+	<string>$(SESLE_SENTRY_DSN_$(SESLE_SENTRY_ENABLED))</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>

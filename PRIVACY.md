@@ -1,6 +1,6 @@
 # Privacy and data flow
 
-Sesle has no developer-operated account, telemetry or analytics. You choose who handles audio and each writing task. A provider account, API limits and costs are independent of the app.
+Sesle has no developer-operated account. You choose who handles audio and each writing task. A provider account, API limits and costs are independent of the app.
 
 **Audio leaves the device for transcription.** File models send a recording after Stop. Meeting recordings can require multiple requests. Scribe Live sends frames during recording. Cancellation cannot retrieve content already transmitted. With a personal Cloudflare Worker the Worker and downstream service receive the relevant requests. Use only a Worker you trust. See [Providers](docs/Providers.md) and [Live](docs/Live.md).
 
@@ -23,3 +23,10 @@ Sesle has no developer-operated account, telemetry or analytics. You choose who 
 **Optional file sync.** Only explicitly saved notes, dictionary entries, snippets and revision/deletion metadata enter the encrypted sync document. A meeting summary saved as a note is now a note. The Files provider can see metadata such as the filename and retain earlier copies. Disconnecting leaves local and remote entries intact. Keep separate backups and the passphrase. See [Sync](docs/Sync.md).
 
 Removing a key in the app does not revoke it at the provider. Keychain items may survive uninstall. Before handing over a device, remove credentials, disconnect sync, delete saved content and revoke credentials at the provider if appropriate. Delete external exports separately.
+
+
+## Optional usage and diagnostics
+
+Source builds without configured reporting services send no telemetry. A configured build shows a first-use notice. Services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
+
+The reports contain no audio, transcripts, drafts, notes, provider credentials, screenshots or persistent user identifier. Disabling reporting stops future events. It cannot recall data already sent. See the [configuration and data fields](docs/telemetry.md), [PostHog privacy policy](https://posthog.com/privacy) and [Sentry privacy policy](https://sentry.io/privacy/).
