@@ -113,7 +113,7 @@ Tap **Estimated monthly cost** to see a local example based on model rates and a
 
 ### Data and reporting
 
-[Optional PostHog and Sentry modules](docs/telemetry.md) require no setup for a normal source build. Configured builds show a first-use notice and independent switches in **Settings → Usage and diagnostics**.
+Source builds send no telemetry unless you [configure PostHog or Sentry](#optional-posthog-and-sentry-setup).
 
 - **Local data.** Android Keystore protects keys used to encrypt provider credentials and private app data. History keeps up to 30 ordinary dictations and removes entries at least seven days old on journal access. Optional file sync uses an encrypted document for notes, dictionary entries, and snippets.
 - **Provider data.** The speech provider receives audio and any language hint. Writing providers receive the transcript or draft instructions, including the draft when you revise it. Accessibility field context stays on your phone. [Privacy policy](PRIVACY.md)
@@ -133,5 +133,29 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 On Windows, use `gradlew.bat`. With Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 16 release configuration](https://github.com/tugrulkarakaya/sesle-android/releases/tag/v0.10.0)
+
+### Optional PostHog and Sentry setup
+
+**Skip this section to build without telemetry.** You can enable either service independently. Each service sends data to your own project. Speech provider keys are configured separately in the app.
+
+1. Copy [telemetry.properties.example](telemetry.properties.example) to **`telemetry.properties`** next to `settings.gradle` in the repository root. If the local file exists, edit it in place.
+2. In **PostHog Cloud → Project settings**, copy the public project token starting with `phc_`. Set the region to `eu` for EU Cloud or `us` for US Cloud.
+3. In **Sentry → Settings → Projects → your Android project → Client Keys (DSN)**, copy the public client DSN. Paste the entire HTTPS DSN.
+
+Replace the placeholders below, including the angle brackets. For a service you do not use, set its enabled flag to `false` and leave its credential blank.
+
+```properties
+POSTHOG_ENABLED=true
+POSTHOG_PROJECT_TOKEN=<your public project token>
+POSTHOG_REGION=eu
+SENTRY_ENABLED=true
+SENTRY_DSN=https://<public-key>@<ingestion-host>/<project-id>
+```
+
+Run `./gradlew :app:assembleDebug` and install the new APK. On first launch, configured services are on by default. Use **Settings → Usage and diagnostics** to switch each service off or back on. Changing the build file requires a rebuild. Changing a switch takes effect without a rebuild.
+
+To verify, dictate a short test sentence. Look for `voice_result` in PostHog and `voice.result` in Sentry. If the settings section is missing, check the flags, region and credential formats. The app hides services with missing or unsupported settings.
+
+**Keep the local file out of Git.** It is already ignored. Never enter personal API keys, Sentry auth tokens or passwords here. Public ingestion values can be extracted from a distributed app. [Data fields, supported hosts and testing](docs/telemetry.md)
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security reporting](SECURITY.md)
