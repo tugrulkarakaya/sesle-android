@@ -152,6 +152,7 @@ class MainActivity : Activity(), Listener {
         root.put(dock)
         root.put(navHost)
         setContentView(root)
+        dialogs.diagnosticsNotice()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

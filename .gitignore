@@ -51,3 +51,4 @@ node_modules/
 *.mp3
 *.ogg
 *.flac
+telemetry.properties

@@ -1,8 +1,8 @@
 # Sesle privacy policy
 
-Android 0.10.0 (15) · `app.sesle`
+Android 0.11.0 (17) · `app.sesle`
 
-Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising, remote analytics or developer-operated relay.
+Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
 **Two defaults matter for ordinary dictation.** Smart editing sends the transcript for a second processing step. History saves recent text from Dictate and the bubble on this device. You can change these independently in **Settings → Smart editing** and **Library → History**. [Compose](#compose-and-revise) always uses online drafting and skips History.
 
@@ -81,8 +81,20 @@ The encrypted version 2 document also contains recent revision metadata and up t
 
 Sesle keeps the document reference, password and most recent shared snapshot encrypted on your device. During a sync, Sesle also saves an encrypted fingerprint of the local entries on this device to protect edits after an interrupted write. It clears the fingerprint on success or disconnection. **Disconnect file** removes the local connection and saved password. It leaves the local entries, external file and copies on other devices in place. Delete those separately. The developer cannot recover your password.
 
+## Optional content reports
+
+From a History entry or a generated draft, you can report content to the Sesle team. Reporting sends the selected reason, source screen, app version, and a random report reference. The displayed text is attached only when you choose to include it. Sesle sends no recordings, provider credentials, prompts, or other drafts with a report. Reports help the Sesle team investigate harmful or inappropriate output and improve safeguards.
+
+Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The service uses the request IP address for rate limiting and does not store it in the report. The report is stored in a private Cloudflare KV namespace with European Union data residency, and expires after 30 days. Contact [sesle@kestrelpulse.com](mailto:sesle@kestrelpulse.com) about a report or to request deletion.
+
+## Optional usage and diagnostics
+
+Source builds without configured reporting services send no telemetry. A configured build shows a first-use notice. Services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
+
+The reports contain no audio, transcripts, drafts, notes, provider credentials, screenshots or persistent user identifier. Disabling reporting stops future events. It cannot recall data already sent. See the [configuration and data fields](docs/telemetry.md), [PostHog privacy policy](https://posthog.com/privacy) and [Sentry privacy policy](https://sentry.io/privacy/).
+
 ## Provider policies and contact
 
 Provider availability, charges, processing locations, retention and use for service improvement can vary by country, plan and account settings. Review the policies for [OpenRouter](https://openrouter.ai/privacy), [Groq](https://console.groq.com/docs/your-data), [OpenAI](https://developers.openai.com/api/docs/guides/your-data), [Google Gemini](https://ai.google.dev/gemini-api/terms), [Anthropic](https://www.anthropic.com/legal/privacy), [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and [ElevenLabs](https://elevenlabs.io/privacy-policy) as applicable. Request access to or deletion of provider records through the relevant account or service.
 
-You can revoke permissions in Android, clear app storage or uninstall Sesle. These actions do not remove external copies. For questions, contact the publisher listed for your build or its distributor. For a security concern, follow the [private reporting instructions](SECURITY.md). Never send credentials, recordings or private transcripts in support requests.
+You can revoke permissions in Android, clear app storage or uninstall Sesle. These actions do not remove external copies. Vocabini publishes Sesle on Google Play. For privacy questions, contact [sesle@kestrelpulse.com](mailto:sesle@kestrelpulse.com). For a security concern, follow the [private reporting instructions](SECURITY.md). Never send credentials, recordings or private transcripts in support requests.

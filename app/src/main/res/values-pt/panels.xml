@@ -10,6 +10,7 @@
     <string name="appearance_summary">Tamanho, redução e opacidade</string>
     <string name="privacy_help">Ajuda e privacidade</string>
     <string name="privacy">Privacidade</string>
+    <string name="privacy_policy">Política de privacidade</string>
     <string name="licenses">Licenças de código aberto</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">Ao parar a gravação, o áudio é enviado diretamente a %1$s.</string>
@@ -61,5 +62,5 @@
     <string name="help_keyboard">Abra o teclado em outro app. A bolha fica oculta no Sesle, em campos de senha e em campos numéricos.</string>
     <string name="help_restricted">Se o Android restringir o serviço, consulte o menu em Informações do app. Permita as configurações restritas apenas se confiar na origem do app.</string>
     <string name="privacy_local">Nenhum áudio é salvo. Notas, histórico, contadores, dicionário e atalhos são criptografados neste dispositivo. Cópias, compartilhamentos e exportações saem do Sesle.</string>
-    <string name="privacy_remote">A gravação só começa quando você toca no microfone. Os provedores podem reter os dados enviados conforme as políticas de cada um. O Sesle não usa ferramentas de análise, anúncios nem servidores intermediários do desenvolvedor. Remova as chaves salvas em Configurações.</string>
+    <string name="privacy_remote">A gravação só começa quando você toca no microfone. Os provedores podem reter os dados enviados conforme as políticas de cada um. O Sesle não usa anúncios nem servidores intermediários do desenvolvedor. Remova as chaves salvas em Configurações.</string>
 </resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">Mais opções</string>
+    <string name="report_content">Denunciar conteúdo</string>
+    <string name="report_explanation">Envia uma denúncia à equipa do Sesle. O motivo e a versão são enviados. O texto só é incluído se o selecionares. Não são enviados áudio, chaves de API ou outros rascunhos.</string>
+    <string name="report_reason_harmful">Prejudicial ou ofensivo</string>
+    <string name="report_reason_sexual">Conteúdo sexual</string>
+    <string name="report_reason_misleading">Conteúdo enganoso</string>
+    <string name="report_reason_other">Outro</string>
+    <string name="report_include_text">Incluir o texto apresentado</string>
+    <string name="report_send">Enviar denúncia</string>
+    <string name="report_sent">Denúncia enviada</string>
+    <string name="report_failed">Não foi possível enviar a denúncia. Podes tentar novamente.</string>
+</resources>

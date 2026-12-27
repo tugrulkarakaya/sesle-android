@@ -3,16 +3,40 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// Local, untracked settings. Environment variables override the file for release builds.
+def metrics = new Properties()
+def localMetrics = rootProject.file('telemetry.properties')
+if (localMetrics.exists()) localMetrics.withInputStream { metrics.load(it) }
+def readMetric = { name -> (System.getenv("SESLE_" + name) ?: metrics.getProperty(name, '')).trim() }
+def publicValue = { name, pattern ->
+    def value = readMetric(name)
+    return value ==~ pattern ? value : ''
+}
+def posthog = readMetric('POSTHOG_ENABLED') == 'true' ?
+    publicValue('POSTHOG_PROJECT_TOKEN', /phc_[a-zA-Z0-9_-]{12,128}/) : ''
+def sentry = readMetric('SENTRY_ENABLED') == 'true' ?
+    publicValue('SENTRY_DSN', /https:\/\/[a-fA-F0-9]{32}@o[0-9]+\.ingest(\.[a-z]{2})?\.sentry\.io\/[0-9]+/) : ''
+def sideBySide = providers.gradleProperty('sesleSideBySide').orNull == 'true'
+def region = publicValue('POSTHOG_REGION', /eu|us/)
+
 android {
     namespace 'app.sesle'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'app.sesle'
+        buildConfigField 'String', 'POSTHOG_TOKEN', '"' + (region ? posthog : '') + '"'
+        buildConfigField 'String', 'POSTHOG_REGION', '"' + region + '"'
+        buildConfigField 'String', 'SENTRY_DSN', '"' + sentry + '"'
+
+        applicationId sideBySide ? 'app.sesle.preview' : 'app.sesle'
+        manifestPlaceholders = [sesleLabel: sideBySide ? 'Sesle Preview' : 'Sesle',
+                                bubbleLabel: sideBySide ? 'Sesle Preview' : '@string/service']
+        buildConfigField 'String', 'CONTENT_REPORT_URL',
+            groovy.json.JsonOutput.toJson(providers.gradleProperty('sesleContentReportUrl').orElse('').get())
         minSdk 33
         targetSdk 36
-        versionCode 15
-        versionName "0.10.0"
+        versionCode 17
+        versionName "0.11.0"
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }
@@ -37,6 +61,7 @@ kotlin {
 }
 
 dependencies {
+    implementation project(':telemetry')
     implementation project(':speech')
     testImplementation 'org.robolectric:robolectric:4.14.1'
     testImplementation 'junit:junit:4.13.2'

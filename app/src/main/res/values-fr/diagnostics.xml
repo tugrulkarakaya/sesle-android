@@ -1,0 +1,7 @@
+<resources>
+    <string name="diagnostics">Utilisation et diagnostic</string>
+    <string name="diagnostics_body">Les services affichés sont activés par défaut. Le mode, le fournisseur, le modèle, la durée et le statut sont partagés. Aucun son, texte, identifiant permanent ou clé de reconnaissance vocale. Les services peuvent voir votre adresse IP. Modifiable dans les réglages.</string>
+    <string name="usage_service">PostHog · Utilisation</string>
+    <string name="performance_service">Sentry · Performances et erreurs</string>
+    <string name="disable_all">Tout désactiver</string>
+</resources>

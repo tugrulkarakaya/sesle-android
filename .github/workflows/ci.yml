@@ -34,11 +34,11 @@ jobs:
           package-manager-cache: false
 
       - name: Test the personal Worker
-        run: node --test worker/test.mjs
+        run: node --test worker/test.mjs worker/content-reports/test.mjs
 
       - name: Test and build the Android app and speech module
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
-          bash ./gradlew --no-daemon :speech:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:bundleRelease
+          bash ./gradlew --no-daemon :speech:test :telemetry:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:bundleRelease

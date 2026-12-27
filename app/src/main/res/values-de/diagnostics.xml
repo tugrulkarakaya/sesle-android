@@ -1,0 +1,7 @@
+<resources>
+    <string name="diagnostics">Nutzung und Diagnose</string>
+    <string name="diagnostics_body">Die angezeigten Dienste sind standardmäßig aktiv. Geteilt werden Modus, Anbieter, Modell, Dauer und Ergebnisstatus. Keine Audiodaten, Texte, Sprachdienstschlüssel oder dauerhaften Nutzerkennungen. Die Dienste können deine IP-Adresse sehen. In den Einstellungen jederzeit änderbar.</string>
+    <string name="usage_service">PostHog · Nutzung</string>
+    <string name="performance_service">Sentry · Leistung und Fehler</string>
+    <string name="disable_all">Alle deaktivieren</string>
+</resources>

@@ -15,7 +15,7 @@ WRAPPER = {
     "gradlew.bat": "2209f919a22528af59a2af2ad97e8d056cca18e39f7d87aa3fd549a73b180150",
 }
 PRIVATE_FILE = re.compile(
-    r"(?:\.env|\.dev\.vars)(?:\..*)?|(?:signing|key|keystore|local|secrets)\.properties"
+    r"(?:\.env|\.dev\.vars)(?:\..*)?|(?:signing|key|keystore|local|telemetry|secrets)\.properties"
     r"|(?:credentials|service-account.*|google-services)\.json"
     r"|.+\.(?:pem|p8|p12|pfx|key|jks|keystore|apk|aab|apks|wav|m4a|mp3|ogg|flac)",
     re.I,

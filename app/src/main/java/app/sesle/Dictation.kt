@@ -11,6 +11,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import app.sesle.speech.*
+import app.sesle.telemetry.Measurement
+import app.sesle.telemetry.Mode
+import app.sesle.telemetry.Outcome
 import java.util.concurrent.CancellationException
 import kotlin.math.abs
 
@@ -95,13 +98,30 @@ class Dictation(
         val style = prefs.styleFor(packageName)
         current = session
         update(Phase.RECORDING)
+        var writingAt = 0L
+        fun report(outcome: Outcome, issue: SpeechIssue? = null) {
+            if (session.stoppedAt == 0L || session.cancelled) return
+            val now = SystemClock.elapsedRealtime()
+            val task = taskFor(session.writing)
+            val mode = when (task) {
+                WritingTask.EDIT -> Mode.EDIT
+                WritingTask.COMPOSE -> Mode.COMPOSE
+                WritingTask.REVISE -> Mode.REVISE
+                null -> Mode.DICTATE
+            }
+            context.diagnostics.telemetry.record(Measurement(model, mode, task?.let { route.plan.writer(it).provider },
+                outcome, now - session.stoppedAt, if (writingAt == 0L) 0L else now - writingAt, issue))
+        }
         Thread({
             try {
                 val key = try { prefs.readKey(model.provider, host) } catch (_: Exception) {
                     throw RecordingError(R.string.err_key_missing)
                 }
                 if (session.cancelled) return@Thread
-                val formatting = { deliver(session) { update(Phase.FORMATTING) } }
+                val formatting = {
+                    writingAt = SystemClock.elapsedRealtime()
+                    deliver(session) { update(Phase.FORMATTING) }
+                }
                 if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
                 session.speech.begin(key, language)
                 val audio = capture(session)
@@ -133,8 +153,13 @@ class Dictation(
                     deliver(session) {
                         current = null
                         update(Phase.IDLE)
-                        if (prefs.hasKey && route == prefs.writingRoute) listener.composed(drafts)
-                        else listener.failed(context.getString(R.string.compose_route_changed))
+                        if (prefs.hasKey && route == prefs.writingRoute) {
+                            report(Outcome.SUCCESS)
+                            listener.composed(drafts)
+                        } else {
+                            report(Outcome.FAILURE)
+                            listener.failed(context.getString(R.string.compose_route_changed))
+                        }
                     }
                     return@Thread
                 }
@@ -148,6 +173,7 @@ class Dictation(
                     Transcript(remote.original ?: remote.text, rawFallback = true)
                 }
                 deliver(session) {
+                    report(if (result.rawFallback) Outcome.FALLBACK else Outcome.SUCCESS)
                     listener.elapsed(model, SystemClock.elapsedRealtime() - session.stoppedAt)
                     current = null
                     update(Phase.IDLE)
@@ -160,6 +186,7 @@ class Dictation(
                 deliver(session) {
                     current = null
                     update(Phase.IDLE)
+                    report(Outcome.FAILURE, safeError(e).issue)
                     listener.failed(context.errorLabel(e))
                 }
             } finally { session.speech.cancel() }

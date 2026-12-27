@@ -10,6 +10,7 @@
     <string name="appearance_summary">Taille, réduction et opacité</string>
     <string name="privacy_help">Aide et confidentialité</string>
     <string name="privacy">Confidentialité</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
     <string name="licenses">Licences open source</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">À l’arrêt, l’audio est envoyé directement à %1$s.</string>
@@ -61,5 +62,5 @@
     <string name="help_keyboard">Ouvre le clavier dans une autre appli. La bulle reste masquée dans Sesle, les champs de mot de passe et les champs numériques.</string>
     <string name="help_restricted">Si Android restreint le service, consulte le menu des infos de l’appli. N’autorise les paramètres restreints que si tu fais confiance à la source de l’appli.</string>
     <string name="privacy_local">Aucun fichier audio enregistré. Notes, historique, compteurs locaux, dictionnaire et raccourcis sont chiffrés ici. Les copies, partages et exports quittent Sesle.</string>
-    <string name="privacy_remote">L’enregistrement commence uniquement quand tu appuies sur le micro. Les fournisseurs peuvent conserver les données envoyées selon leurs règles. Sesle fonctionne sans suivi d’usage, sans publicité et sans relais géré par le développeur. Tu peux supprimer les clés enregistrées dans les paramètres.</string>
+    <string name="privacy_remote">L’enregistrement commence uniquement quand tu appuies sur le micro. Les fournisseurs peuvent conserver les données envoyées selon leurs règles. Sesle fonctionne sans publicité et sans relais géré par le développeur. Tu peux supprimer les clés enregistrées dans les paramètres.</string>
 </resources>

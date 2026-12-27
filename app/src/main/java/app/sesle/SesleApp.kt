@@ -7,6 +7,7 @@ import android.app.LocaleManager
 import android.os.LocaleList
 
 class SesleApp : Application() {
+    internal val diagnostics by lazy { Diagnostics(this) }
     override fun onCreate() {
         super.onCreate()
         val app = applicationContext

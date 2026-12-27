@@ -23,7 +23,7 @@
             <data android:scheme="mailto" />
         </intent>
     </queries>
-    <application android:name=".SesleApp" android:localeConfig="@xml/languages" android:enableOnBackInvokedCallback="true" android:label="Sesle" android:theme="@style/AppTheme"
+    <application android:name=".SesleApp" android:localeConfig="@xml/languages" android:enableOnBackInvokedCallback="true" android:label="${sesleLabel}" android:theme="@style/AppTheme"
         android:allowBackup="false" android:dataExtractionRules="@xml/data_rules" android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher" android:resizeableActivity="true">
         <activity android:name=".MainActivity" android:exported="true"
@@ -33,7 +33,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <service android:name=".DictationService" android:label="@string/service"
+        <activity android:name=".ContentReportActivity" android:exported="false"
+            android:excludeFromRecents="true" android:theme="@style/ContentReportTheme" />
+        <service android:name=".DictationService" android:label="${bubbleLabel}"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

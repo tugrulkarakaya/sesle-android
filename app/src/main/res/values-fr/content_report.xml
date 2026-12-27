@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">Plus d’options</string>
+    <string name="report_content">Signaler un contenu</string>
+    <string name="report_explanation">Envoyez un signalement à l’équipe Sesle. Le motif et la version sont transmis. Le texte est joint uniquement si vous le choisissez. Aucun audio, clé API ou autre brouillon ne sera envoyé.</string>
+    <string name="report_reason_harmful">Nuisible ou offensant</string>
+    <string name="report_reason_sexual">Contenu sexuel</string>
+    <string name="report_reason_misleading">Contenu trompeur</string>
+    <string name="report_reason_other">Autre</string>
+    <string name="report_include_text">Inclure le texte affiché</string>
+    <string name="report_send">Envoyer le signalement</string>
+    <string name="report_sent">Signalement envoyé</string>
+    <string name="report_failed">Le signalement a échoué. Vous pouvez réessayer.</string>
+</resources>

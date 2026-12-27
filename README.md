@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.10.0 (16) · MIT</p>
+<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.11.0 (17) development build · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
 Use Sesle to reply to a message, take a note, or turn a few spoken instructions into an email draft. You can start in Sesle and turn on the floating microphone when you want to dictate in other apps.
@@ -113,21 +113,25 @@ Tap **Estimated monthly cost** to see a local example based on model rates and a
 
 ### Data and reporting
 
+[Optional PostHog and Sentry modules](docs/telemetry.md) require no setup for a normal source build. Configured builds show a first-use notice and independent switches in **Settings → Usage and diagnostics**.
+
 - **Local data.** Android Keystore protects keys used to encrypt provider credentials and private app data. History keeps up to 30 ordinary dictations and removes entries at least seven days old on journal access. Optional file sync uses an encrypted document for notes, dictionary entries, and snippets.
-- **Provider data.** The speech provider receives audio and any language hint. Writing providers receive the transcript or draft instructions, including the draft when you revise it. Accessibility field context stays on your phone. [Privacy policy](https://sesle-content-reports.tugrul-karakaya.workers.dev/privacy)
+- **Provider data.** The speech provider receives audio and any language hint. Writing providers receive the transcript or draft instructions, including the draft when you revise it. Accessibility field context stays on your phone. [Privacy policy](PRIVACY.md)
 - **Content reports.** The distributed build submits reports to a separate Cloudflare endpoint over HTTPS. It stores them in a private KV namespace for 30 days. Attaching a text excerpt is optional. To enable reporting in a self-built copy, set `sesleContentReportUrl` to the HTTPS report endpoint you operate. [Reporting service at `v0.10.0`](https://github.com/tugrulkarakaya/sesle-android/tree/v0.10.0/worker/content-reports)
 
 ### Build and test
 
+The main branch includes optional diagnostics. The 0.10.0 download above predates that feature. To install a separate test copy alongside a differently signed installation, add `-PsesleSideBySide=true` when building. **Sesle Preview** uses its own app ID, permissions, keys and local storage. Use only one dictation bubble at a time.
+
 Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or open the project in Android Studio. Check out `v0.10.0` to use the source for the distributed APK.
 
 ```sh
-git clone --branch v0.10.0 https://github.com/tugrulkarakaya/sesle-android.git
+git clone https://github.com/tugrulkarakaya/sesle-android.git
 cd sesle-android
-./gradlew :speech:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :speech:test :telemetry:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On Windows, use `gradlew.bat`. With Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers at this tag. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 16 release configuration](https://github.com/tugrulkarakaya/sesle-android/releases/tag/v0.10.0)
+On Windows, use `gradlew.bat`. With Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 16 release configuration](https://github.com/tugrulkarakaya/sesle-android/releases/tag/v0.10.0)
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security reporting](SECURITY.md)

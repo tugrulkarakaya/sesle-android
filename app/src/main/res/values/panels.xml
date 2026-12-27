@@ -10,6 +10,7 @@
     <string name="appearance_summary">Size, shrinking and opacity</string>
     <string name="privacy_help">Help and privacy</string>
     <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="licenses">Open source licenses</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">When you stop, audio goes directly to %1$s.</string>
@@ -61,5 +62,5 @@
     <string name="help_keyboard">Open the keyboard in another app. The bubble stays hidden in Sesle, password fields and numeric fields.</string>
     <string name="help_restricted">If Android restricts the service, check the menu in App info. Allow restricted settings only if you trust the app source.</string>
     <string name="privacy_local">No audio files are saved. Notes, history, local counts, dictionary and snippets are encrypted on this device. Copies, shares and exported files leave Sesle.</string>
-    <string name="privacy_remote">Recording starts only after a tap. Providers may retain submitted data under their policies. Sesle has no analytics, ads or developer-operated relay. Remove stored keys in Settings.</string>
+    <string name="privacy_remote">Recording starts only after a tap. Providers may retain submitted data under their policies. Sesle has no ads or developer-operated relay. Remove stored keys in Settings.</string>
 </resources>

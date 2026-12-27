@@ -98,6 +98,9 @@ internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
     }
     group(R.string.nav_general) {
         item(R.drawable.globe, R.string.app_language, appLanguageName()) { dialogs.appLanguage() }
+        if (diagnostics.telemetry.available.isNotEmpty()) {
+            item(R.drawable.shield, R.string.diagnostics, "") { dialogs.diagnosticsPanel() }
+        }
         item(R.drawable.help, R.string.privacy_help, "") { dialogs.help() }
         item(R.drawable.book, R.string.licenses, "") { dialogs.licenses() }
     }

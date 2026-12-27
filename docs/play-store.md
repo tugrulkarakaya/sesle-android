@@ -1,17 +1,17 @@
-# Sesle 0.10.0 · Google Play submission checklist
+# Sesle 0.11.0 · Google Play submission checklist
 
 ## Before public release
 
 - [ ] Test [file sync migration and recovery](testing.md#encrypted-file-sync) with a real storage provider. Check that a linked device rejects stale or conflicting files without changing its local notes, pins, dictionary entries or snippets.
 - [ ] Verify [Turkish letter matching](testing.md#local-dictionary-and-snippets) in search, local tests and imports on Android. Check ambiguous uppercase input with both automatic detection and Turkish selected.
 - [ ] Test the fresh **Connect Groq** setup and **Advanced** alternatives. Follow the [models and cost checks](testing.md#models-and-cost), including writing-only connections, changing speech providers, disconnected keys, drafts and reset behavior.
-- [ ] Verify that the listing and screenshots match the 0.10.0 UI. Explain that the monthly cost is a local estimate based on fictional usage. Check [rates and sources](models.md#price-comparison) at submission. Disclose third-party charges and avoid guaranteed prices or free usage claims.
+- [ ] Verify that the listing and screenshots match the 0.11.0 UI. Explain that the monthly cost is a local estimate based on fictional usage. Check [rates and sources](models.md#price-comparison) at submission. Disclose third-party charges and avoid guaranteed prices or free usage claims.
 
 Use this checklist to prepare a release. It does not indicate that the app has been submitted, reviewed or published.
 
 ## Release and signing
 
-- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 15` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
+- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 17` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
 - [ ] Configure [Play App Signing](https://developer.android.com/studio/publish/app-signing) under the publisher’s account. Track the app signing certificate and upload key separately. Back up the upload key securely. Different signing certificates may prevent an in-place update from a test APK. Uninstalling removes local credentials, notes, history and preferences. JSON export covers only the dictionary and snippets.
 - [ ] Run `./gradlew :speech:test :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`. Verify the AAB signed with the publisher’s upload key. Check for personal API keys, Worker tokens and signing secrets before upload.
 
@@ -28,6 +28,7 @@ Use this checklist to prepare a release. It does not indicate that the app has b
 
 - [ ] For encrypted file sync, review the storage location selected by the user, persistent file access, local key protection and deletion. Use synthetic notes, files and credentials during testing.
 - [ ] Add a working support email to the [store listing](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en). Publish a public [privacy policy](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) covering the publisher’s identity, privacy contact, data recipients, security, retention and deletion. Link it from both the app and Play Console.
+- [ ] For a build with [diagnostics](telemetry.md), review the actual PostHog and Sentry destinations, default-on settings, consent rules, retention and public privacy policy. Declare product interactions, performance and diagnostics as applicable.
 - [ ] In the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en), assess audio, transcripts, drafts, credentials and purposes for each route. Record the recipients of speech, edits, drafts and revisions independently. Anthropic receives text for direct Claude requests. OpenRouter forwards requests to model providers. The Worker sends text to Workers AI and Scribe audio to ElevenLabs. A revision can share the current drafts with a different service from Compose. Live streams audio during recording. Verify any ephemeral processing or service provider exceptions against actual contracts and retention practices.
 - [ ] Check [Compose and Revise](testing.md#compose-and-revise) in Dictate, notes and the bubble. Verify the online editor disclosure with Smart editing off. Confirm revisions send only the current draft versions with the new instructions. Check local Undo, History and stats exclusion, and rejection of stale editor or provider targets.
 - [ ] Review each provider’s terms for mobile clients, regions, charges and data use with personal API keys. Explain that deleting a key locally leaves it valid at the provider. Never ask users to send credentials to the developer.

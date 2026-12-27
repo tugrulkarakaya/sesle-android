@@ -1,0 +1,13 @@
+<resources>
+    <string name="report_more">Diğer seçenekler</string>
+    <string name="report_content">İçeriği bildir</string>
+    <string name="report_explanation">Sesle ekibine bildirim gönder. Bildirim nedeni ve uygulama sürümü gönderilir. Metin yalnızca seçersen eklenir. Ses, API anahtarları ve gösterilen metin dışındaki taslaklar gönderilmez.</string>
+    <string name="report_reason_harmful">Zararlı veya rahatsız edici</string>
+    <string name="report_reason_sexual">Cinsel içerik</string>
+    <string name="report_reason_misleading">Yanıltıcı içerik</string>
+    <string name="report_reason_other">Diğer</string>
+    <string name="report_include_text">Gösterilen metni ekle</string>
+    <string name="report_send">Bildirim gönder</string>
+    <string name="report_sent">Bildirim gönderildi</string>
+    <string name="report_failed">Bildirim gönderilemedi. Tekrar deneyebilirsin.</string>
+</resources>

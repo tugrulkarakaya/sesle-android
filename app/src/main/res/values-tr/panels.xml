@@ -10,6 +10,7 @@
     <string name="appearance_summary">Boyut, küçültme ve opaklık</string>
     <string name="privacy_help">Yardım ve gizlilik</string>
     <string name="privacy">Gizlilik</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
     <string name="licenses">Açık kaynak lisansları</string>
     <string name="about_version">Sesle %1$s · MIT</string>
     <string name="direct_notice">Kaydı durdurduğunda ses doğrudan %1$s hizmetine gönderilir.</string>
@@ -61,5 +62,5 @@
     <string name="help_keyboard">Başka bir uygulamada klavyeyi aç. Baloncuk Sesle’de, parola ve sayı alanlarında görünmez.</string>
     <string name="help_restricted">Android hizmeti kısıtlarsa Uygulama bilgileri ekranındaki menüye bak. Kısıtlı ayarlara yalnızca uygulamanın kaynağına güveniyorsan izin ver.</string>
     <string name="privacy_local">Ses dosyası kaydedilmez. Notlar, geçmiş, yerel sayaçlar, sözlük ve kısayollar cihazında şifrelenir. Kopyalar, paylaşımlar ve dışa aktarılan dosyalar Sesle’den çıkar.</string>
-    <string name="privacy_remote">Kayıt yalnızca mikrofona dokunduğunda başlar. Sağlayıcılar gönderilen verileri kendi politikalarına göre saklayabilir. Sesle’de kullanım analizi, reklam veya geliştiriciye ait aracı sunucu yoktur. Kayıtlı anahtarlarını Ayarlar’dan kaldırabilirsin.</string>
+    <string name="privacy_remote">Kayıt yalnızca mikrofona dokunduğunda başlar. Sağlayıcılar gönderilen verileri kendi politikalarına göre saklayabilir. Sesle’de reklam veya geliştiriciye ait aracı sunucu yoktur. Kayıtlı anahtarlarını Ayarlar’dan kaldırabilirsin.</string>
 </resources>

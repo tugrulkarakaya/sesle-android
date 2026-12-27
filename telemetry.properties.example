@@ -1,0 +1,7 @@
+# Copy to telemetry.properties at the repository root. Both integrations are optional.
+# Only public ingestion values may be embedded in an app.
+POSTHOG_ENABLED=false
+POSTHOG_PROJECT_TOKEN=
+POSTHOG_REGION=eu
+SENTRY_ENABLED=false
+SENTRY_DSN=
