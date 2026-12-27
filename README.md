@@ -40,13 +40,37 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 
 ## Read before testing
 
-[Optional PostHog and Sentry modules](docs/telemetry.md) require no setup for a normal source build. Configured builds show a first-use notice and independent switches in **Settings → Usage and diagnostics**.
+Source builds send no telemetry unless you [configure PostHog or Sentry](#optional-posthog-and-sentry-setup).
 
 - [iPhone and iPad interaction design](docs/Experience.md) describes the reference workflows and platform differences.
 - [Keyboard and permissions](docs/Keyboard.md) covers globe switching, Full Access, privacy and test cases.
 - [Speech providers](docs/Providers.md) and [Scribe Live](docs/Live.md) cover OpenRouter, Groq, OpenAI, Gemini, Anthropic, Cloudflare Direct and Cloudflare Worker v2.
 - [Sync and recovery](docs/Sync.md) covers stale documents, migration and Android interoperability.
 - [Privacy](PRIVACY.md) describes what stays local, what can reach a provider and what the keyboard can access.
+
+## Optional PostHog and Sentry setup
+
+**Skip this section to build without telemetry.** You can enable either service independently. Each service sends data to your own project. Speech provider keys are configured separately in the app.
+
+1. Open **`Config/Local.xcconfig`**. If it does not exist, copy [Config/Local.xcconfig.example](Config/Local.xcconfig.example) and use your own team and bundle ID. Keep existing signing settings.
+2. In **PostHog Cloud → Project settings**, copy the public project token starting with `phc_`. Set the region to `eu` for EU Cloud or `us` for US Cloud.
+3. In **Sentry → Settings → Projects → your iOS project → Client Keys (DSN)**, copy the public client DSN. **Remove only the leading `https://` from the DSN.** Xcode treats `//` as a comment. Sesle adds HTTPS at runtime.
+
+Replace the placeholders below, including the angle brackets. For a service you do not use, set its enabled flag to `NO` and leave its credential blank.
+
+```xcconfig
+SESLE_POSTHOG_ENABLED = YES
+SESLE_POSTHOG_PROJECT_TOKEN = <your public project token>
+SESLE_POSTHOG_REGION = eu
+SESLE_SENTRY_ENABLED = YES
+SESLE_SENTRY_PUBLIC_DSN = <public-key>@<ingestion-host>/<project-id>
+```
+
+Build and run the **Sesle** scheme in Xcode. Only the host app sends diagnostics. On first launch, configured services are on by default. Use **Settings → Usage and diagnostics** to switch each service off or back on. Changing the build file requires a rebuild. Changing a switch takes effect without a rebuild.
+
+To verify, dictate a short test sentence. Look for `voice_result` in PostHog and `voice.result` in Sentry. If the settings section is missing, check the flags, region and credential formats. The app hides services with missing or unsupported settings.
+
+**Keep the local file out of Git.** It is already ignored. Never enter personal API keys, Sentry auth tokens or passwords here. Public ingestion values can be extracted from a distributed app. [Data fields, supported hosts and testing](docs/telemetry.md)
 
 ## Project map
 
