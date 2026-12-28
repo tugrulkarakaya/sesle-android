@@ -57,9 +57,11 @@ enum LibraryDictionary {
         }
 
         func matches(_ other: Self) -> Bool {
-            bucket == other.bucket && zip(text.utf16, other.text.utf16).allSatisfy {
-                $0 == $1 || $0 == 0x49 || $1 == 0x49
+            guard bucket == other.bucket else { return false }
+            for (left, right) in zip(text.utf16, other.text.utf16) {
+                if left != right && left != 0x49 && right != 0x49 { return false }
             }
+            return true
         }
 
         var pattern: String {
