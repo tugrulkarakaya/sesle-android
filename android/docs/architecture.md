@@ -1,11 +1,12 @@
-# Sesle 0.10.0 · Android architecture
+# Android architecture
 
-Sesle has two Gradle modules and an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
+The Android project has three Gradle modules and can use an optional Cloudflare Worker. The Android client owns recording, the active editor and personal data. The speech module runs on a plain JVM. It receives the chosen style without receiving the package name, cursor position, accessibility nodes or existing editor text.
 
 | Component | Responsibilities |
 |---|---|
 | [Android app](../app/src/main/java/app/sesle) | Navigation, recording, permissions, accessibility overlay, Android Keystore, local data and file sync |
 | [Speech module](../speech/src/main/kotlin/app/sesle/speech) | Provider catalog, authentication, file and Live transcription, editing checks, draft generation and validation, cancellation |
+| [Telemetry module](../telemetry) | Optional PostHog and Sentry reporting with a fixed set of measurement fields |
 | [Personal Worker](../../worker) | Optional single-owner gateway using Workers AI, with a separate key only for Scribe Live |
 
 ## Navigation and state

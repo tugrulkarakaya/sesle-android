@@ -1,6 +1,6 @@
 ## User impact
 
-What problem does this solve?
+What problem does this solve? Which platforms or services change?
 
 ## Verification
 

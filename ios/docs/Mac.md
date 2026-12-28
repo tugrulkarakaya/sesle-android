@@ -2,6 +2,8 @@
 
 ## First build
 
+Run `cd ios` from the repository root before using the commands in this guide.
+
 Use a current Xcode with an iOS 18 or newer SDK. The deployment target is 17.4. Install one iPhone simulator and one iPad simulator. The encrypted sync tests that import CryptoKit and CommonCrypto run on Apple platforms.
 
 ```sh

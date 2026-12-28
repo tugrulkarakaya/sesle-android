@@ -7,6 +7,8 @@ Use Sesle to reply to a message, take a note, or turn a few spoken instructions 
 
 Sesle is free and open source and will stay that way. The demo works offline with sample text. For live dictation, connect your own speech provider. Your provider’s quotas and charges apply.
 
+[All platforms](../README.md) · [Build from source](#build-and-test)
+
 ## Install Sesle
 
 1. Download and open the APK on a phone running Android 13 or later. [Download Sesle 0.10.0 (16)](https://github.com/tugrulkarakaya/sesle-android/releases/download/v0.10.0/Sesle-0.10.0-16.apk)

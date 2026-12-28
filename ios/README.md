@@ -1,22 +1,24 @@
 # Sesle for iPhone and iPad
 
-An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
+The Swift app for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
 **0.6.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
+[All platforms](../README.md) · [Contributing](../CONTRIBUTING.md) · [License](../LICENSE)
+
 ## Start on a Mac
 
 1. Install Xcode 16.2 or newer with an iOS simulator and Python 3. Open Xcode once to finish installing components.
-2. Open Terminal at the project root and run `./Tools/check.sh`. This includes a simulator build on macOS. [Mac and device checklist](docs/Mac.md).
+2. In Terminal, run `cd ios` from the repository root, then `./Tools/check.sh`. This includes a simulator build on macOS. [Mac and device checklist](docs/Mac.md).
 3. Open `Sesle.xcodeproj` and select the **Sesle** scheme. Choose a simulator, then Run. For hardware configure your team, unique bundle IDs, shared App Group and Keychain access group first.
 4. Tap **Connect a provider**. [Create a Groq key](https://console.groq.com/keys), paste it and tap **Verify and save**. Whisper Turbo handles audio and GPT-OSS 20B handles text. Choose **Advanced** for another provider. Provider usage fees may apply.
 5. Select **Dictate**, tap the microphone and allow recording. Stop and compare **Edited** and **Original**. Ordinary dictations use a seven-day local history by default. Disable it from Settings if you prefer.
 
 You can write a note, try a dictionary rule, or type with the keyboard without a provider account.
 
-## Provider changes in 0.4.0
+## Providers and writing models
 
 - **[Cloudflare Direct](docs/Providers.md#cloudflare-direct).** Choose Whisper Turbo and GPT-OSS with a Cloudflare Account ID and Workers AI API token. Personal Worker setups keep their saved credentials.
 - **One key to start.** New users can connect Groq without picking a model. Existing connections, custom IDs and OpenRouter preferences carry forward.

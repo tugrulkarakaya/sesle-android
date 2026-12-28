@@ -1,4 +1,4 @@
-# Sesle 0.10.0 · Android features and limits
+# Android features and limits
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 

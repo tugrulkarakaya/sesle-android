@@ -1,6 +1,6 @@
 # Third-party notices
 
-Sesle’s own source code is available under the [MIT license](LICENSE). The following components have separate licenses.
+Sesle’s own source code is available under the [MIT license](../LICENSE). The following components have separate licenses.
 
 ## Android runtime
 

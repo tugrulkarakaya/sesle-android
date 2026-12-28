@@ -28,8 +28,8 @@ Android 0.10.0 and iOS 0.4.0 can use your own Cloudflare Worker for speech, writ
 | Workers AI · Whisper Turbo | [`@cf/openai/whisper-large-v3-turbo`](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/) | Workers AI quota |
 | ElevenLabs · Scribe V3 | [`elevenlabs/scribe-v3`](https://developers.cloudflare.com/ai/models/elevenlabs/scribe-v3/) | Third-party model access and eligible Cloudflare billing |
 | ElevenLabs · Scribe V3 Live | `scribe_v3_live` | Optional `ELEVENLABS_KEY` for a direct WebSocket to ElevenLabs with real-time transcription access |
-| Writing, default | [`@cf/openai/gpt-oss-20b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) | Workers AI quota |
-| Writing, optional | [`@cf/openai/gpt-oss-120b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/) | Updated Worker v2 and Workers AI quota |
+| Writing, standard editor | [`@cf/openai/gpt-oss-20b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) | Workers AI quota |
+| Writing, larger editor | [`@cf/openai/gpt-oss-120b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/) | Updated Worker v2 and Workers AI quota |
 
 Whisper and both GPT-OSS models share the same daily Workers AI allowance. For example, use 20B for frequent edits and try 120B for Compose and Revise. See [model costs](models.md#price-comparison) and [Cloudflare pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). File-based Scribe sends audio to ElevenLabs through Cloudflare and has separate third-party charges. Only Live uses the ElevenLabs secret.
 
@@ -46,7 +46,7 @@ The original v2 Worker always used 20B, even when sent another writing model ID.
 ## Test and deploy
 
 1. Install Node.js 22 or later. For a new deployment, choose a unique name in `worker/wrangler.toml` to avoid replacing an existing service.
-2. Run these commands from the project root. The Node tests use local fixtures. If you have the standalone `workerd` binary, also run `workerd test test.capnp` from the Worker directory for an offline runtime check with a fake AI binding and WebSocket service.
+2. Run these commands from the repository root. The Node tests use local fixtures. If you have the standalone `workerd` binary, also run `workerd test test.capnp` from the Worker directory for an offline runtime check with a fake AI binding and WebSocket service.
 
 ```sh
 cd worker
@@ -80,7 +80,7 @@ npx wrangler@4 secret put SESLE_TOKEN
 
 File mode uploads the new recording when you stop. Live streams audio while recording. Cancellation cannot recall data already sent. Sesle warns after four minutes and stops automatically at five. The Worker accepts WAV files up to 9,600,044 bytes, enough for five minutes of 16 kHz, 16-bit mono audio. Model limits and Worker CPU limits can further restrict long uploads.
 
-When assigned to Cloudflare, Smart editing sends the transcript for cleanup, Compose sends transcribed instructions, and Revise includes the current one or two drafts with the new instructions. Compose and Revise use their own writing choices even when Smart editing is off. On iOS, meeting summaries and questions send the selected meeting transcript to the speech connection’s default writing model. Ordinary Android note dictation keeps existing note contents on the device. Dictionary and snippet expansion runs locally. See [privacy](../PRIVACY.md) and the [Android test guide](testing.md).
+When assigned to Cloudflare, Smart editing sends the transcript for cleanup, Compose sends transcribed instructions, and Revise includes the current one or two drafts with the new instructions. Compose and Revise use their own writing choices even when Smart editing is off. On iOS, meeting summaries and questions send the selected meeting transcript to the speech connection’s default writing model. Ordinary Android note dictation keeps existing note contents on the device. Dictionary and snippet expansion runs locally. See [privacy](../PRIVACY.md) and the [Android test guide](../android/docs/testing.md).
 
 ## Worker protocol v2
 

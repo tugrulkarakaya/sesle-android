@@ -6,6 +6,8 @@ A plain checkout has no reporting destination and needs no telemetry credentials
 
 The separate Swift package product is `SesleTelemetry`. Only the host app links it. The keyboard and Live Activity have no reporting client.
 
+Paths in this guide are relative to `ios/`.
+
 1. Copy [Local.xcconfig.example](../Config/Local.xcconfig.example) to `Config/Local.xcconfig` if that file does not exist. Keep your signing settings. The local file is ignored by Git.
 2. For PostHog, set `SESLE_POSTHOG_ENABLED = YES`, set `SESLE_POSTHOG_PROJECT_TOKEN` to the project's public token and choose `SESLE_POSTHOG_REGION = eu` or `us`.
 3. For Sentry, set `SESLE_SENTRY_ENABLED = YES`. In `SESLE_SENTRY_PUBLIC_DSN` enter the public DSN with the leading `https://` removed because double slashes start an xcconfig comment. The module always uses HTTPS.

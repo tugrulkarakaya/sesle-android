@@ -183,7 +183,7 @@ private fun Panels.privacy(): Unit = panel(getString(R.string.privacy), { help()
     info(R.string.journal_default)
     info(R.string.privacy_local)
     put(action(getString(R.string.privacy_policy), true) {
-        openBrowserLink("https://github.com/tugrulkarakaya/sesle-android/blob/main/PRIVACY.md")
+        openBrowserLink("https://github.com/tugrulkarakaya/sesle-android/blob/main/android/PRIVACY.md")
     }, top = 14)
     put(action(getString(R.string.personal_done)) { help() }, top = 16)
 }

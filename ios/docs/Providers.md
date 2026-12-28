@@ -56,7 +56,7 @@ Meeting summaries and questions use the speech connection’s default editor.
 
 ## Personal Cloudflare Worker
 
-1. [Deploy Worker v2](https://github.com/tugrulkarakaya/sesle-android/blob/main/docs/cloudflare.md) in your own Cloudflare account. Use the `AI` binding and a random `SESLE_TOKEN` of 32 to 512 printable ASCII characters without spaces. Verify Workers AI model availability and billing for your account. Only [Scribe Live](Live.md) additionally needs `ELEVENLABS_KEY`. The Worker does not use Groq.
+1. [Deploy Worker v2](../../docs/cloudflare.md) in your own Cloudflare account. Use the `AI` binding and a random `SESLE_TOKEN` of 32 to 512 printable ASCII characters without spaces. Verify Workers AI model availability and billing for your account. Only [Scribe Live](Live.md) additionally needs `ELEVENLABS_KEY`. The Worker does not use Groq.
 2. Enter the HTTPS origin, for example `https://example.workers.dev`, with the matching Worker token. Omit paths, ports and query strings. The operator receives this token and submitted audio and text. Never enter an upstream provider key as the Worker token.
 3. Verify the selected model again after updating. Existing Worker tokens stay in Keychain. The two previous Groq proxy selections migrate to Workers AI Whisper Turbo. A saved token alone cannot enable recording. Verification requires a version 2 response from `GET /models`, the selected speech model and the expected Workers AI editor. This cannot establish quota or model billing access. Test speech and writing separately.
 

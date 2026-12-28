@@ -1,0 +1,39 @@
+name: iOS and iPadOS
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '!ios/docs/**'
+      - '!ios/*.md'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '!ios/docs/**'
+      - '!ios/*.md'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Show selected Apple toolchain
+        run: xcodebuild -version
+      - name: Test Swift packages and build the app and extensions
+        working-directory: ios
+        run: ./Tools/check.sh

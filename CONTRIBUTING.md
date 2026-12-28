@@ -1,38 +1,60 @@
 # Contributing to Sesle
 
-For small fixes, open a pull request directly. For a larger change to the interface or a provider, it helps to describe a concrete use case first. Report security and privacy concerns through the [private reporting process](SECURITY.md).
+Small fixes are welcome as pull requests. For a larger change, describe a concrete use case and the affected platforms first. Use the [private reporting process](SECURITY.md) for security or privacy concerns.
 
-## Build the app
+## Start in the right directory
 
-Open the folder containing `settings.gradle` in Android Studio. For command-line builds, use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or specify your SDK location in a local `local.properties` file. The repository includes the Gradle Wrapper. The first build downloads its dependencies.
+Clone the entire repository once. Both apps are ordinary source directories. Each has its own build tools. The commands below start from the repository root and run in separate shells.
 
-```sh
-./gradlew :speech:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-```
+### Android
 
-On Windows, run `gradlew.bat`. If an extracted archive lost the executable bit on Linux or macOS, use `bash ./gradlew` with the same task names. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. To check the release bundle locally, run `./gradlew :app:bundleRelease`. Distribution requires release signing.
-
-The Worker tests run on Node.js 22 with simulated responses. They require no provider keys, real recordings or Cloudflare deployment.
+Open `android/` in Android Studio. For command-line builds use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or put your SDK location in `android/local.properties`. Keep the root license in the checkout because the app includes it in the legal notices.
 
 ```sh
-node --test worker/test.mjs
+cd android
+./gradlew :speech:test :telemetry:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-## Check your change
+Use `gradlew.bat` on Windows. The debug APK appears at `android/app/build/outputs/apk/debug/app-debug.apk`. Use `./gradlew :app:bundleRelease` from the same directory to check the release bundle. Distribution requires release signing. See [Android setup](android/README.md#build-and-test) and [device tests](android/docs/testing.md).
 
-- Review the [feature overview](docs/features.md) and [setup screen](docs/setup.png) for context. Keep code, tests and public documentation in English. Put localized Android text in the appropriate `res/values-*` directories.
-- For speech and editing changes, test English, Turkish and mixed-language dictation. Check that names, dates, amounts and negations retain their meaning.
-- For bubble and accessibility changes, follow the [device testing guide](docs/testing.md). Include results for password fields, moving the cursor, locking the screen and cancelling a recording. Identify which checks ran on a physical device and which used simulation.
-- Use synthetic credentials and responses for network tests. Explain any changes to permissions, data sent to providers or information stored on the device.
-- Inspect the staged changes and run the checks below. The Python scripts check translation coverage, verify the Gradle launcher files and flag some common secret patterns. Review the diff manually as well.
+### iOS and iPadOS
+
+For the app, open `ios/Sesle.xcodeproj` on a Mac. The full check script runs Swift package tests and validates the project, app and extension sources, translations and property lists. On macOS it also runs an unsigned simulator build. See the [Mac and device checklist](ios/docs/Mac.md) for signing, entitlements and UI tests.
+
+```sh
+cd ios
+./Tools/check.sh
+```
+
+For just the portable tests, run `swift test --package-path ios` from the repository root with Swift installed. Tests requiring Apple frameworks run on macOS.
+
+### Workers
+
+Use Node.js 22 or later. The tests simulate network responses. They require no deployment, provider credentials or recordings.
+
+```sh
+node --test worker/test.mjs worker/content-reports/test.mjs
+```
+
+## Before opening a pull request
+
+- Keep code, tests and documentation in English. Put translations in Android resources or iOS localization tables. For writing changes, test English, Turkish and mixed speech. Check names, dates, amounts and negation.
+- Use synthetic credentials and fixtures. Leave `android/telemetry.properties` and `ios/Config/Local.xcconfig` untracked. Optional diagnostics have separate [Android](android/docs/telemetry.md) and [iOS](ios/docs/telemetry.md) instructions.
+- Test the platforms you changed. For cross-platform changes include compatibility tests. Distinguish physical-device checks from simulator and fixture tests. Explain changes to permissions, network requests, retention and migration.
+- Review staged files for sensitive data. Run the following from the repository root after staging new files.
 
 ```sh
 git diff --cached --check
 git diff --cached
 python3 .github/check-source.py
 python3 .github/check-translations.py
+python3 .github/check-docs.py
 ```
 
-When updating Gradle, verify both the Wrapper JAR and the `-bin.zip` distribution against the [official checksums](https://gradle.org/release-checksums/). Review changes to the launchers. Update `distributionSha256Sum` and the checksums in the source check together.
+When updating Gradle, verify the Wrapper JAR and distribution against the [official checksums](https://gradle.org/release-checksums/). Review launcher changes. Update `distributionSha256Sum` and the checksums in the source check together.
 
-CI runs checks on pushes and pull requests. It does not publish packages. Contributions are covered by the project’s [MIT license](LICENSE). Review [third-party notices](THIRD_PARTY_NOTICES.md) when changing dependencies.
+## Releases
+
+CI checks repository safety and documentation on every change. Separate workflows build the affected platforms or run Worker tests. They do not publish packages or deploy services. Tag new releases independently, for example `android-vX.Y.Z` and `ios-vX.Y.Z`. Keep historical tags and assets intact. The [catalog](catalog/README.md) is planned work.
+
+Contributions are covered by the [MIT license](LICENSE). Review the [Android third-party notices](android/THIRD_PARTY_NOTICES.md) when updating dependencies.
