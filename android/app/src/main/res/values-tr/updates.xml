@@ -1,0 +1,14 @@
+<resources>
+    <string name="updates">Güncellemeler</string>
+    <string name="update_version">Uygulama sürümü</string>
+    <string name="update_catalog">Model kataloğu</string>
+    <string name="update_checked">Son kontrol</string>
+    <string name="update_check">Şimdi kontrol et</string>
+    <string name="update_busy">Kontrol ediliyor…</string>
+    <string name="update_available">Yeni sürümü görüntüle</string>
+    <string name="update_bundled">Dahili</string>
+    <string name="update_pending">Bekleniyor</string>
+    <string name="update_failed">Kontrol başarısız oldu. Önceki veriler korundu.</string>
+    <string name="updates_info">Sesle, yeni sürümleri ve imzalı model güncellemelerini her gün GitHub üzerinden kontrol eder. Yalnızca uyumlu katalog güncellemeleri otomatik uygulanır.</string>
+    <string name="update_prices">Katalog fiyatları</string>
+</resources>

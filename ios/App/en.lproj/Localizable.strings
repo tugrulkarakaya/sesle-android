@@ -341,3 +341,15 @@
 "Open notification settings" = "Open notification settings";
 "Scheduled on this device. Summaries may show time and word counts on your lock screen." = "Scheduled on this device. Summaries may show time and word counts on your lock screen.";
 "Could not schedule the notification. Try again." = "Could not schedule the notification. Try again.";
+"Updates" = "Updates";
+"App version" = "App version";
+"Model catalog" = "Model catalog";
+"Last checked" = "Last checked";
+"Check now" = "Check now";
+"Checking…" = "Checking…";
+"View new version" = "View new version";
+"Built in" = "Built in";
+"Pending" = "Pending";
+"Check failed. Previous data kept." = "Check failed. Previous data kept.";
+"Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically." = "Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically.";
+"Catalog prices" = "Catalog prices";

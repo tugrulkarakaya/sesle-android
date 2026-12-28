@@ -2,7 +2,7 @@
 
 The Swift app for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.6.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.7.0 (8) development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 

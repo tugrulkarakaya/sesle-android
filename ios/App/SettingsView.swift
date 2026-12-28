@@ -45,6 +45,7 @@ struct SettingsView: View {
                 } header: { Text(s.t("Your data")) }
                 footer: { Text(s.t("Up to 30 dictations for 7 days. Compose and note recordings stay out of history.")) }
                 DiagnosticOptions()
+                UpdatesSection()
                 Section(s.t("Dictation stats")) {
                     Toggle(s.t("Count words and time"), isOn: s.setting(\.statistics))
                     LabeledContent(s.t("Words"), value: s.data.words.formatted())
@@ -164,16 +165,27 @@ struct ConnectionView: View {
             Text(s.t("Auto lets OpenRouter choose. Price priority tries DeepInfra first. Speed priority tries Groq first. OpenRouter may use another provider. Prices and response times vary."))
         }
         Section {
+            let presets = WritingProvider.router.presets
+            let choice = presets.contains(options.editorID) ? options.editorID : ""
             Picker(s.t("Writing model"), selection: Binding(
-                get: { options.routerEditor ?? .standard }, set: { options.routerEditor = $0 }
-            )) {
-                ForEach(RouterEditor.allCases, id: \.self) { item in
-                    Text(item == .custom ? s.t("Custom model") : WritingProvider.name(item.rawValue)).tag(item)
+                get: { choice }, set: { id in
+                    if id.isEmpty {
+                        options.customRouterEditor = ""
+                        options.routerEditor = .custom
+                    } else if let preset = RouterEditor(rawValue: id) {
+                        options.routerEditor = preset
+                    } else {
+                        options.customRouterEditor = id
+                        options.routerEditor = .custom
+                    }
                 }
+            )) {
+                ForEach(presets, id: \.self) { id in Text(WritingProvider.name(id)).tag(id) }
+                Text(s.t("Custom model")).tag("")
             }.accessibilityIdentifier("provider.editor")
-            if options.routerEditor == .custom {
+            if choice.isEmpty {
                 TextField(s.t("Model ID (provider/model)"), text: Binding(
-                    get: { options.customRouterEditor ?? "" }, set: { options.customRouterEditor = $0 }
+                    get: { options.editorID }, set: { options.customRouterEditor = $0; options.routerEditor = .custom }
                 )).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .accessibilityIdentifier("provider.custom-editor")
             }

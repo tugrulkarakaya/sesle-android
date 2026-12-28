@@ -203,6 +203,9 @@ class MainActivity : Activity(), Listener {
 
     override fun onResume() {
         super.onResume()
+        DailyUpdates.run(this) {
+            if (!isFinishing && !isDestroyed && selected == Page.SETTINGS && !dialogs.showing) refreshPage()
+        }
         drawPage()
         take.draft?.let {
             take.draft = null

@@ -55,6 +55,6 @@ When updating Gradle, verify the Wrapper JAR and distribution against the [offic
 
 ## Releases
 
-CI checks repository safety and documentation on every change. Separate workflows build the affected platforms or run Worker tests. They do not publish packages or deploy services. Tag new releases independently, for example `android-vX.Y.Z` and `ios-vX.Y.Z`. Keep historical tags and assets intact. The [catalog](catalog/README.md) is planned work.
+CI checks repository safety and documentation on every change. Separate workflows build the affected platforms or run Worker tests. They do not publish packages or deploy services. Tag new releases independently, for example `android-vX.Y.Z` and `ios-vX.Y.Z`. Keep historical tags and assets intact. See the [catalog guide](catalog/README.md) for signed data updates and release checks.
 
 Contributions are covered by the [MIT license](LICENSE). Review the [Android third-party notices](android/THIRD_PARTY_NOTICES.md) when updating dependencies.

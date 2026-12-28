@@ -68,6 +68,9 @@ private struct EstimateView: View {
                     row(s.t(task.label), name, estimate.writing[task])
                 }
             } footer: {
+                if let catalog = ModelCatalog.active {
+                    Text(s.t("Catalog prices") + " · " + catalog.ratesDate)
+                }
                 Text(s.t("Illustrative rates from 26 Dec 2026. Excludes meetings, retries, taxes and account fees. Actual charges vary."))
             }
             Section(s.t("Daily assumptions")) {

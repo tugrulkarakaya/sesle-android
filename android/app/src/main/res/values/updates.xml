@@ -1,0 +1,14 @@
+<resources>
+    <string name="updates">Updates</string>
+    <string name="update_version">App version</string>
+    <string name="update_catalog">Model catalog</string>
+    <string name="update_checked">Last checked</string>
+    <string name="update_check">Check now</string>
+    <string name="update_busy">Checking…</string>
+    <string name="update_available">View new version</string>
+    <string name="update_bundled">Built in</string>
+    <string name="update_pending">Pending</string>
+    <string name="update_failed">Check failed. Previous data kept.</string>
+    <string name="updates_info">Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically.</string>
+    <string name="update_prices">Catalog prices</string>
+</resources>

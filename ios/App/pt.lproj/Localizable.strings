@@ -341,3 +341,15 @@
 "Open notification settings" = "Abrir configurações de notificações";
 "Scheduled on this device. Summaries may show time and word counts on your lock screen." = "Agendadas neste dispositivo. O tempo e o número de palavras podem aparecer na tela bloqueada.";
 "Could not schedule the notification. Try again." = "Não foi possível agendar a notificação. Tente novamente.";
+"Updates" = "Atualizações";
+"App version" = "Versão do app";
+"Model catalog" = "Catálogo de modelos";
+"Last checked" = "Última verificação";
+"Check now" = "Verificar agora";
+"Checking…" = "Verificando…";
+"View new version" = "Ver nova versão";
+"Built in" = "Integrado";
+"Pending" = "Pendente";
+"Check failed. Previous data kept." = "Falha na verificação. Os dados anteriores foram mantidos.";
+"Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically." = "Todos os dias, o Sesle verifica se há novas versões e atualizações assinadas de modelos no GitHub. Somente as atualizações compatíveis do catálogo são aplicadas automaticamente.";
+"Catalog prices" = "Preços do catálogo";

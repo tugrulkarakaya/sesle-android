@@ -30,7 +30,7 @@ internal const val ROUTER_SONNET = "anthropic/claude-sonnet-5.6"
 
 internal val Provider.writers: List<WritingRoute> get() = when (this) {
     Provider.GROQ -> listOf(Model.TURBO.editor, OSS_LARGE)
-    Provider.OPENROUTER -> listOf(Model.OR_TURBO.editor, OSS_LARGE, "openai/gpt-6-luna",
+    Provider.OPENROUTER -> UpdateCatalog.active?.writers?.keys?.toList() ?: listOf(Model.OR_TURBO.editor, OSS_LARGE, "openai/gpt-6-luna",
         ROUTER_HAIKU, ROUTER_SONNET)
     Provider.ANTHROPIC -> listOf(HAIKU, SONNET)
     Provider.OPENAI -> listOf(Model.OPENAI_FULL.editor)

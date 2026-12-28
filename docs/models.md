@@ -1,6 +1,8 @@
 # Choosing speech and writing models
 
-This guide covers Android. For iPhone and iPad, see [iOS providers and costs](../ios/docs/Providers.md). The apps currently ship their own model lists.
+Android 0.13.0 and iOS 0.7.0 can refresh OpenRouter writing choices and selected speech and writing rates from the [signed catalog](../catalog/README.md). Existing selections stay in place. Check **Settings → Updates** for the active revision.
+
+This guide covers Android. For iPhone and iPad, see [iOS providers and costs](../ios/docs/Providers.md). Each app includes offline defaults.
 
 In Sesle for Android, one connection can handle everything, or you can pick a different writing model for each task. Costs below are estimates for comparison. Providers bill your own accounts.
 

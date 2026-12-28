@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'android/**'
+      - 'catalog/v1/**'
       - '!android/docs/**'
       - '!android/*.md'
       - 'android/THIRD_PARTY_NOTICES.md'
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - 'android/**'
+      - 'catalog/v1/**'
       - '!android/docs/**'
       - '!android/*.md'
       - 'android/THIRD_PARTY_NOTICES.md'

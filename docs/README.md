@@ -18,6 +18,6 @@ Start with the [project overview](../README.md) or go straight to a task.
 - [Content reports](../worker/content-reports/README.md) describes a separate optional service for Android distributors.
 - [Android architecture](../android/docs/architecture.md) and [iOS live capture](../ios/docs/Live.md) cover platform internals.
 - [Contribution guide](../CONTRIBUTING.md) covers local checks, releases and issue reports.
-- [Model update plan](../catalog/README.md) describes future compatibility checks for both apps.
+- [Daily updates](../catalog/README.md) explains signed model updates and app release checks.
 
 [Privacy](../PRIVACY.md) · [Security](../SECURITY.md) · [Roadmap](../ROADMAP.md)

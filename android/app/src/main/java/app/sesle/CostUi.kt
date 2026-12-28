@@ -61,6 +61,9 @@ internal fun Context.estimateCard(plan: ModelPlan, editing: Boolean, preview: Bo
             cost.cloudflareDaily.roundToInt()), green, 14), top = 8)
         if (cost.unknown) put(prose(getString(R.string.cost_incomplete), rust, 14), top = 8)
         put(prose(getString(R.string.cost_limits, snapshotDate()), dim, 14), top = 8)
+        UpdateCatalog.active?.let { catalog ->
+            put(prose(getString(R.string.update_prices) + " · " + catalog.ratesDate, dim, 14), top = 6)
+        }
         put(action(getString(R.string.cost_source), true) { visitGuide("models") }, top = 10)
         visibility = android.view.View.GONE
     }

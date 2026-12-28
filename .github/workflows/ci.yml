@@ -24,6 +24,8 @@ jobs:
 
       - name: Check Gradle Wrapper and sensitive files
         run: python3 .github/check-source.py
+      - name: Validate signed catalog and reviewable source
+        run: python3 catalog/publish.py
       - name: Check Android translations
         run: python3 .github/check-translations.py
       - name: Check Apple project and translations

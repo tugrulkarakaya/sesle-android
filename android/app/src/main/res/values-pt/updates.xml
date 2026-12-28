@@ -1,0 +1,14 @@
+<resources>
+    <string name="updates">Atualizações</string>
+    <string name="update_version">Versão do app</string>
+    <string name="update_catalog">Catálogo de modelos</string>
+    <string name="update_checked">Última verificação</string>
+    <string name="update_check">Verificar agora</string>
+    <string name="update_busy">Verificando…</string>
+    <string name="update_available">Ver nova versão</string>
+    <string name="update_bundled">Integrado</string>
+    <string name="update_pending">Pendente</string>
+    <string name="update_failed">Falha na verificação. Os dados anteriores foram mantidos.</string>
+    <string name="updates_info">Todos os dias, o Sesle verifica se há novas versões e atualizações assinadas de modelos no GitHub. Somente as atualizações compatíveis do catálogo são aplicadas automaticamente.</string>
+    <string name="update_prices">Preços do catálogo</string>
+</resources>

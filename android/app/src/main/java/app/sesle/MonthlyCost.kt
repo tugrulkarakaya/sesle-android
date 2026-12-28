@@ -54,6 +54,7 @@ internal fun estimateCost(
     compose: WritingRoute,
     revise: WritingRoute
 ): MonthlyCost {
+    val catalog = UpdateCatalog.active
     var low = 0.0
     var high = 0.0
     var neurons = 0.0
@@ -65,7 +66,9 @@ internal fun estimateCost(
     }
 
     fun addTokens(route: WritingRoute, inputs: Int, outputs: Int) {
-        val rate = dollarsPerMillion[route]
+        val rate = if (route.provider == Provider.OPENROUTER && catalog != null) {
+            catalog.writers[route.id]?.let { TokenRate(it.first, it.second) }
+        } else dollarsPerMillion[route]
         val workerRate = neuronsPerMillion[if (route.provider == Provider.CLOUDFLARE)
             route.copy(provider = Provider.WORKER) else route]
         when {
@@ -79,7 +82,12 @@ internal fun estimateCost(
     }
 
     val hours = MINUTES / 60.0
-    when (model) {
+    val source = if (model.worker) "Cloudflare" else model.provider.title
+    val audioRate = catalog?.audio?.get("$source/${model.id}")
+    if (audioRate != null && model != Model.CF_DIRECT && model != Model.CF_TURBO &&
+        model.provider != Provider.GEMINI) {
+        addUsd(hours * audioRate.first, hours * audioRate.second)
+    } else when (model) {
         Model.TURBO -> addUsd(hours * 0.040)
         Model.FULL -> addUsd(hours * 0.111)
         Model.OR_TURBO -> addUsd(hours * 0.011988, hours * 0.040)

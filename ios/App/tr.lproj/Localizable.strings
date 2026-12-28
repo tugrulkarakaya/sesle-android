@@ -341,3 +341,15 @@
 "Open notification settings" = "Bildirim ayarlarını aç";
 "Scheduled on this device. Summaries may show time and word counts on your lock screen." = "Bu cihazda planlanır. Kilit ekranında süre ve kelime sayısı görünebilir.";
 "Could not schedule the notification. Try again." = "Bildirim planlanamadı. Tekrar dene.";
+"Updates" = "Güncellemeler";
+"App version" = "Uygulama sürümü";
+"Model catalog" = "Model kataloğu";
+"Last checked" = "Son kontrol";
+"Check now" = "Şimdi kontrol et";
+"Checking…" = "Kontrol ediliyor…";
+"View new version" = "Yeni sürümü görüntüle";
+"Built in" = "Dahili";
+"Pending" = "Bekleniyor";
+"Check failed. Previous data kept." = "Kontrol başarısız oldu. Önceki veriler korundu.";
+"Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically." = "Sesle, yeni sürümleri ve imzalı model güncellemelerini her gün GitHub üzerinden kontrol eder. Yalnızca uyumlu katalog güncellemeleri otomatik uygulanır.";
+"Catalog prices" = "Katalog fiyatları";

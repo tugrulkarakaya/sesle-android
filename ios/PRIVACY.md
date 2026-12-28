@@ -25,6 +25,10 @@ Sesle has no developer-operated account. You choose who handles audio and each w
 Removing a key in the app does not revoke it at the provider. Keychain items may survive uninstall. Before handing over a device, remove credentials, disconnect sync, delete saved content and revoke credentials at the provider if appropriate. Delete external exports separately.
 
 
+## Daily updates
+
+The app checks GitHub for stable releases and signed model catalog changes approximately once a day, including in the background when permitted. You can also check in Settings. GitHub receives normal connection metadata such as your IP address and a cache validator. These checks do not send recordings, text, keys, device identifiers or account data. The app stores public catalog data, release information and check times locally. App installation always requires your action.
+
 ## Optional local notifications
 
 Notifications start off. Your device schedules any setup reminder, weekly summary or Compose tip you enable in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.

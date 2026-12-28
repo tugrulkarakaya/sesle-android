@@ -1,0 +1,14 @@
+<resources>
+    <string name="updates">Updates</string>
+    <string name="update_version">App-Version</string>
+    <string name="update_catalog">Modellkatalog</string>
+    <string name="update_checked">Letzte Prüfung</string>
+    <string name="update_check">Jetzt prüfen</string>
+    <string name="update_busy">Prüfung läuft…</string>
+    <string name="update_available">Neue Version ansehen</string>
+    <string name="update_bundled">Integriert</string>
+    <string name="update_pending">Ausstehend</string>
+    <string name="update_failed">Prüfung fehlgeschlagen. Vorherige Daten bleiben erhalten.</string>
+    <string name="updates_info">Sesle sucht täglich auf GitHub nach neuen Versionen und signierten Modellupdates. Nur kompatible Katalogupdates werden automatisch übernommen.</string>
+    <string name="update_prices">Katalogpreise</string>
+</resources>

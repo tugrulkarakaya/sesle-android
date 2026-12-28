@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "builds": {"android": {"min": 21}, "ios": {"min": 8}},
+  "ratesDate": "2026-12-26",
+  "openRouterWriters": [
+    {"id": "openai/gpt-oss-20b", "capability": "chat-v1", "usdPerMillion": [0.03, 0.13]},
+    {"id": "openai/gpt-oss-120b", "capability": "chat-v1", "usdPerMillion": [0.09, 0.36]},
+    {"id": "openai/gpt-6-luna", "capability": "chat-v1", "usdPerMillion": [0.10, 0.50]},
+    {"id": "anthropic/claude-haiku-5.5", "capability": "chat-v1", "usdPerMillion": [0.10, 0.50]},
+    {"id": "anthropic/claude-sonnet-5.6", "capability": "chat-v1", "usdPerMillion": [2.00, 10.00]}
+  ],
+  "audioUSDPerHour": {
+    "Groq/whisper-large-v3-turbo": [0.04, 0.04],
+    "Groq/whisper-large-v3": [0.111, 0.111],
+    "OpenRouter/openai/whisper-large-v3-turbo": [0.011988, 0.04],
+    "OpenRouter/openai/whisper-large-v3": [0.027, 0.111],
+    "OpenAI/gpt-transcribe": [0.27, 0.27],
+    "Cloudflare/elevenlabs/scribe-v3": [0.19998, 0.19998],
+    "Cloudflare/scribe_v3_live": [0.22, 0.22]
+  }
+}

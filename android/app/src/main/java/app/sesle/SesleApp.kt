@@ -11,6 +11,7 @@ class SesleApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val app = applicationContext
+        DailyUpdates.start(app)
         SpeechExamples.load = { app.spokenExamples(Locale.forLanguageTag("tr")) }
         // First launch is English even if Android's system language is supported.
         val state = getSharedPreferences("local", MODE_PRIVATE)

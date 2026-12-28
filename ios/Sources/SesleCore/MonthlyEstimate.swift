@@ -1,6 +1,6 @@
 import Foundation
 
-/// USD for a reproducible 30-day example. Prices are local constants and never read account usage.
+/// USD for a reproducible 30-day example. Prices use local snapshots and never read account usage.
 public struct MonthlyEstimate: Sendable {
     public struct Cost: Equatable, Sendable {
         public let low: Double
@@ -33,13 +33,14 @@ public struct MonthlyEstimate: Sendable {
     }
 
     public init(_ settings: Preferences) {
-        let audio = Self.speechCost(settings)
+        let catalog = ModelCatalog.active
+        let audio = Self.speechCost(settings, catalog: catalog)
         let items = WritingTask.allCases.reduce(into: [WritingTask: Cost]()) { costs, task in
             if task == .smart && !settings.smart { costs[task] = Cost(0); return }
             let count = task == .smart ? 50 : 5
             let input = Double(30 * count * (task == .smart ? 500 : 1500)) / 1_000_000
             let output = Double(30 * count * (task == .smart ? 100 : 400)) / 1_000_000
-            costs[task] = Self.textCost(settings.route(task), input: input, output: output)
+            costs[task] = Self.textCost(settings.route(task), input: input, output: output, catalog: catalog)
         }
         let parts = Array(items.values) + [audio].compactMap { $0 }
         let neurons = parts.map(\.neurons).reduce(0, +)
@@ -53,13 +54,17 @@ public struct MonthlyEstimate: Sendable {
         writing = items
     }
 
-    private static func speechCost(_ settings: Preferences) -> Cost? {
+    private static func speechCost(_ settings: Preferences, catalog: ModelCatalog?) -> Cost? {
         let id = settings.speechID
         guard let model = SpeechModel.allCases.first(where: {
             $0.provider == settings.model.provider && $0.transcriptionID == id
         }) else { return nil }
         let minutes = 30.0 * 30
         let hours = minutes / 60
+        if let prices = catalog?.audio[model.provider + "/" + id],
+           ![SpeechModel.geminiLite, .geminiFlash, .cloudflare, .workersAI].contains(model) {
+            return Cost(prices[0] * hours, prices[1] * hours)
+        }
         switch model {
         case .turbo: return Cost(0.04 * hours)
         case .full: return Cost(0.111 * hours)
@@ -72,12 +77,16 @@ public struct MonthlyEstimate: Sendable {
         case .geminiLite, .geminiFlash:
             let input = (minutes * 1920 + 60 * 30 * 100) / 1_000_000
             let output = minutes * 200 / 1_000_000
-            return textCost(WritingRoute(.gemini, id), input: input, output: output)
+            return textCost(WritingRoute(.gemini, id), input: input, output: output, catalog: catalog)
         }
     }
 
-    private static func textCost(_ route: WritingRoute, input: Double, output: Double) -> Cost? {
+    private static func textCost(_ route: WritingRoute, input: Double, output: Double, catalog: ModelCatalog?) -> Cost? {
         func rate(_ prompt: Double, _ completion: Double) -> Double { input * prompt + output * completion }
+        if let catalog, route.provider == .router {
+            guard let prices = catalog.tokenRates[route.modelID] else { return nil }
+            return Cost(rate(prices[0], prices[1]))
+        }
         switch (route.provider, route.modelID) {
         case (.groq, RouterEditor.standard.rawValue): return Cost(rate(0.17, 0.36))
         case (.groq, RouterEditor.large.rawValue): return Cost(rate(0.33, 0.71))

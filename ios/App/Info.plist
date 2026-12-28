@@ -34,9 +34,14 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record speech you choose to send to your selected provider for transcription.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).updates</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>fetch</string>
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>

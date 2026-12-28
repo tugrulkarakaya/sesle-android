@@ -102,6 +102,9 @@ internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
         if (diagnostics.telemetry.available.isNotEmpty()) {
             item(R.drawable.shield, R.string.diagnostics, "") { dialogs.diagnosticsPanel() }
         }
+        item(R.drawable.sync, R.string.updates, context.updates.available?.let {
+            getString(R.string.update_available) + " · " + it.substringAfter("v")
+        }.orEmpty()) { dialogs.updatesPanel() }
         item(R.drawable.help, R.string.privacy_help, "") { dialogs.help() }
         item(R.drawable.book, R.string.licenses, "") { dialogs.licenses() }
     }

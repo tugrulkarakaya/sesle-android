@@ -4,12 +4,14 @@ on:
   push:
     paths:
       - 'ios/**'
+      - 'catalog/v1/**'
       - '!ios/docs/**'
       - '!ios/*.md'
       - '.github/workflows/ios.yml'
   pull_request:
     paths:
       - 'ios/**'
+      - 'catalog/v1/**'
       - '!ios/docs/**'
       - '!ios/*.md'
       - '.github/workflows/ios.yml'

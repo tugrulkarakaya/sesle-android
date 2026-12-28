@@ -12,6 +12,8 @@ Sesle is an open-source dictation app for Android, iPhone and iPad. Bring a prov
 
 The Android download and the development branch can differ. See the [Android guide](android/README.md) for versions and signing. The iOS project is available as source and still needs Apple SDK and device validation.
 
+In development builds, **Settings → Updates** checks for [stable releases and signed catalog updates](catalog/README.md) daily. Compatible catalog changes apply automatically. You decide when to install a new app version.
+
 ## From a recording to a message
 
 - **Dictate** when you know the words. Smart editing can correct spelling and punctuation. Turn it off to skip that writing request.
@@ -58,6 +60,6 @@ The Swift package tests can also run on Linux. For all checks and release conven
 | [ios/](ios/) | Swift app, keyboard extension, Live Activities, Swift packages, Xcode project and iOS guides |
 | [worker/](worker/) | Optional personal Worker and separate Android content reporting service |
 | [docs/](docs/) | Provider setup, cost references and [documentation index](docs/README.md) |
-| [catalog/](catalog/README.md) | Design and work plan for compatible model updates. Current builds use bundled models. |
+| [catalog/](catalog/README.md) | Signed model catalog, build compatibility and daily update checks. |
 
 [Roadmap](ROADMAP.md) · [Report a security issue privately](SECURITY.md) · [MIT license](LICENSE) · [Android third-party notices](android/THIRD_PARTY_NOTICES.md)

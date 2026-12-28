@@ -22,7 +22,7 @@ public enum WritingProvider: String, CaseIterable, Codable, Sendable {
     public var presets: [String] {
         switch self {
         case .groq: return [RouterEditor.standard.rawValue, RouterEditor.large.rawValue]
-        case .router: return RouterEditor.allCases.filter { $0 != .custom }.map(\.rawValue)
+        case .router: return ModelCatalog.active?.writers ?? RouterEditor.allCases.filter { $0 != .custom }.map(\.rawValue)
         case .anthropic: return [Self.haiku, Self.sonnet]
         case .openAI: return [SpeechModel.openAIFull.editorID]
         case .gemini: return [SpeechModel.geminiLite.editorID, SpeechModel.geminiFlash.editorID]

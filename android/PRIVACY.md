@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.12.1 (20) · `app.sesle`
+Android 0.13.0 (21) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
@@ -86,6 +86,10 @@ Sesle keeps the document reference, password and most recent shared snapshot enc
 From a History entry or a generated draft, you can report content to the Sesle team. Reporting sends the selected reason, source screen, app version, and a random report reference. The displayed text is attached only when you choose to include it. Sesle sends no recordings, provider credentials, prompts, or other drafts with a report. Reports help the Sesle team investigate harmful or inappropriate output and improve safeguards.
 
 Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The service uses the request IP address for rate limiting and does not store it in the report. The report is stored in a private Cloudflare KV namespace with European Union data residency, and expires after 30 days. Contact [sesle@kestrelpulse.com](mailto:sesle@kestrelpulse.com) about a report or to request deletion.
+
+## Daily updates
+
+The app checks GitHub for stable releases and signed model catalog changes approximately once a day, including in the background when permitted. You can also check in Settings. GitHub receives normal connection metadata such as your IP address and a cache validator. These checks do not send recordings, text, keys, device identifiers or account data. The app stores public catalog data, release information and check times locally. App installation always requires your action.
 
 ## Optional local notifications
 

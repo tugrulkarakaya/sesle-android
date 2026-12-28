@@ -21,11 +21,18 @@ import SesleCore
                     if state == .active {
                         studio.foreground()
                         LocalAlerts.shared.checkPermission()
+                        Task { await DailyUpdates.shared.check() }
+                    } else if state == .background {
+                        Task { await DailyUpdates.shared.schedule() }
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
                     studio.foreground()
                 }
+        }
+        .backgroundTask(.appRefresh(DailyUpdates.identifier)) {
+            await DailyUpdates.shared.check()
+            await DailyUpdates.shared.schedule()
         }
     }
 }
