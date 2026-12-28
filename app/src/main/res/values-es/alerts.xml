@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Notificaciones</string>
+    <string name="alert_setup">Recordármelo mañana</string>
+    <string name="alert_cancel">Cancelar recordatorio de configuración</string>
+    <string name="alert_setup_title">¿Todo listo para tu primer dictado?</string>
+    <string name="alert_setup_body">Añade tu clave de API para empezar. Groq ofrece un plan gratuito limitado.</string>
+    <string name="alert_week">Resumen semanal</string>
+    <string name="alert_week_body">Consulta tu tiempo y palabras los domingos por la tarde si has dictado. Requiere el contador activo.</string>
+    <string name="alert_week_title">Tu semana con Sesle</string>
+    <string name="alert_total">{time} de dictado · {words} palabras</string>
+    <string name="alert_change">Palabras frente a la semana pasada</string>
+    <string name="alert_tip">Consejo único sobre Redactar</string>
+    <string name="alert_tip_body">Tras 10 dictados, solo si no has probado Redactar.</string>
+    <string name="alert_tip_title">Convierte una idea en un mensaje</string>
+    <string name="alert_tip_text">Prueba Redactar. Describe lo que quieres decir y el tono.</string>
+    <string name="alert_offer">¿Quieres un resumen semanal de tu tiempo y palabras dictadas?</string>
+    <string name="alert_choose">Elegir notificaciones</string>
+    <string name="alert_skip">No, gracias</string>
+    <string name="alert_blocked">Las notificaciones están bloqueadas. Actívalas en los ajustes del sistema.</string>
+    <string name="alert_open">Abrir ajustes de notificaciones</string>
+    <string name="alert_local">Se programan en este dispositivo. El tiempo y las palabras pueden aparecer en la pantalla de bloqueo.</string>
+    <string name="alert_unavailable">No se pudo programar la notificación. Inténtalo de nuevo.</string>
+</resources>

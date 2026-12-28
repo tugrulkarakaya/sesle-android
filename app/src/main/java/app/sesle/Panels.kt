@@ -11,6 +11,7 @@ import app.sesle.speech.SpokenLanguage
 internal class Panels(val home: MainActivity, private val onClose: () -> Unit = {}) : ContextWrapper(home) {
     val prefs get() = home.prefs
     private var sheet: Dialog? = null
+    val showing get() = sheet?.isShowing == true
     private var title = ""
     private val positions = mutableMapOf<String, Int>()
     private fun Dialog.scroll() = window?.decorView?.findViewWithTag<ScrollView>("sesle-sheet-scroll")

@@ -152,7 +152,6 @@ class MainActivity : Activity(), Listener {
         root.put(dock)
         root.put(navHost)
         setContentView(root)
-        dialogs.diagnosticsNotice()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -163,6 +162,45 @@ class MainActivity : Activity(), Listener {
         super.onSaveInstanceState(outState)
     }
 
+    internal var onAlertSettingsReturn: (() -> Unit)? = null
+    internal var onAlertPermission: (() -> Unit)? = null
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == ALERT_PERMISSION) {
+            val reply = onAlertPermission
+            onAlertPermission = null
+            reply?.invoke()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    internal fun showingLibrary() = selected == Page.LIBRARY
+
+    private fun openAlert() {
+        val alert = Alert.entries.find { it.action == intent?.action } ?: return
+        intent.action = null
+        if (!idle || dialogs.showing) return
+        when (alert) {
+            Alert.SETUP -> if (!prefs.hasKey) {
+                selectPage(Page.DICTATE)
+                dialogs.setupProvider()
+            }
+            Alert.WEEK -> {
+                selectPage(Page.LIBRARY)
+                archive.openStats()
+            }
+            Alert.TIP -> if (prefs.hasKey) {
+                selectPage(Page.DICTATE)
+                selectMode(true)
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         drawPage()
@@ -171,6 +209,12 @@ class MainActivity : Activity(), Listener {
             archive.editor(it)
         }
         archive.refreshVoice()
+        onAlertSettingsReturn?.let { reply ->
+            onAlertSettingsReturn = null
+            reply()
+        }
+        LocalAlerts(this).refresh()
+        openAlert()
         scroll.postDelayed(recheck, 800)
     }
 
@@ -383,6 +427,7 @@ class MainActivity : Activity(), Listener {
                         }, top = 10)
                     }
                 }
+                if (!composing && idle) weeklyOffer(this)
                 if (compactIntro) put(privacy(), top = 8)
                 put(modelRow(), top = 12)
             }
@@ -452,13 +497,22 @@ class MainActivity : Activity(), Listener {
             letterSpacing = -.035f
             gravity = Gravity.CENTER
         }, top = if (compact) 0 else 10)
-        put(prose(getString(R.string.home_welcome_body), light, 15).apply {
+        val missingKey = !prefs.hasKey
+        val intro = if (missingKey) R.string.key_intro else R.string.home_welcome_body
+        put(prose(getString(intro), light, 15).apply {
             gravity = Gravity.CENTER
         }, top = 7)
-        put(primary(getString(R.string.home_demo), R.drawable.play) { dialogs.demo() }.apply {
+        val next = when {
+            !missingKey -> R.string.home_microphone
+            prefs.quickStart -> R.string.quick_start
+            else -> R.string.home_choose_provider
+        }
+        put(primary(getString(next), if (missingKey) R.drawable.key else R.drawable.mic) {
+            if (missingKey) dialogs.setupProvider() else microphone()
+        }.apply {
             background = wash(0xFFFFAC8F.toInt(), coral, 17)
         }, top = if (compact) 12 else 18)
-        put(label(getString(R.string.home_demo_hint), 13, light).apply {
+        if (prefs.quickStart) put(prose(getString(R.string.quick_subtitle), light, 14).apply {
             gravity = Gravity.CENTER
         }, top = 10)
     }
@@ -476,31 +530,24 @@ class MainActivity : Activity(), Listener {
         }, top = 20)
         put(column().apply {
             background = shape(white, 22, rule)
-            put(keyOption())
-            divider()
-            put(micOption())
+            if (prefs.hasKey) {
+                put(option(R.drawable.key, getString(R.string.home_api_keys),
+                    getString(R.string.home_manage_connections), done = true) { dialogs.connections() })
+                divider()
+            } else {
+                if (prefs.quickStart) {
+                    put(option(R.drawable.settings, getString(R.string.other_provider),
+                        getString(R.string.other_provider_hint)) {
+                        dialogs.providerPicker(true, dialogs::close)
+                    })
+                    divider()
+                }
+                put(micOption())
+                divider()
+            }
+            put(option(R.drawable.play, getString(R.string.home_demo),
+                getString(R.string.home_demo_hint)) { dialogs.demo() })
         }, top = 11)
-        if (prefs.quickStart) {
-            put(row().apply {
-                pad(12, 9)
-                minimumHeight = dp(48)
-                put(label(getString(R.string.models_advanced), 14, green, true))
-                put(label(getString(R.string.home_choose_provider), 14, dim).apply {
-                    gravity = Gravity.END
-                }, 0, weight = 1f, left = 8)
-                put(icon(R.drawable.right, green), 18, 18, left = 5)
-                press { dialogs.providerPicker(true, dialogs::close) }
-            }, top = 5)
-        }
-    }
-
-    private fun keyOption() = if (prefs.hasKey) {
-        option(R.drawable.key, getString(R.string.home_api_keys), getString(R.string.home_manage_connections),
-            done = true) { dialogs.connections() }
-    } else {
-        option(R.drawable.key, getString(if (prefs.quickStart) R.string.quick_start else R.string.home_choose_provider),
-            getString(if (prefs.quickStart) R.string.quick_subtitle else R.string.home_provider_list),
-            highlight = true) { dialogs.setupProvider() }
     }
 
     private fun micOption() = option(R.drawable.mic, getString(R.string.home_microphone),

@@ -86,13 +86,32 @@ class HomeTest {
         controller.pause().stop().destroy()
     }
 
+    @Test fun notificationChoicesAreOptInAndAccessibleFromSettings() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        home.selectPage(Page.SETTINGS)
+        home.window.decorView.tap("Notifications")
+        assertNotNull(panel.find("Weekly summary"))
+        assertNotNull(panel.find("One-time Compose tip"))
+        assertNotNull(panel.find("Remind me tomorrow"))
+        assertTrue(Alert.entries.none { LocalAlerts(home).enabled(it) })
+        captureSheet("notifications")
+        panel.tap("Done")
+        controller.pause().stop().destroy()
+    }
+
     @Test fun setupAndResult() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val home = controller.get()
         val view = home.window.decorView
         assertNotNull(view.find("Connect Groq"))
         assertNotNull(view.find("0 / 2"))
+        assertNotNull(view.find(home.getString(R.string.key_intro)))
+        assertNotNull(view.find(home.getString(R.string.quick_subtitle)))
         capture(view, "setup")
+        view.tap("Use another provider")
+        assertNotNull(panel.find("OpenRouter"))
+        panel.tap("Close")
         view.tap("Try a demo")
         panel.tap("Start demo")
         panel.tap("Stop demo")
@@ -113,7 +132,11 @@ class HomeTest {
         assertNull(panel.find("Change model"))
         assertNotNull(panel.find("Groq API key"))
         assertNotNull(panel.find("Get Groq key ↗"))
+        assertNotNull(panel.find(home.getString(R.string.quick_help)))
+        assertNotNull(panel.find(home.getString(R.string.key_return)))
         captureSheet("key")
+        panel.tap("Get Groq key ↗")
+        assertEquals("https://console.groq.com/keys", org.robolectric.Shadows.shadowOf(home).nextStartedActivity.dataString)
         panel.tap("Verify and save")
         assertNotNull(panel.find("Enter your Groq key or access token."))
         panel.tap("Close")

@@ -1,7 +1,7 @@
 <resources>
     <string name="quick_start">Connecter Groq</string>
-    <string name="quick_subtitle">Une clé pour dicter et rédiger</string>
-    <string name="quick_help">Groq est un service de reconnaissance vocale et d’IA distinct de Grok, le service de xAI. Connecte-toi à Groq, crée une clé API et colle-la ci-dessous.</string>
+    <string name="quick_subtitle">Groq propose un forfait gratuit limité. Tu peux aussi utiliser une clé existante.</string>
+    <string name="quick_help">Pas de clé Groq ? Ouvre le lien, connecte-toi et choisis « Create API Key ». Copie la clé et reviens dans Sesle.</string>
     <string name="quick_defaults">Whisper Turbo transcrit. GPT-OSS 20B corrige et rédige.</string>
     <string name="models_advanced">Avancé</string>
     <string name="advanced_hint">Utilise un autre service ou ton propre Worker Cloudflare</string>
@@ -55,4 +55,8 @@
     <string name="cf_guide">Whisper Turbo et GPT-OSS sans déployer de Worker</string>
     <string name="cf_help">Dans Workers AI, sélectionnez Use REST API. Copiez votre identifiant de compte et créez un jeton API Workers AI avec les droits de lecture et de modification pour ce compte. Aucun Worker à déployer.</string>
     <string name="cf_error">Vérifiez les 32 caractères de votre identifiant de compte et les droits de lecture et de modification du jeton Workers AI.</string>
+    <string name="key_intro">Sesle est open source. Pour transcrire ta voix, connecte un service avec ta propre clé API.</string>
+    <string name="other_provider">Utiliser un autre fournisseur</string>
+    <string name="other_provider_hint">OpenRouter, OpenAI, Gemini ou Cloudflare</string>
+    <string name="key_return">Colle ta clé Groq, nouvelle ou existante, puis vérifie-la et enregistre-la.</string>
 </resources>

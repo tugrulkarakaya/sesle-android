@@ -7,26 +7,12 @@ import app.sesle.telemetry.Telemetry
 
 internal class Diagnostics(context: Context) {
     private val state = context.getSharedPreferences("diagnostics", Context.MODE_PRIVATE)
-    val telemetry = Telemetry(BuildConfig.POSTHOG_TOKEN, BuildConfig.POSTHOG_REGION, BuildConfig.SENTRY_DSN) {
-        state.getBoolean("shown_$it", false) && selected(it)
-    }
-    val needsNotice get() = telemetry.available.any { !state.getBoolean("shown_$it", false) }
+    val telemetry = Telemetry(BuildConfig.POSTHOG_TOKEN, BuildConfig.POSTHOG_REGION, BuildConfig.SENTRY_DSN, ::selected)
     fun selected(destination: Destination) = state.getBoolean(destination.name, true)
     fun set(destination: Destination, enabled: Boolean) = state.edit().putBoolean(destination.name, enabled).apply()
-    fun shown() {
-        val change = state.edit()
-        telemetry.available.forEach { change.putBoolean("shown_$it", true) }
-        change.apply()
-    }
 }
 
 internal val Context.diagnostics get() = (applicationContext as SesleApp).diagnostics
-
-internal fun Panels.diagnosticsNotice() {
-    if (!diagnostics.needsNotice) return
-    diagnosticsPanel()
-    diagnostics.shown()
-}
 
 internal fun Panels.diagnosticsPanel() {
     panel(getString(R.string.diagnostics)) {

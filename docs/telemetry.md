@@ -11,13 +11,13 @@ The separate Gradle module is `:telemetry`. PostHog and Sentry have separate ada
 3. For Sentry, set `SENTRY_ENABLED=true` and paste the full HTTPS public DSN in `SENTRY_DSN`.
 4. Rebuild with `./gradlew :app:assembleDebug`. Release automation can override each file setting with the corresponding environment variable prefixed by `SESLE_`. A disabled service has an empty credential in BuildConfig.
 
-Use `./gradlew :telemetry:test` for network-free contract tests. Use `./gradlew :app:testDebugUnitTest --tests '*DiagnosticsTest'` to verify notice visibility and persistent switches with the current configuration. The general UI suite assumes the default keyless build.
+Use `./gradlew :telemetry:test` for network-free contract tests. Use `./gradlew :app:testDebugUnitTest --tests '*DiagnosticsTest'` to verify the absence of a startup dialog and the persistence of each switch with the current configuration.
 
 Use only PostHog Cloud public project tokens (`phc_`) and Sentry SaaS public DSNs for numeric projects on `o<number>.ingest[.<region>].sentry.io`. Never put a personal API key, auth token, DSN secret or speech credential in these fields. Public ingestion values can be extracted from a binary and misused to submit unwanted events. Configure quotas, retention and project-side IP removal where available.
 
 ## Inspect the data
 
-The app shows a short notice when a configured destination first appears. Each available switch defaults to on. Turn off either service under **Settings → Usage and diagnostics**. Choices persist locally. The app suppresses sends before the notice has appeared. Opting out stops future reporting and cannot retract requests already sent.
+Configured services are enabled by default without an opening dialog. Turn off either service under **Settings → Usage and diagnostics**. Choices persist locally. Opting out stops future reporting and cannot retract requests already sent.
 
 - [PostHog Capture](https://posthog.com/docs/api/capture) receives `voice_result`. Chart median and p95 of `stop_to_result_ms` by `provider`, `speech_model` and `mode`. Use the `outcome`, `issue`, `writer` and `platform` fields to narrow results. A fresh random event ID serves as distinct ID. Person profiles and GeoIP enrichment are disabled. Unique user and retention metrics would be misleading.
 - [Sentry envelopes](https://develop.sentry.dev/sdk/data-model/envelopes/) carry a `voice.result` transaction with a `voice.speech` span and, when measured, a `voice.writing` span. A failed attempt or fallback also emits a fixed error message and bounded tags. There is no automatic crash handler, exception stack, session replay or screenshot capture.

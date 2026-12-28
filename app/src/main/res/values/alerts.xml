@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Notifications</string>
+    <string name="alert_setup">Remind me tomorrow</string>
+    <string name="alert_cancel">Cancel setup reminder</string>
+    <string name="alert_setup_title">Ready for your first dictation?</string>
+    <string name="alert_setup_body">Add your API key to start. Groq offers a limited free plan.</string>
+    <string name="alert_week">Weekly summary</string>
+    <string name="alert_week_body">See your time and word count on Sunday evenings when you dictate. Requires counting to be on.</string>
+    <string name="alert_week_title">Your week with Sesle</string>
+    <string name="alert_total">{time} of dictation · {words} words</string>
+    <string name="alert_change">Words vs. last week</string>
+    <string name="alert_tip">One-time Compose tip</string>
+    <string name="alert_tip_body">After 10 dictations, only if you haven’t tried Compose.</string>
+    <string name="alert_tip_title">Turn an idea into a message</string>
+    <string name="alert_tip_text">Try Compose. Describe what you want to say and the tone you want.</string>
+    <string name="alert_offer">Want a weekly summary of your dictation time and words?</string>
+    <string name="alert_choose">Choose notifications</string>
+    <string name="alert_skip">No thanks</string>
+    <string name="alert_blocked">Notifications are blocked. Allow them in system settings.</string>
+    <string name="alert_open">Open notification settings</string>
+    <string name="alert_local">Scheduled on this device. Summaries may show time and word counts on your lock screen.</string>
+    <string name="alert_unavailable">Could not schedule the notification. Try again.</string>
+</resources>

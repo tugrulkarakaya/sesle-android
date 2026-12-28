@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.11.0 (17) development build · MIT</p>
+<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.12.0 (19) development build · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
 Use Sesle to reply to a message, take a note, or turn a few spoken instructions into an email draft. You can start in Sesle and turn on the floating microphone when you want to dictate in other apps.
@@ -25,7 +25,7 @@ Android checks that the signing certificate matches your installed app. The GitH
 
 ## Your first dictation
 
-1. Open **Dictate → Connect Groq**. Paste your API key and tap **Verify and save**. This sets up speech recognition and writing with one key. You can choose **Advanced** to connect a different provider. [Create a Groq API key](https://console.groq.com/keys)
+1. Open **Dictate → Connect Groq**. If you need a key, tap **Get Groq key**, sign in, choose **Create API Key** and copy it. Return to Sesle, paste the key and tap **Verify and save**. Groq offers a limited free plan. You can also select **Use another provider** on the setup screen. [Create a Groq API key](https://console.groq.com/keys)
 2. Tap **Microphone** and allow recording. Tap the mic, wait for **Listening**, and say a sentence such as “I’ll be there in ten minutes.” Tap the square to stop.
 3. Read the result. If Smart editing changed the text, switch between **Edited** and **Original** to check what changed. Tap **Copy** to paste it elsewhere or **Save as note** to keep it in Sesle.
 
@@ -66,6 +66,12 @@ Open **Library → Notes → New note** or edit an existing note. Put the cursor
 - **Choose a language and style.** **App language** controls the interface. **Spoken language** helps recognition. Use **Auto** if you switch between languages, and choose a writing style under **Smart editing** for personal messages, work, or email.
 - **Move your notes to another phone.** Use **Settings → File sync** to share saved notes, dictionary entries and snippets in an encrypted file you choose. [Set up sync between devices](docs/features.md#sync-between-two-android-devices)
 - **Report an output.** Open **More options → Report content** in a History entry or a Compose or Revise draft. Choose a reason and decide whether to attach the displayed text. [What a report sends](https://sesle-content-reports.tugrul-karakaya.workers.dev/privacy)
+
+## Optional notifications
+
+In **Settings → Notifications**, choose a weekly summary, a one-time Compose tip, or both. Both start off. The first counted dictation unlocks a dismissible invitation. The permission prompt appears only after you select a notification. If you still need a key, **Remind me tomorrow** on the provider screen schedules one reminder for about 24 hours later. Connecting cancels the reminder.
+
+Weekly summaries cover the seven days ending Sunday at 19:00 local time. Empty weeks are skipped. A comparison appears only when the preceding week has a positive word count. After ten counted dictations, the Compose tip is scheduled for the following day if you have not used Compose since this version was installed. Completing a Compose request cancels the tip. Pausing statistics stops summaries and tips. Resetting counts clears the weekly totals and progress toward ten. Delivery timing depends on system settings and power management.
 
 ## Screenshots
 

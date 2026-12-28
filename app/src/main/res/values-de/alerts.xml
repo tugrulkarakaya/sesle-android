@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Benachrichtigungen</string>
+    <string name="alert_setup">Morgen erinnern</string>
+    <string name="alert_cancel">Einrichtungserinnerung abbrechen</string>
+    <string name="alert_setup_title">Bereit für dein erstes Diktat?</string>
+    <string name="alert_setup_body">Füge deinen API-Schlüssel hinzu. Groq bietet einen begrenzten Gratis-Tarif an.</string>
+    <string name="alert_week">Wochenrückblick</string>
+    <string name="alert_week_body">Sonntagabend siehst du Zeit und Wörter für Wochen mit Diktaten. Die Zählung muss aktiv sein.</string>
+    <string name="alert_week_title">Deine Woche mit Sesle</string>
+    <string name="alert_total">{time} diktiert · {words} Wörter</string>
+    <string name="alert_change">Wörter im Vorwochenvergleich</string>
+    <string name="alert_tip">Einmaliger Tipp zu „Entwerfen“</string>
+    <string name="alert_tip_body">Nach 10 Diktaten, falls du „Entwerfen“ noch nicht ausprobiert hast.</string>
+    <string name="alert_tip_title">Verwandle eine Idee in eine Nachricht</string>
+    <string name="alert_tip_text">Probiere „Entwerfen“ aus. Sage, was du ausdrücken möchtest und in welchem Ton.</string>
+    <string name="alert_offer">Möchtest du jede Woche deine Diktierzeit und Wortzahl sehen?</string>
+    <string name="alert_choose">Benachrichtigungen auswählen</string>
+    <string name="alert_skip">Nein, danke</string>
+    <string name="alert_blocked">Benachrichtigungen sind blockiert. Erlaube sie in den Systemeinstellungen.</string>
+    <string name="alert_open">Benachrichtigungseinstellungen öffnen</string>
+    <string name="alert_local">Auf diesem Gerät geplant. Dauer und Wortzahl können auf dem Sperrbildschirm erscheinen.</string>
+    <string name="alert_unavailable">Benachrichtigung konnte nicht geplant werden. Versuche es erneut.</string>
+</resources>

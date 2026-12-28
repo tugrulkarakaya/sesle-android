@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Notificações</string>
+    <string name="alert_setup">Lembrar amanhã</string>
+    <string name="alert_cancel">Cancelar lembrete de configuração</string>
+    <string name="alert_setup_title">Tudo pronto para seu primeiro ditado?</string>
+    <string name="alert_setup_body">Adicione sua chave de API para começar. O Groq oferece um plano gratuito limitado.</string>
+    <string name="alert_week">Resumo semanal</string>
+    <string name="alert_week_body">Veja o tempo e as palavras aos domingos à noite nas semanas com ditados. Ative a contagem para receber.</string>
+    <string name="alert_week_title">Sua semana com o Sesle</string>
+    <string name="alert_total">{time} de ditado · {words} palavras</string>
+    <string name="alert_change">Palavras em relação à semana passada</string>
+    <string name="alert_tip">Dica única sobre redigir</string>
+    <string name="alert_tip_body">Após 10 ditados, apenas se você ainda não experimentou redigir.</string>
+    <string name="alert_tip_title">Transforme uma ideia em mensagem</string>
+    <string name="alert_tip_text">Experimente redigir. Descreva a mensagem e o tom desejado.</string>
+    <string name="alert_offer">Quer um resumo semanal do tempo e das palavras ditadas?</string>
+    <string name="alert_choose">Escolher notificações</string>
+    <string name="alert_skip">Não, obrigado</string>
+    <string name="alert_blocked">Notificações bloqueadas. Permita nas configurações do sistema.</string>
+    <string name="alert_open">Abrir configurações de notificações</string>
+    <string name="alert_local">Agendadas neste dispositivo. O tempo e o número de palavras podem aparecer na tela bloqueada.</string>
+    <string name="alert_unavailable">Não foi possível agendar a notificação. Tente novamente.</string>
+</resources>

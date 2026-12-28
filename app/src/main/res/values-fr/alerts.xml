@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Notifications</string>
+    <string name="alert_setup">Me le rappeler demain</string>
+    <string name="alert_cancel">Annuler le rappel de configuration</string>
+    <string name="alert_setup_title">Prêt pour votre première dictée ?</string>
+    <string name="alert_setup_body">Ajoutez votre clé API pour commencer. Groq propose une offre gratuite limitée.</string>
+    <string name="alert_week">Résumé hebdomadaire</string>
+    <string name="alert_week_body">Le dimanche soir, retrouvez la durée et le nombre de mots des semaines où vous avez dicté. Le compteur doit être actif.</string>
+    <string name="alert_week_title">Votre semaine avec Sesle</string>
+    <string name="alert_total">{time} de dictée · {words} mots</string>
+    <string name="alert_change">Mots par rapport à la semaine dernière</string>
+    <string name="alert_tip">Conseil unique sur la rédaction</string>
+    <string name="alert_tip_body">Après 10 dictées, si vous n’avez pas essayé de rédiger.</string>
+    <string name="alert_tip_title">Transformez une idée en message</string>
+    <string name="alert_tip_text">Essayez la rédaction. Décrivez votre message et le ton souhaité.</string>
+    <string name="alert_offer">Recevoir un résumé hebdomadaire du temps et des mots dictés ?</string>
+    <string name="alert_choose">Choisir les notifications</string>
+    <string name="alert_skip">Non merci</string>
+    <string name="alert_blocked">Les notifications sont bloquées. Autorisez-les dans les réglages système.</string>
+    <string name="alert_open">Ouvrir les réglages des notifications</string>
+    <string name="alert_local">Programmées sur cet appareil. La durée et le nombre de mots peuvent apparaître sur l’écran verrouillé.</string>
+    <string name="alert_unavailable">Impossible de programmer la notification. Réessayez.</string>
+</resources>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="alerts">Bildirimler</string>
+    <string name="alert_setup">Yarın hatırlat</string>
+    <string name="alert_cancel">Kurulum hatırlatmasını iptal et</string>
+    <string name="alert_setup_title">İlk diktene hazır mısın?</string>
+    <string name="alert_setup_body">Başlamak için API anahtarını ekle. Groq’un sınırlı ücretsiz kotasını kullanabilirsin.</string>
+    <string name="alert_week">Haftalık özet</string>
+    <string name="alert_week_body">Dikte yaptığın haftalarda pazar akşamı süre ve kelime sayını gör. İstatistik sayacı açık olmalı.</string>
+    <string name="alert_week_title">Sesle ile bu haftan</string>
+    <string name="alert_total">{time} dikte · {words} kelime</string>
+    <string name="alert_change">Geçen haftaya göre kelime sayısı</string>
+    <string name="alert_tip">Tek seferlik Anlat → Yaz ipucu</string>
+    <string name="alert_tip_body">10 dikteden sonra, yalnızca Anlat → Yaz’ı henüz denemediysen.</string>
+    <string name="alert_tip_title">Fikrini mesaja dönüştür</string>
+    <string name="alert_tip_text">Anlat → Yaz’ı dene. Ne söylemek istediğini ve nasıl bir ton kullanacağını anlat.</string>
+    <string name="alert_offer">Haftalık dikte süreni ve kelime sayını görmek ister misin?</string>
+    <string name="alert_choose">Bildirimleri seç</string>
+    <string name="alert_skip">Hayır, teşekkürler</string>
+    <string name="alert_blocked">Bildirimler engellendi. Sistem ayarlarından izin verebilirsin.</string>
+    <string name="alert_open">Bildirim ayarlarını aç</string>
+    <string name="alert_local">Bu cihazda planlanır. Kilit ekranında süre ve kelime sayısı görünebilir.</string>
+    <string name="alert_unavailable">Bildirim planlanamadı. Tekrar dene.</string>
+</resources>

@@ -155,6 +155,7 @@ class Dictation(
                         update(Phase.IDLE)
                         if (prefs.hasKey && route == prefs.writingRoute) {
                             report(Outcome.SUCCESS)
+                            LocalAlerts(context).composed()
                             listener.composed(drafts)
                         } else {
                             report(Outcome.FAILURE)
@@ -177,7 +178,9 @@ class Dictation(
                     listener.elapsed(model, SystemClock.elapsedRealtime() - session.stoppedAt)
                     current = null
                     update(Phase.IDLE)
-                    Journal(context).onResult(result.text, session.duration, saveTranscript)
+                    Journal(context).onResult(result.text, session.duration, saveTranscript) { state ->
+                        LocalAlerts(context).update(state)
+                    }
                     listener.finished(result)
                 }
             } catch (_: CancellationException) {

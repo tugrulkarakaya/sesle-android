@@ -314,6 +314,12 @@ internal class JournalScreens(
         }
     }
 
+    fun openStats() {
+        submit({ it }) { result ->
+            if (!home.isFinishing && !home.isDestroyed && home.showingLibrary()) result.onSuccess { stats(it) }
+        }
+    }
+
     private fun stats(state: JournalState, changed: Boolean = false) {
         fun leave() = if (changed) returnAfterChange() else panels.close()
         panels.panel(s(R.string.journal_stats), ::leave, closeOverride = ::leave) { d ->
@@ -330,12 +336,18 @@ internal class JournalScreens(
             }, top = 12)
             put(prose(s(R.string.journal_stats_help), dim, 14), top = 14)
             put(action(s(if (state.countEnabled) R.string.journal_pause else R.string.journal_resume)) {
-                change(d, { it.copy(countEnabled = !state.countEnabled) }) { stats(it, true) }
+                change(d, { it.copy(countEnabled = !state.countEnabled) }) {
+                    LocalAlerts(home).update(it)
+                    stats(it, true)
+                }
             }, top = 14)
             put(action(s(R.string.journal_reset), true) {
                 confirm(R.string.journal_reset, R.string.journal_reset_warning, R.string.journal_reset,
                     { stats(state, changed) }) { dialog ->
-                    change(dialog, { it.copy(words = 0, seconds = 0) }) { stats(it, true) }
+                    change(dialog, { it.copy(words = 0, seconds = 0, weeks = emptyList(), dictations = 0) }) {
+                        LocalAlerts(home).update(it)
+                        stats(it, true)
+                    }
                 }
             }.apply { setTextColor(rust) }, top = 10)
         }

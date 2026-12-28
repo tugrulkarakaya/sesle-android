@@ -1,7 +1,7 @@
 <resources>
     <string name="quick_start">Conectar o Groq</string>
-    <string name="quick_subtitle">Uma chave para ditar e escrever</string>
-    <string name="quick_help">O Groq é um serviço de voz e IA diferente do Grok, da xAI. Entre no Groq, crie uma chave de API e cole abaixo.</string>
+    <string name="quick_subtitle">O Groq oferece um plano gratuito com limites. Você também pode usar uma chave existente.</string>
+    <string name="quick_help">Ainda não tem uma chave do Groq? Abra o link, entre na sua conta e escolha “Create API Key”. Copie a chave e volte ao Sesle.</string>
     <string name="quick_defaults">O Whisper Turbo transcreve. O GPT-OSS 20B corrige e escreve.</string>
     <string name="models_advanced">Avançado</string>
     <string name="advanced_hint">Use outro serviço ou seu próprio Worker da Cloudflare</string>
@@ -55,4 +55,8 @@
     <string name="cf_guide">Whisper Turbo e GPT-OSS sem instalar um Worker</string>
     <string name="cf_help">No Workers AI, selecione Use REST API. Copie o ID da conta e crie um token da API do Workers AI com permissões de leitura e edição para essa conta. Não é preciso instalar um Worker.</string>
     <string name="cf_error">Confira o ID da conta de 32 caracteres e as permissões de leitura e edição do token do Workers AI.</string>
+    <string name="key_intro">O Sesle tem código aberto. Para converter sua fala em texto, conecte um serviço com sua própria chave de API.</string>
+    <string name="other_provider">Usar outro provedor</string>
+    <string name="other_provider_hint">OpenRouter, OpenAI, Gemini ou Cloudflare</string>
+    <string name="key_return">Cole sua chave do Groq, nova ou existente, depois verifique e salve.</string>
 </resources>

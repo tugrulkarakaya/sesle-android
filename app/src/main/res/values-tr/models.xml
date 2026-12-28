@@ -1,7 +1,7 @@
 <resources>
     <string name="quick_start">Groq’a bağlan</string>
-    <string name="quick_subtitle">Dikte ve yazım için tek anahtar</string>
-    <string name="quick_help">Groq bir ses ve yapay zekâ hizmetidir. xAI’ın Grok hizmetinden farklıdır. Oturum aç, bir API anahtarı oluştur ve aşağıya yapıştır.</string>
+    <string name="quick_subtitle">Groq’un sınırlı ücretsiz kotası var. Mevcut anahtarını da kullanabilirsin.</string>
+    <string name="quick_help">Groq anahtarın yok mu? Aşağıdaki bağlantıdan giriş yap ve “Create API Key”i seç. Anahtarı kopyalayıp Sesle’ye dön.</string>
     <string name="quick_defaults">Whisper Turbo söylediklerini yazıya döker. GPT-OSS 20B metni düzenler ve taslak yazar.</string>
     <string name="models_advanced">Gelişmiş</string>
     <string name="advanced_hint">Başka bir hizmet veya kendi Cloudflare Worker’ını kullan</string>
@@ -55,4 +55,8 @@
     <string name="cf_guide">Worker kurmadan Whisper Turbo ve GPT-OSS kullan</string>
     <string name="cf_help">Workers AI panelinde Use REST API seçeneğini aç. Account ID değerini kopyala ve bu hesap için Read ve Edit izinli bir Workers AI API tokenı oluştur. Worker kurman gerekmez.</string>
     <string name="cf_error">32 karakterli hesap kimliğini ve Workers AI tokenının Read ve Edit izinlerini kontrol et.</string>
+    <string name="key_intro">Sesle açık kaynaklıdır. Konuşmanı yazıya çevirmek için bir ses hizmetine kendi API anahtarınla bağlan.</string>
+    <string name="other_provider">Başka bir sağlayıcı kullan</string>
+    <string name="other_provider_hint">OpenRouter, OpenAI, Gemini veya Cloudflare</string>
+    <string name="key_return">Yeni veya mevcut Groq anahtarını aşağıya yapıştır, ardından doğrula ve kaydet.</string>
 </resources>

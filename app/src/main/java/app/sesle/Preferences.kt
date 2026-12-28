@@ -148,6 +148,7 @@ class Preferences(context: Context) {
         if (router != null) edit.putString("routerRoute", router.route.name).putString("routerEditor", router.editor)
         if (activate) edit.putString("model", choice.name)
         store(provider, key, host, edit)
+        if (hasKey) LocalAlerts(app).connected()
     }
 
     /** Saving a writing-only connection must not select a new microphone destination. */

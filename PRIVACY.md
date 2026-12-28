@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.11.0 (17) · `app.sesle`
+Android 0.12.0 (19) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
@@ -87,9 +87,15 @@ From a History entry or a generated draft, you can report content to the Sesle t
 
 Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The service uses the request IP address for rate limiting and does not store it in the report. The report is stored in a private Cloudflare KV namespace with European Union data residency, and expires after 30 days. Contact [sesle@kestrelpulse.com](mailto:sesle@kestrelpulse.com) about a report or to request deletion.
 
+## Optional local notifications
+
+Notifications start off. Your device schedules any setup reminder, weekly summary or Compose tip you enable in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
+
+With statistics enabled, the encrypted local counters include recent weekly totals and progress up to ten dictations. Reset counts to erase these totals and progress. Local preferences remember notification choices, scheduled times, whether you dismissed the invitation and whether the Compose tip is still relevant. These settings and counts are excluded from file sync.
+
 ## Optional usage and diagnostics
 
-Source builds without configured reporting services send no telemetry. A configured build shows a first-use notice. Services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
+Source builds without configured reporting services send no telemetry. Configured services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
 
 The reports contain no audio, transcripts, drafts, notes, provider credentials, screenshots or persistent user identifier. Disabling reporting stops future events. It cannot recall data already sent. See the [configuration and data fields](docs/telemetry.md), [PostHog privacy policy](https://posthog.com/privacy) and [Sentry privacy policy](https://sentry.io/privacy/).
 

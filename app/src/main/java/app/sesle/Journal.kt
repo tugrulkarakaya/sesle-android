@@ -33,7 +33,9 @@ internal data class JournalState(
     val historyEnabled: Boolean = true,
     val countEnabled: Boolean = true,
     val words: Long = 0,
-    val seconds: Long = 0
+    val seconds: Long = 0,
+    val weeks: List<Week> = emptyList(),
+    val dictations: Int = 0
 ) {
     val wpm get() = if (seconds == 0L) 0L else (words * 60.0 / seconds).roundToLong()
 
@@ -58,10 +60,14 @@ internal data class JournalState(
         if (text.isBlank()) return this
         val recent = if (saveTranscript && historyEnabled && text.length <= MAX_NOTE_LENGTH)
             listOf(JournalItem(text, now)) + history else history
+        val added = if (countEnabled) word.findAll(text).count().toLong() else 0
+        val elapsed = duration.coerceAtLeast(1).toLong()
         return copy(
             history = recent,
-            words = if (countEnabled) words + word.findAll(text).count() else words,
-            seconds = if (countEnabled) seconds + duration.coerceAtLeast(1) else seconds
+            weeks = if (countEnabled) Week.add(weeks, Week.ending(now), added, elapsed) else weeks,
+            dictations = if (countEnabled) minOf(10, dictations + 1) else dictations,
+            words = words + added,
+            seconds = if (countEnabled) seconds + elapsed else seconds
         ).prune(now)
     }
 
@@ -69,6 +75,7 @@ internal data class JournalState(
         .put("notes", JSONArray(notes.map { it.encode() }))
         .put("history", JSONArray(history.map { it.encode() }))
         .put("keep", historyEnabled).put("count", countEnabled)
+        .put("weeks", JSONArray(weeks.map { it.encode() })).put("dictations", dictations)
         .put("words", words).put("seconds", seconds).toString()
 
     companion object {
@@ -86,7 +93,7 @@ internal data class JournalState(
                 }
             }
             return JournalState(decodeNotes(doc.getJSONArray("notes")), items("history"), doc.getBoolean("keep"),
-                doc.getBoolean("count"), doc.getLong("words"), doc.getLong("seconds"))
+                doc.getBoolean("count"), doc.getLong("words"), doc.getLong("seconds"), Week.decode(doc.optJSONArray("weeks")), doc.optInt("dictations"))
         }
     }
 }
@@ -111,9 +118,9 @@ internal class Journal(private val openStore: () -> SecretStore) {
         }
     }
 
-    fun onResult(text: String, seconds: Int, saveTranscript: Boolean) {
+    fun onResult(text: String, seconds: Int, saveTranscript: Boolean, saved: (JournalState) -> Unit = {}) {
         val time = System.currentTimeMillis()
-        submit({ it.record(text, seconds, time, saveTranscript) })
+        submit({ it.record(text, seconds, time, saveTranscript) }) { it.onSuccess(saved) }
     }
 
     fun submit(change: (JournalState) -> JournalState, reply: ((Result<JournalState>) -> Unit)? = null) {

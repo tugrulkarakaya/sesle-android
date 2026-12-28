@@ -324,6 +324,7 @@ internal fun Panels.key(
                     pad(12)
                 }, top = 12)
             }
+            if (!simple && !prefs.hasKey && writing == null) put(setupReminder(), top = 8)
         }, top = 10)
         if (worker) {
             put(prose(getString(R.string.worker_warning), dim, 14), top = 12)
@@ -351,6 +352,7 @@ internal fun Panels.key(
             worker -> "SESLE_TOKEN"
             else -> getString(R.string.show_key_hint)
         }
+        if (simple) put(prose(getString(R.string.key_return), dim, 14), top = 5)
         val field = home.providerInput(name, hint, true)
         // Recheck a saved Worker's capabilities without changing its microphone credential.
         val reuseOnly = worker && task != null && prefs.connected(provider)
@@ -493,6 +495,7 @@ internal fun Panels.key(
             put(option(R.drawable.settings, getString(R.string.models_advanced), getString(R.string.advanced_hint)) {
                 if (save.isEnabled) providerPicker(true) { setupProvider() }
             }.apply { background = shape(white, 18, rule) }, top = 14)
+            if (!prefs.hasKey) put(setupReminder(), top = 10)
         }
         if (prefs.connected(provider)) put(action(getString(R.string.remove), true) {
             val returnToKey = { key(model, activate, back, after, simple, writing, task) }

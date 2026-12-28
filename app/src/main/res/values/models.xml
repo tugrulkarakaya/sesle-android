@@ -1,7 +1,7 @@
 <resources>
     <string name="quick_start">Connect Groq</string>
-    <string name="quick_subtitle">One key for dictation and writing</string>
-    <string name="quick_help">Groq is a voice and AI service, separate from xAI’s Grok. Sign in, create an API key and paste it below.</string>
+    <string name="quick_subtitle">Groq offers a limited free plan. You can also use an existing key.</string>
+    <string name="quick_help">New to Groq? Open the link below, sign in and choose Create API Key. Copy the key and return to Sesle.</string>
     <string name="quick_defaults">Whisper Turbo listens. GPT-OSS 20B edits and writes.</string>
     <string name="models_advanced">Advanced</string>
     <string name="advanced_hint">Use another service or your own Cloudflare Worker</string>
@@ -55,4 +55,8 @@
     <string name="cf_guide">Whisper Turbo and GPT-OSS without a Worker</string>
     <string name="cf_help">In Workers AI, choose Use REST API. Copy your Account ID and create a Workers AI API token with Read and Edit access for that account. No Worker deployment needed.</string>
     <string name="cf_error">Check the 32-character Account ID and the Workers AI token with Read and Edit access.</string>
+    <string name="key_intro">Sesle is open source. To turn your speech into text, connect a speech service with your own API key.</string>
+    <string name="other_provider">Use another provider</string>
+    <string name="other_provider_hint">OpenRouter, OpenAI, Gemini or Cloudflare</string>
+    <string name="key_return">Paste your new or existing Groq key below, then verify and save.</string>
 </resources>

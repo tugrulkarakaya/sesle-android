@@ -1,10 +1,14 @@
-# Sesle 0.10.0 · Android device testing
+# Sesle 0.12.0 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading?** Install version 0.10.0 (code 15) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.12.0 (code 19) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
+
+On a fresh install, expect the Dictate screen with **Connect Groq** and a short explanation of why dictation needs a key. There should be no startup dialog. Open **Get Groq key** from the connection form, check that it takes you to the Groq console, then return to the form without creating a key. Close the form to try the demo.
+
+In a build with reporting configured, open **Settings → Usage and diagnostics**. Turn off one service, restart the app and check that the switch stays off. Upgrading should preserve existing choices. A build without reporting destinations should hide this setting.
 
 1. Open **Dictate → Try a demo**. Tap the mic and then the square. A sample sentence should appear without a microphone prompt, recording or network request. You can repeat this later from **Settings → Help and privacy → Try a demo**.
 2. Open **Library**. It should start on **History** the first time. Switch to **Notes**, then to the **Settings** tab. Android Back from either top-level page should return to **Dictate**.
@@ -12,6 +16,13 @@ Use Android 13 or later. Start with a blank draft and fictional text. **The demo
 4. In **Settings → App language**, switch among English, Turkish, Spanish, German, French and Portuguese. English is the default. Check that **Settings → Spoken language** stays unchanged. Search for a language, select it, then return to **Auto** for mixed-language tests.
 
 On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gestures and three-button navigation. Increase the font size. Scroll to the bottom of **Smart editing** and check that **Done** is fully visible and tappable. Repeat with **Verify and save** on a new key form while the keyboard is open. The header should remain reachable as the body scrolls.
+
+## Local notifications
+
+1. On a fresh profile, open **Connect Groq**. No notification permission is requested until you tap **Remind me tomorrow**. Deny it and verify that dictation and key setup still work. Restore permission, schedule a reminder and restart the phone. Verify that the reminder can be cancelled. Saving a connection should cancel it automatically.
+2. Complete a real dictation with counting enabled. Verify the inline invitation and dismiss it. It should stay dismissed on restart. Use **Settings → Notifications** to switch weekly summaries and the Compose tip independently.
+3. With History off, complete a dictation before Sunday 19:00 local time. Check for one summary after the cutoff, with counts only. Tapping it opens stats. A week without dictation should produce nothing. Pause or reset counts before the next cutoff and confirm the pending summary disappears.
+4. On a profile without Compose activity, enable the tip and finish ten dictations. Confirm one tip about a day later. On another run complete a Compose request during that day and verify cancellation. A notification tap never starts the microphone.
 
 ## Local dictionary and snippets
 
@@ -24,7 +35,7 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 ## Connect and record
 
 1. On a fresh installation, tap **Dictate → Connect Groq**. Check the Whisper Turbo and GPT-OSS 20B defaults. Tap **Advanced** to see all speech providers. Go back to the Groq form. Check that an empty key shows an inline message.
-2. Enter your own Groq API key and tap **Verify and save**. To test another service, start with **Advanced** instead. Verification should send no audio. For [Cloudflare Direct](cloudflare.md#cloudflare-direct), enter the account ID and API token. For a personal Worker, use its HTTPS address and `SESLE_TOKEN`.
+2. Enter your own Groq API key and tap **Verify and save**. To test another service, tap **Use another provider** on the home screen. Verification should send no audio. For [Cloudflare Direct](cloudflare.md#cloudflare-direct), enter the account ID and API token. For a personal Worker, use its HTTPS address and `SESLE_TOKEN`.
 3. Tap **Microphone**. Try denying access once. Then grant access while using the app. If Android no longer prompts, use **Settings → Microphone → Open app info → Permissions → Microphone**. Dictate should work with the bubble disabled.
 4. With **Auto** and **Smart editing** enabled, tap the mic. Wait for **Listening**, say “I won’t send fifteen pounds on Tuesday” and tap the square. Check the amount, day and negation. If the text changed, switch between **Original** and **Edited**. Verify that **Copy** copies the version on screen.
 5. Open **Settings → Models & cost → Speech recognition** and select another model. Repeat the same sentence several times on the same network with the same editing setting. The time beside the model measures the wait from stop to result. Record errors and timeouts alongside successful attempts.
