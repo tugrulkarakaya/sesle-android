@@ -1,5 +1,6 @@
 package app.sesle
 
+import android.content.ClipboardManager
 import android.content.ContextWrapper
 import android.content.Intent
 import android.text.InputType
@@ -118,18 +119,40 @@ internal class SharePanel(private val home: MainActivity) : ContextWrapper(home)
         }
     }
 
+    private fun codeButton(code: String) = column().apply {
+        val copy = getString(R.string.transfer_copy_code)
+        val caption = label(copy, 14, green, true)
+        background = shape(mint, 18)
+        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        pad(8, 10)
+        put(label(code.chunked(5).joinToString(" "), if (code.length == 4) 32 else 19, ink, true).apply {
+            gravity = Gravity.CENTER
+        })
+        put(row().apply {
+            gravity = Gravity.CENTER
+            put(icon(R.drawable.copy, green), 17, 17)
+            put(caption, WRAP, left = 6)
+        }, top = 5)
+        contentDescription = copy
+        val reset = Runnable { caption.text = copy }
+        press {
+            runCatching { home.copyPrivate(code) }
+                .onSuccess {
+                    caption.setText(R.string.home_copied)
+                    caption.removeCallbacks(reset)
+                    caption.postDelayed(reset, 1800)
+                }
+                .onFailure { home.toast(getString(R.string.overlay_copy_failed)) }
+        }
+    }
+
     internal fun ready(bytes: ByteArray?, code: String) {
         panels.panel(text(R.string.transfer_code), back) {
             put(android.widget.ImageView(home).apply {
                 setImageBitmap(transferQr(code))
                 contentDescription = getString(R.string.transfer_code)
             }, h = 184, top = 8)
-            put(label(code.chunked(5).joinToString(" "), if (code.length == 4) 36 else 19, green, true).apply {
-                background = shape(mint, 18)
-                gravity = Gravity.CENTER
-                pad(10, 12)
-                importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
-            }, top = 16)
+            put(codeButton(code), top = 12)
             put(prose(text(R.string.transfer_guide)), top = 16)
             put(prose(text(R.string.transfer_expiry), dim, 14), top = 10)
             if (bytes == null) put(action(text(R.string.transfer_forget), true) {
@@ -159,6 +182,18 @@ internal class SharePanel(private val home: MainActivity) : ContextWrapper(home)
         }
     }) { unlock(it) }
 
+    private fun normalizeCode(value: CharSequence) = value.toString()
+        .filterNot { it.isWhitespace() || it == '-' }.uppercase()
+
+    // Read only on a user tap. Never resolve clipboard URIs or paste a partial key.
+    private fun pastedCode(size: Int): String? = runCatching {
+        val clip = home.getSystemService(ClipboardManager::class.java).primaryClip ?: return null
+        if (clip.itemCount != 1) return null
+        val input = clip.getItemAt(0).text ?: return null
+        if (input.length > 128) return null
+        normalizeCode(input).takeIf { it.length == size && LibraryShare.validCode(it) }
+    }.getOrNull()
+
     internal fun unlock(bytes: ByteArray, retry: Boolean = false) {
         val size = LibraryShare.codeLength(bytes)
         panels.panel(text(R.string.transfer_import), back) { dialog ->
@@ -181,7 +216,7 @@ internal class SharePanel(private val home: MainActivity) : ContextWrapper(home)
                 textSize = 20f
                 pad(10, 14)
             }
-            val scanButton = action(text(R.string.transfer_scan)) {
+            val scanButton = action(text(R.string.transfer_scan), true) {
                 scan = { value ->
                     if (panels.current(dialog)) {
                         if (value.length == size) {
@@ -194,11 +229,24 @@ internal class SharePanel(private val home: MainActivity) : ContextWrapper(home)
                 home.startActivityForResult(Intent(home, TransferScanner::class.java), SCAN_COPY)
             }
             dialog.setOnDismissListener { scan = null }
-            put(scanButton, top = 12)
+            val paste = action(text(R.string.transfer_paste_code), true) {
+                val code = pastedCode(size)
+                if (code == null) {
+                    home.toast(text(R.string.transfer_paste_invalid))
+                } else {
+                    field.error = null
+                    field.setText(code)
+                    field.setSelection(code.length)
+                }
+            }
+            put(row().apply {
+                put(scanButton, 0, FILL, 1f)
+                put(paste, 0, FILL, 1f, left = 8)
+            }, top = 12)
             put(field, top = 14)
             if (retry) put(prose(text(R.string.transfer_retry), rust), top = 10)
             put(action(text(R.string.transfer_preview)) {
-                val code = field.text.toString().uppercase().filterNot { it.isWhitespace() || it == '-' }
+                val code = normalizeCode(field.text)
                 if (code.length != size || !LibraryShare.validCode(code)) {
                     field.error = text(R.string.transfer_retry)
                     return@action

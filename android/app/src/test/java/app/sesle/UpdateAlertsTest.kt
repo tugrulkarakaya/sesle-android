@@ -12,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,12 +53,66 @@ class UpdateAlertsTest {
         assertEquals(address, queued.uri.toString())
         assertEquals(apk, queued.destination.lastPathSegment)
         assertEquals("application/vnd.android.package-archive", queued.mimeType)
-        assertEquals(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, queued.notificationVisibility)
+        assertEquals(DownloadManager.Request.VISIBILITY_VISIBLE, queued.notificationVisibility)
         load("[]")
         alerts.refresh(check) { true }
         receiver.handle(app, tap, check) { true }
         assertEquals(1, downloads.requestCount)
         assertTrue(manager.allNotifications.isEmpty())
+    }
+
+    @Test fun successfulDownloadSurvivesRestartAndOffersDownloadsOnlyOnce() {
+        allow()
+        load()
+        app.downloadApk(address)
+        val request = shadowOf(downloads.getRequest(0L) ?: downloads.getRequest(1L))
+        val receiver = ApkCompletionReceiver()
+        val id = request.id
+        assertTrue(UpdateAlerts(app).tracking(id))
+        alerts.finishDownload(id + 1, DownloadManager.STATUS_SUCCESSFUL, check)
+        alerts.finishDownload(id, DownloadManager.STATUS_RUNNING, check)
+        assertTrue(manager.allNotifications.isEmpty())
+        request.status = DownloadManager.STATUS_SUCCESSFUL
+        val status = requireNotNull(receiver.downloadStatus(app, id))
+        assertEquals(DownloadManager.STATUS_SUCCESSFUL, status)
+        UpdateAlerts(app).finishDownload(id, status, check)
+        val notice = manager.allNotifications.single()
+        assertEquals(app.getString(R.string.update_complete), notice.extras.getString("android.title"))
+        assertTrue(notice.extras.getCharSequence("android.text").toString().contains(apk))
+        val tap = shadowOf(notice.contentIntent).savedIntent
+        assertEquals(DownloadManager.ACTION_VIEW_DOWNLOADS, tap.action)
+        assertNull(tap.data)
+        assertFalse(alerts.tracking(id))
+        app.getSystemService(NotificationManager::class.java).cancelAll()
+        alerts.finishDownload(id, status, check)
+        assertTrue(manager.allNotifications.isEmpty())
+    }
+
+    @Test fun noCompletionNoticeForFailureSupersededReleaseOrPlay() {
+        allow()
+        load()
+        alerts.track(7, address)
+        alerts.finishDownload(7, DownloadManager.STATUS_FAILED, check)
+        assertEquals(app.getString(R.string.update_download_failed), ShadowToast.getTextOfLatestToast())
+        assertFalse(alerts.tracking(7))
+        alerts.track(8, address)
+        load(feed.replace("99.1.0", "99.2.0"))
+        alerts.finishDownload(8, DownloadManager.STATUS_SUCCESSFUL, check)
+        alerts.track(9, address)
+        alerts.finishDownload(9, DownloadManager.STATUS_SUCCESSFUL, UpdateCheck(prefs, InstallSource.PLAY))
+        assertTrue(manager.allNotifications.isEmpty())
+    }
+
+    @Test fun manualDownloadWithNotificationsOffUsesSystemFallback() {
+        allow()
+        load()
+        alerts.set(false)
+        app.downloadApk(address)
+        val request = shadowOf(downloads.getRequest(0L) ?: downloads.getRequest(1L))
+        assertEquals(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, request.notificationVisibility)
+        alerts.finishDownload(request.id, DownloadManager.STATUS_SUCCESSFUL, check)
+        assertTrue(manager.allNotifications.isEmpty())
+        assertTrue(ShadowToast.getTextOfLatestToast().contains(app.getString(R.string.update_complete)))
     }
 
     @Test fun onlyCanonicalAssetsForNewerBuildsAreEligible() {

@@ -20,6 +20,10 @@
     <string name="alert_releases_download">Tippe zum Herunterladen der APK von GitHub. Öffne sie zum Installieren in Downloads.</string>
     <string name="alert_releases_play">Tippe zum Aktualisieren in Google Play.</string>
     <string name="update_download">APK herunterladen · %1$s</string>
-    <string name="update_started">Sesle wird heruntergeladen. Öffne die APK in Downloads zur Installation.</string>
+    <string name="update_started">Sesle wird heruntergeladen…</string>
+    <string name="update_complete">Sesle wurde heruntergeladen</string>
+    <string name="update_install_hint">Öffne die APK unter Downloads.</string>
+    <string name="update_open_downloads">Öffne %1$s in Downloads, um das Update zu installieren.</string>
+    <string name="update_download_failed">Download fehlgeschlagen. Versuche es unter Einstellungen → Updates erneut.</string>
     <string name="update_retry">Download fehlgeschlagen. Öffne Einstellungen → Updates → Versionshinweise.</string>
 </resources>

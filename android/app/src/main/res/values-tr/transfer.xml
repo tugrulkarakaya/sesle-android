@@ -16,7 +16,10 @@
     <string name="transfer_next">Aktarım kodu oluştur</string>
     <string name="transfer_code">Aktarım kodu</string>
     <string name="transfer_guide">Diğer cihazda dosyayı Sesle ile aç. Bu QR kodunu tara veya kodu gir. Kodu dosyadan ayrı tut.</string>
-    <string name="transfer_enter">Gönderen cihazdaki QR kodunu tara veya kodu aşağıya gir.</string>
+    <string name="transfer_enter">QR kodunu tara, aktarım kodunu yapıştır veya aşağıya yaz.</string>
+    <string name="transfer_copy_code">Kodu kopyala</string>
+    <string name="transfer_paste_code">Kodu yapıştır</string>
+    <string name="transfer_paste_invalid">Önce geçerli bir aktarım kodu kopyala.</string>
     <string name="transfer_retry">Kodu ve dosyayı kontrol edip tekrar dene.</string>
     <string name="transfer_preview">Kopyayı incele</string>
     <string name="transfer_apply">Model ve yazım ayarlarımı değiştir</string>

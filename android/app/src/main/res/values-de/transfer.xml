@@ -16,7 +16,10 @@
     <string name="transfer_next">Code erstellen</string>
     <string name="transfer_code">Übertragungscode</string>
     <string name="transfer_guide">Öffne die Datei mit Sesle auf dem anderen Gerät. Scanne den QR-Code oder gib den Code ein. Bewahre den Code getrennt auf.</string>
-    <string name="transfer_enter">Scanne den QR-Code vom anderen Gerät oder gib den Code ein.</string>
+    <string name="transfer_enter">Scanne den QR-Code, füge den Übertragungscode ein oder gib ihn unten ein.</string>
+    <string name="transfer_copy_code">Code kopieren</string>
+    <string name="transfer_paste_code">Code einfügen</string>
+    <string name="transfer_paste_invalid">Kopiere zuerst einen gültigen Übertragungscode.</string>
     <string name="transfer_retry">Prüfe Code und Datei und versuche es erneut.</string>
     <string name="transfer_preview">Kopie prüfen</string>
     <string name="transfer_apply">Modell- und Schreiboptionen ersetzen</string>

@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.14.2 (24) · `app.sesle`
+Android 0.14.3 (25) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
@@ -75,7 +75,7 @@ To stop saving transcripts and remove existing history, choose **Library → His
 
 Device transfer is optional and independent of file sync. You can share notes, dictionary entries, snippets, model and writing settings, and provider credentials. All categories start off. Recordings, meetings, history, permissions, analytics settings and sync credentials are excluded. An exported note or snippet can itself contain sensitive text.
 
-The operating system shares an encrypted .seslecopy file with the destination you select. The recipient or share service may keep it. The camera is used only when you choose to scan a transfer QR. Scanning is local. The QR encodes the same code you can type. Treat it as a secret and keep it separate from the file.
+The operating system shares an encrypted .seslecopy file with the destination you select. The recipient or share service may keep it. The camera is used only when you choose to scan a transfer QR. Scanning is local. The QR encodes the same code you can type. Treat it as a secret and keep it separate from the file. Copy code places the code on the system clipboard marked as sensitive. Paste code reads clipboard text only when tapped. Forgetting a code in Sesle does not erase clipboard copies.
 
 A four-digit code offers limited protection. Copies containing API keys require a randomly generated 20-character code. Anyone with the file and code can reuse the keys and incur charges. Share keys only between your own trusted devices. Sesle protects the last code locally and allows you to reopen it for 15 minutes or until you replace or forget it. Expired codes are removed on the next lookup. Copies do not expire. Revoke exposed credentials with the provider.
 
@@ -97,7 +97,7 @@ Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The se
 
 ## Daily updates
 
-Google Play installations check eligibility through the Play In-App Updates API. Google Play may process app, device and account information under its terms. Other Android installations check public releases on GitHub. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally. It remembers which release it has announced. With notifications allowed, app update alerts default to on. A tap opens Google Play or asks Android Download Manager to fetch the compatible APK from GitHub into Downloads. You confirm installation separately. The file remains in Downloads until you remove it.
+Google Play installations check eligibility through the Play In-App Updates API. Google Play may process app, device and account information under its terms. Other Android installations check public releases on GitHub. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally. It remembers which release it has announced. With notifications allowed, app update alerts default to on. A tap opens Google Play or asks Android Download Manager to fetch the compatible APK from GitHub into Downloads. Sesle remembers the download ID and release URL locally to check completion and offer a shortcut to Downloads. You confirm installation separately. The file remains in Downloads until you remove it.
 
 ## Optional local notifications
 

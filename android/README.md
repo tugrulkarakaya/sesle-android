@@ -21,7 +21,7 @@ Sesle is free and open source and will stay that way. The demo works offline wit
 <details>
 <summary>Updating an earlier installation</summary>
 
-Open **Settings → Updates → Check now**. Sesle also checks daily when Android allows it to run. A newer release appears in Settings. When a successful check finds no newer version, the panel shows **Sesle is up to date.** Starting with 0.14.1, tap **Download APK** or the update notification to save the compatible GitHub APK in Downloads. Open the file and confirm **Update** in Android. Google Play installations open Play instead.
+Open **Settings → Updates → Check now**. Sesle also checks daily when Android allows it to run. A newer release appears in Settings. When a successful check finds no newer version, the panel shows **Sesle is up to date.** Starting with 0.14.1, tap **Download APK** or the update notification to save the compatible GitHub APK in Downloads. From 0.14.3, tap the download completion notification to open Downloads. Open the file and confirm **Update** in Android. Google Play installations open Play instead. Google Play manages automatic updates.
 
 Android requires the same package and signing certificate. GitHub releases 0.14.0, 0.14.1 and 0.14.2 and the sideloaded 0.13.0 test APK share a certificate. The older GitHub 0.10.0 APK was signed by Google Play, so it cannot be updated in place with this download. Keep a Play-signed installation on its original channel. Uninstalling clears local data, including keys and notes.
 
@@ -77,7 +77,7 @@ Open **Library → Notes → New note** or edit an existing note. Put the cursor
 
 1. In **Settings → Device transfer → Share a copy**, select notes, dictionary entries, snippets or model and writing settings. **All saved API keys** is a separate opt-in. History stays on the source device.
 2. Choose **Get transfer code**, then **Share a copy**. Send the file privately. Use only your own devices for API keys. A four-digit code offers limited protection. Copies with keys use 20 characters.
-3. On the receiving device, open the file with Sesle or choose **Settings → Device transfer → Import a shared copy**. Scan the QR on the first screen or enter its code. Review the additions before importing. Settings and credential changes require a separate choice. Absent keys stay untouched.
+3. On the receiving device, open the file with Sesle or choose **Settings → Device transfer → Import a shared copy**. Scan the QR on the first screen or enter its code. From 0.14.3 you can use **Copy code** and **Paste code**. Paste reads the clipboard only when tapped. Keep the code separate from the file. Review the additions before importing. Settings and credential changes require a separate choice. Absent keys stay untouched.
 4. **Show last transfer code** works for 15 minutes or until a new copy replaces it. Keep the QR and code separate from the file. The file remains usable with its code. Verify any imported Worker connection before use.
 
 **File sync** is a separate two-way merge with a linked, encrypted file. It includes deletions. Keep an independent backup.

@@ -35,8 +35,8 @@ android {
             groovy.json.JsonOutput.toJson(providers.gradleProperty('sesleContentReportUrl').orElse('').get())
         minSdk 33
         targetSdk 36
-        versionCode 24
-        versionName "0.14.2"
+        versionCode 25
+        versionName "0.14.3"
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }

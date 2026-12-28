@@ -20,6 +20,10 @@
     <string name="alert_releases_download">Toca para descargar el APK de GitHub. Ábrelo en Descargas para instalarlo.</string>
     <string name="alert_releases_play">Toca para actualizar en Google Play.</string>
     <string name="update_download">Descargar APK · %1$s</string>
-    <string name="update_started">Descargando Sesle. Abre el APK en Descargas para instalarlo.</string>
+    <string name="update_started">Descargando Sesle…</string>
+    <string name="update_complete">Descarga de Sesle completada</string>
+    <string name="update_install_hint">Abre el APK en Descargas para instalarlo.</string>
+    <string name="update_open_downloads">Abre %1$s en Descargas para instalar la actualización.</string>
+    <string name="update_download_failed">Error de descarga. Vuelve a intentarlo en Ajustes → Actualizaciones.</string>
     <string name="update_retry">Error de descarga. Abre Ajustes → Actualizaciones → Notas de la versión.</string>
 </resources>

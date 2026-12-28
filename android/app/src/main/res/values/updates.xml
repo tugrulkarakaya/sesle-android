@@ -20,6 +20,10 @@
     <string name="alert_releases_download">Tap to download the APK from GitHub. Open it in Downloads to install.</string>
     <string name="alert_releases_play">Tap to update in Google Play.</string>
     <string name="update_download">Download APK · %1$s</string>
-    <string name="update_started">Downloading Sesle. Open the APK in Downloads to install.</string>
+    <string name="update_started">Downloading Sesle…</string>
+    <string name="update_complete">Sesle download complete</string>
+    <string name="update_install_hint">Open the APK in Downloads to install.</string>
+    <string name="update_open_downloads">Open %1$s in Downloads to install the update.</string>
+    <string name="update_download_failed">Download failed. Try again in Settings → Updates.</string>
     <string name="update_retry">Could not start download. Open Settings → Updates → Release notes.</string>
 </resources>

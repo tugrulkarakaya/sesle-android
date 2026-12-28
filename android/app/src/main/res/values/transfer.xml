@@ -16,7 +16,10 @@
     <string name="transfer_next">Get transfer code</string>
     <string name="transfer_code">Transfer code</string>
     <string name="transfer_guide">Open the file in Sesle on your other device. Scan this QR or enter the code. Keep the code separate.</string>
-    <string name="transfer_enter">Scan the QR on the sending device or enter the code below.</string>
+    <string name="transfer_enter">Scan the QR code, paste the transfer code or type it below.</string>
+    <string name="transfer_copy_code">Copy code</string>
+    <string name="transfer_paste_code">Paste code</string>
+    <string name="transfer_paste_invalid">Copy a valid transfer code first.</string>
     <string name="transfer_retry">Check the code and file, then try again.</string>
     <string name="transfer_preview">Review copy</string>
     <string name="transfer_apply">Replace my model and writing settings</string>

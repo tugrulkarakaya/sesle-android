@@ -53,6 +53,12 @@
         <activity android:name=".TransferScanner" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".ContentReportActivity" android:exported="false"
             android:excludeFromRecents="true" android:theme="@style/ContentReportTheme" />
+        <receiver android:name=".ApkCompletionReceiver" android:exported="true"
+            android:permission="android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE"/>
+            </intent-filter>
+        </receiver>
         <receiver android:name=".ApkDownloadReceiver" android:exported="false" />
         <receiver android:name=".AlertReceiver" android:exported="false">
             <intent-filter>

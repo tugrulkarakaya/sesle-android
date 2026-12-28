@@ -16,7 +16,10 @@
     <string name="transfer_next">Gerar código</string>
     <string name="transfer_code">Código de transferência</string>
     <string name="transfer_guide">Abra o arquivo no Sesle no outro dispositivo. Leia o QR ou digite o código. Guarde o código separadamente.</string>
-    <string name="transfer_enter">Leia o QR do outro dispositivo ou digite o código.</string>
+    <string name="transfer_enter">Leia o QR code, cole o código de transferência ou digite-o abaixo.</string>
+    <string name="transfer_copy_code">Copiar código</string>
+    <string name="transfer_paste_code">Colar código</string>
+    <string name="transfer_paste_invalid">Primeiro copie um código de transferência válido.</string>
     <string name="transfer_retry">Confira o código e o arquivo e tente novamente.</string>
     <string name="transfer_preview">Revisar cópia</string>
     <string name="transfer_apply">Substituir ajustes de modelos e escrita</string>

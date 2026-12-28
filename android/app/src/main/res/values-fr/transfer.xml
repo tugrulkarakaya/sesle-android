@@ -16,7 +16,10 @@
     <string name="transfer_next">Créer le code</string>
     <string name="transfer_code">Code de transfert</string>
     <string name="transfer_guide">Ouvrez le fichier dans Sesle sur l’autre appareil. Scannez le QR ou saisissez le code. Gardez le code à part.</string>
-    <string name="transfer_enter">Scannez le QR de l’appareil source ou saisissez le code.</string>
+    <string name="transfer_enter">Scannez le code QR, collez le code de transfert ou saisissez-le ci-dessous.</string>
+    <string name="transfer_copy_code">Copier le code</string>
+    <string name="transfer_paste_code">Coller le code</string>
+    <string name="transfer_paste_invalid">Copiez d’abord un code de transfert valide.</string>
     <string name="transfer_retry">Vérifiez le code et le fichier, puis réessayez.</string>
     <string name="transfer_preview">Vérifier la copie</string>
     <string name="transfer_apply">Remplacer mes réglages de modèles et d’écriture</string>
