@@ -1,0 +1,10 @@
+DEVELOPMENT_TEAM = YOURTEAMID
+SESLE_BUNDLE_ID = com.yourdomain.sesle
+
+// Optional public ingestion configuration. No speech or account credentials.
+SESLE_POSTHOG_ENABLED = NO
+SESLE_POSTHOG_REGION = eu
+SESLE_POSTHOG_PROJECT_TOKEN =
+SESLE_SENTRY_ENABLED = NO
+// Enter the public DSN WITHOUT the https:// prefix (double slashes begin comments).
+SESLE_SENTRY_PUBLIC_DSN =
