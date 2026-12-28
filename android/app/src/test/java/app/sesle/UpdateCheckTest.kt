@@ -36,6 +36,21 @@ class UpdateCheckTest {
         prefs.edit().clear().commit()
     }
 
+    @Test fun currentStatusRequiresASuccessfulAppCheckWithoutAnUpdate() {
+        assertFalse(check.lastCheckFoundNoUpdate)
+        check.check(true) { feed, _ -> Download(if (feed == Feed.APP) releases else signed, "v1") }
+        assertTrue(check.lastCheckFoundNoUpdate)
+        check.check(true) { _, _ -> error("offline") }
+        assertFalse(check.lastCheckFoundNoUpdate)
+        check.check(true) { feed, _ ->
+            if (feed == Feed.MODELS) error("catalog offline")
+            null
+        }
+        assertTrue(check.lastCheckFoundNoUpdate)
+        check.check(true) { _, _ -> Download(releases.replace("0.13.1", "99.0.0"), "v2") }
+        assertFalse(check.lastCheckFoundNoUpdate)
+    }
+
     @Test fun onlyStableAndroidVersionsUseNumericOrdering() {
         assertEquals("android-v0.13.1", AndroidReleases.latest(releases))
         assertTrue(AndroidReleases.newer("android-v0.13.10", "0.13.9"))

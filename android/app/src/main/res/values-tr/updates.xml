@@ -3,6 +3,7 @@
     <string name="update_version">Uygulama sürümü</string>
     <string name="update_catalog">Model kataloğu</string>
     <string name="update_checked">Son kontrol</string>
+    <string name="update_current">Sesle güncel.</string>
     <string name="update_check">Şimdi kontrol et</string>
     <string name="update_busy">Kontrol ediliyor…</string>
     <string name="update_available">Yeni sürümü görüntüle</string>

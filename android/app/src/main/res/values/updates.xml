@@ -3,6 +3,7 @@
     <string name="update_version">App version</string>
     <string name="update_catalog">Model catalog</string>
     <string name="update_checked">Last checked</string>
+    <string name="update_current">Sesle is up to date.</string>
     <string name="update_check">Check now</string>
     <string name="update_busy">Checking…</string>
     <string name="update_available">View new version</string>

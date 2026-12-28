@@ -74,6 +74,9 @@ internal class UpdateCheck(
     fun success(feed: Feed) = if (feed == Feed.APP && !sameSource) 0L else store.getLong("$feed.ok", 0)
     fun failed(feed: Feed) = (feed != Feed.APP || sameSource) && store.getBoolean("$feed.failed", false)
 
+    val lastCheckFoundNoUpdate: Boolean
+        get() = success(Feed.APP) > 0 && !failed(Feed.APP) && available == null
+
     private fun resetChangedSource() {
         if (sameSource) return
         store.edit().putString("installer", source.name).remove("tag").remove("apkBuild").remove("playCode")

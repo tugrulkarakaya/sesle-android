@@ -1,8 +1,8 @@
-# Sesle 0.14.1 · Android device testing
+# Sesle 0.14.2 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading?** Install version 0.14.1 (code 23) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.14.2 (code 24) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
 

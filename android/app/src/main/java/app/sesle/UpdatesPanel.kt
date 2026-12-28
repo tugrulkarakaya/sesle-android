@@ -21,6 +21,9 @@ internal fun Panels.updatesPanel(): Unit = panel(getString(R.string.updates)) { 
                 .format(Date(checked)) else getString(R.string.update_pending)
             status.put(prose(getString(R.string.update_checked) + " · " + time, dim, 14), top = 4)
             if (state.failed(feed)) status.put(prose(getString(R.string.update_failed), rust, 14), top = 4)
+            if (app && state.lastCheckFoundNoUpdate) {
+                status.put(prose(getString(R.string.update_current), ink, 14), top = 4)
+            }
             if (app) state.available?.let { update ->
                 val notesOnly = state.source == InstallSource.GITHUB && !matchesPublicApk()
                 if (notesOnly) status.put(prose(getString(R.string.update_signature), rust, 14), top = 8)
