@@ -1,6 +1,7 @@
 package app.sesle
 
 import android.content.Context
+import com.google.android.play.core.install.model.UpdateAvailability
 import app.sesle.speech.Model
 import app.sesle.speech.Provider
 import app.sesle.speech.WritingRoute
@@ -117,5 +118,60 @@ class UpdateCheckTest {
         assertFalse(Provider.GROQ.writers.any { it.id == router.id })
         items.put(items.getJSONObject(0))
         assertThrows(IllegalArgumentException::class.java) { UpdateCatalog.parse(json, 21) }
+    }
+
+    @Test fun onlyPlayInstallerUsesPlay() {
+        assertEquals(InstallSource.PLAY, InstallSource.fromInstaller("com.android.vending"))
+        for (name in listOf(null, "com.android.packageinstaller", "com.whatsapp", "com.android.shell",
+            "com.android.vending.example", "com.sec.android.app.myfiles")) {
+            assertEquals(InstallSource.GITHUB, InstallSource.fromInstaller(name))
+        }
+        assertEquals(0, eligiblePlayVersion(UpdateAvailability.UPDATE_NOT_AVAILABLE, 1234))
+        assertEquals(42, eligiblePlayVersion(UpdateAvailability.UPDATE_AVAILABLE, 42))
+        assertThrows(IllegalStateException::class.java) { eligiblePlayVersion(UpdateAvailability.UNKNOWN, 0) }
+    }
+
+    @Test fun playEligibilityAndCatalogAreIndependentAndSourceChangesInvalidateOnlyReleases() {
+        val now = DAY_MS * 3
+        val calls = mutableListOf<Feed>()
+        val github: (Feed, String) -> Download? = { feed, _ ->
+            calls.add(feed)
+            Download(if (feed == Feed.APP) releases.replace("v0.13.1", "v99.1.2") else signed, "github")
+        }
+        check.check(false, now, github)
+        assertEquals("99.1.2", check.available?.version)
+        calls.clear()
+        var queries = 0
+        val play = UpdateCheck(prefs, InstallSource.PLAY) { queries++; BuildConfig.VERSION_CODE + 1 }
+        assertNull(play.available)
+        play.check(false, now + 1, github)
+        assertEquals(1, queries)
+        assertTrue(calls.isEmpty())
+        assertTrue(play.available!!.url.startsWith("https://play.google.com/store/apps/details?id="))
+        assertFalse(prefs.contains("APP.etag"))
+        assertEquals(now, play.success(Feed.MODELS))
+        play.check(false, now + 2, github)
+        assertEquals(1, queries)
+        play.check(true, now + 3, github)
+        assertEquals(2, queries)
+        assertEquals(listOf(Feed.MODELS), calls)
+        val current = UpdateCheck(prefs, InstallSource.PLAY) { BuildConfig.VERSION_CODE }
+        current.check(true, now + 4, github)
+        assertNull(current.available)
+        calls.clear()
+        check.check(false, now + 5, github)
+        assertEquals(listOf(Feed.APP), calls)
+        assertEquals("99.1.2", check.available?.version)
+    }
+
+    @Test fun playFailureNeverFallsBackToGithubAndDoesNotBlockModels() {
+        val play = UpdateCheck(prefs, InstallSource.PLAY) { error("Play unavailable") }
+        val calls = mutableListOf<Feed>()
+        play.check(true) { feed, _ -> calls.add(feed); Download(signed, "models") }
+        assertEquals(listOf(Feed.MODELS), calls)
+        assertTrue(play.failed(Feed.APP))
+        assertFalse(play.failed(Feed.MODELS))
+        assertNull(play.available)
+        assertNotNull(UpdateCatalog.active)
     }
 }

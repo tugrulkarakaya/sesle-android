@@ -28,6 +28,10 @@ enum SyncFiles {
         }
     }
 
+    static func readCopy(_ url: URL) throws -> Data {
+        try coordinate(url: url, writing: false) { try read($0) }
+    }
+
     static func readPhrases(_ url: URL) throws -> Data {
         try coordinate(url: url, writing: false) { try read($0, limit: 4_000_000) }
     }

@@ -94,6 +94,9 @@ internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
         item(R.drawable.key, R.string.home_api_keys, getString(R.string.home_manage_connections)) { dialogs.connections() }
         item(R.drawable.mic, R.string.home_microphone, getString(
             if (hasMic()) R.string.home_mic_granted else R.string.home_mic_allow)) { microphone() }
+    }
+    group(R.string.transfer_data) {
+        item(R.drawable.share, R.string.transfer, getString(R.string.transfer_sub)) { transfer.open() }
         item(R.drawable.sync, R.string.sync_title, getString(R.string.sync_hint)) { fileSync.open() }
     }
     group(R.string.nav_general) {
@@ -102,9 +105,7 @@ internal fun MainActivity.settingsPage(body: LinearLayout) = with(body) {
         if (diagnostics.telemetry.available.isNotEmpty()) {
             item(R.drawable.shield, R.string.diagnostics, "") { dialogs.diagnosticsPanel() }
         }
-        item(R.drawable.sync, R.string.updates, context.updates.available?.let {
-            getString(R.string.update_available) + " · " + it.substringAfter("v")
-        }.orEmpty()) { dialogs.updatesPanel() }
+        item(R.drawable.sync, R.string.updates, context.updates.available?.title(context).orEmpty()) { dialogs.updatesPanel() }
         item(R.drawable.help, R.string.privacy_help, "") { dialogs.help() }
         item(R.drawable.book, R.string.licenses, "") { dialogs.licenses() }
     }

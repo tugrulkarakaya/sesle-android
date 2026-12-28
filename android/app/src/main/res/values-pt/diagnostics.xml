@@ -3,5 +3,4 @@
     <string name="diagnostics_body">Os serviços exibidos estão ativos por padrão. São compartilhados modo, provedor, modelo, duração e status. Nenhum áudio, texto, chave de voz ou identificador permanente é enviado. Os serviços podem ver seu IP. Altere isso nos ajustes a qualquer momento.</string>
     <string name="usage_service">PostHog · Uso</string>
     <string name="performance_service">Sentry · Desempenho e erros</string>
-    <string name="disable_all">Desativar tudo</string>
 </resources>

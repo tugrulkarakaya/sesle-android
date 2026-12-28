@@ -54,10 +54,31 @@ private fun download(feed: Feed, etag: String): Download? {
     }
 }
 
-internal class UpdateCheck(private val store: SharedPreferences) {
-    val available get() = store.getString("tag", "").orEmpty().takeIf { AndroidReleases.newer(it) }
-    fun success(feed: Feed) = store.getLong("$feed.ok", 0)
-    fun failed(feed: Feed) = store.getBoolean("$feed.failed", false)
+internal class UpdateCheck(
+    private val store: SharedPreferences,
+    val source: InstallSource = InstallSource.GITHUB,
+    private val queryPlay: () -> Int = { error("Play client missing") }
+) {
+    private val sameSource get() = store.getString("installer", InstallSource.GITHUB.name) == source.name
+    val available: AppUpdate? get() {
+        if (!sameSource) return null
+        return when (source) {
+            InstallSource.PLAY -> if (store.getInt("playCode", 0) > BuildConfig.VERSION_CODE)
+                AppUpdate("https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID) else null
+            InstallSource.GITHUB -> store.getString("tag", "").orEmpty().takeIf { AndroidReleases.newer(it) }?.let {
+                AppUpdate("https://github.com/tugrulkarakaya/sesle-android/releases/tag/$it", it.substringAfter("v"))
+            }
+        }
+    }
+
+    fun success(feed: Feed) = if (feed == Feed.APP && !sameSource) 0L else store.getLong("$feed.ok", 0)
+    fun failed(feed: Feed) = (feed != Feed.APP || sameSource) && store.getBoolean("$feed.failed", false)
+
+    private fun resetChangedSource() {
+        if (sameSource) return
+        store.edit().putString("installer", source.name).remove("tag").remove("playCode")
+            .remove("APP.ok").remove("APP.attempt").remove("APP.failed").remove("APP.etag").apply()
+    }
 
     fun restore() {
         val raw = store.getString("catalog", null) ?: return
@@ -68,13 +89,17 @@ internal class UpdateCheck(private val store: SharedPreferences) {
 
     fun check(force: Boolean, now: Long = System.currentTimeMillis(),
               fetch: (Feed, String) -> Download? = ::download) {
+        resetChangedSource()
         for (feed in Feed.entries) {
             val last = if (failed(feed)) store.getLong("$feed.attempt", 0) else success(feed)
             val delay = if (failed(feed)) DAY_MS / 24 else DAY_MS
             if (!force && last > 0 && now - last in 0 until delay) continue
             try {
-                val result = fetch(feed, store.getString("$feed.etag", "").orEmpty())
                 val edit = store.edit()
+                val result = if (feed == Feed.APP && source == InstallSource.PLAY) {
+                    edit.putInt("playCode", queryPlay())
+                    null
+                } else fetch(feed, store.getString("$feed.etag", "").orEmpty())
                 var next: UpdateCatalog? = null
                 if (result != null) {
                     when (feed) {
@@ -99,7 +124,9 @@ internal class UpdateCheck(private val store: SharedPreferences) {
     }
 }
 
-internal val Context.updates get() = UpdateCheck(getSharedPreferences("updates", Context.MODE_PRIVATE))
+internal val Context.updates get() = UpdateCheck(
+    getSharedPreferences("updates", Context.MODE_PRIVATE), installSource(), applicationContext::playVersion
+)
 
 internal object DailyUpdates {
     private const val JOB = 8401

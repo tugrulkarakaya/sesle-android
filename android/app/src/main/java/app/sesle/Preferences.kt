@@ -179,13 +179,47 @@ class Preferences(context: Context) {
     }
 
     private fun store(provider: Provider, key: String, host: String?, edit: android.content.SharedPreferences.Editor) {
+        encryptInto(provider, key, host, edit)
+        check(edit.commit())
+    }
+
+    internal fun transferKey(provider: Provider): TransferKey {
+        val host = workerUrl.takeIf { provider == Provider.WORKER }
+        return TransferKey(provider, readKey(provider, host), host, settings.getBoolean(provider.textOnly, false))
+    }
+
+    internal fun importTransfer(options: TransferSettings?, keys: List<TransferKey>,
+                                replace: Set<Provider> = emptySet()) {
+        if (options == null && keys.isEmpty()) return
+        val edit = settings.edit()
+        for (item in keys) {
+            val provider = item.provider
+            check(provider in replace || !settings.contains(provider.slot.secret))
+            encryptInto(provider, item.key, item.host, edit)
+            edit.putBoolean(provider.textOnly, item.writingOnly)
+            // Verification belongs to this device. Never trust capabilities from a file.
+            if (item.host != null) edit.putString("workerUrl", item.host)
+                .remove("workerV2Model").remove("workerEditors")
+        }
+        if (options != null) {
+            edit.putString("model", options.speech.name).putString("routerRoute", options.router.route.name)
+                .putString("routerEditor", options.router.editor).putBoolean("cleanup", options.smart)
+                .putString("spokenLanguage", options.language.name).remove("auto")
+            for (task in WritingTask.entries) edit.putString(task.slot, options.writers[task]?.persisted)
+            for ((group, tone) in options.tones) edit.putString("style_${group.name}", tone.name)
+        }
+        check(edit.commit())
+        if (hasKey) LocalAlerts(app).connected()
+    }
+
+    private fun encryptInto(provider: Provider, key: String, host: String?, edit: android.content.SharedPreferences.Editor) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, DeviceKeys.get(ALIAS))
         provider.associatedData(host)?.let { cipher.updateAAD(it) }
         val bytes = cipher.doFinal(key.toByteArray())
         val slot = provider.slot
-        check(edit.putString(slot.secret, Base64.encodeToString(bytes, Base64.NO_WRAP))
-            .putString(slot.iv, Base64.encodeToString(cipher.iv, Base64.NO_WRAP)).commit())
+        edit.putString(slot.secret, Base64.encodeToString(bytes, Base64.NO_WRAP))
+            .putString(slot.iv, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
     }
 
     fun readKey(provider: Provider, host: String?): String {

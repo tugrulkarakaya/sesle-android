@@ -1,0 +1,33 @@
+<resources>
+    <string name="transfer">Device transfer</string>
+    <string name="transfer_scope">Choose what to copy to another device. History stays here.</string>
+    <string name="transfer_share">Share a copy</string>
+    <string name="transfer_import">Import a shared copy</string>
+    <string name="transfer_work">Preparing…</string>
+    <string name="transfer_error">Could not transfer this copy. Check the format and look for conflicting entries.</string>
+    <string name="transfer_nothing">All items are already on this device.</string>
+    <string name="transfer_review">Import only trusted files. Notes and entries are added. Keys missing from this file stay on the device.</string>
+    <string name="transfer_add">Import selection</string>
+    <string name="transfer_done">Import complete</string>
+    <string name="transfer_settings">Models, language and writing styles</string>
+    <string name="transfer_keys">All saved API keys</string>
+    <string name="transfer_short">A 4-digit code offers limited protection. Use a trusted channel.</string>
+    <string name="transfer_long">Keys allow spending. A 20-character code protects this copy. Only send it to your own device.</string>
+    <string name="transfer_next">Get transfer code</string>
+    <string name="transfer_code">Transfer code</string>
+    <string name="transfer_guide">Open the file in Sesle on your other device. Scan this QR or enter the code. Keep the code separate.</string>
+    <string name="transfer_enter">Scan the QR on the sending device or enter the code below.</string>
+    <string name="transfer_retry">Check the code and file, then try again.</string>
+    <string name="transfer_preview">Review copy</string>
+    <string name="transfer_apply">Replace my model and writing settings</string>
+    <string name="transfer_worker">Verify the Worker in API keys before use.</string>
+    <string name="transfer_scan">Scan QR code</string>
+    <string name="transfer_expiry">Sesle can show this code again for 15 minutes or until you create another copy. The file does not expire.</string>
+    <string name="transfer_again">Show last transfer code</string>
+    <string name="transfer_forget">Forget code</string>
+    <string name="transfer_hint">Send or receive a one-time copy of notes, dictionary entries, snippets, settings or API keys.</string>
+    <string name="transfer_sub">Share or import a copy</string>
+    <string name="transfer_data">Your data</string>
+    <string name="transfer_replace">Replace existing keys</string>
+    <string name="transfer_new">Add new keys</string>
+</resources>

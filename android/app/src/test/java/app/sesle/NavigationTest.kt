@@ -123,7 +123,7 @@ class NavigationTest {
         val page = window.decorView.findViewWithTag<View>("sesle-page-settings")
         for (id in listOf(R.string.personal_styles, R.string.home_smart_edit, R.string.spoken,
             R.string.app_language, R.string.home_bubble, R.string.provider_model, R.string.home_api_keys,
-            R.string.lex_dictionary, R.string.lex_snippets, R.string.sync_title, R.string.privacy_help,
+            R.string.lex_dictionary, R.string.lex_snippets, R.string.transfer, R.string.sync_title, R.string.privacy_help,
             R.string.licenses, R.string.home_microphone)) page.button(getString(id))
         navigateBack()
         assertPage("dictate")
@@ -385,6 +385,10 @@ class NavigationTest {
     }
 
     @Test fun bubbleControlsAndHelpDoNotGrantConsent() = activity {
+        // Account for the separate first-launch notification prompt before testing Accessibility.
+        val launch = shadowOf(this)
+        assertEquals("android.content.pm.action.REQUEST_PERMISSIONS", launch.nextStartedActivity?.action)
+        assertArrayEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS), launch.lastRequestedPermission.requestedPermissions)
         openTab("settings")
         window.decorView.tap("Dictation bubble")
         panel.tap("Bubble controls")

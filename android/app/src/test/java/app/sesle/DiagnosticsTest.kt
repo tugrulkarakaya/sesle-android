@@ -29,7 +29,14 @@ class DiagnosticsTest {
             assertEquals(Destination.POSTHOG in available, sheet.find("PostHog · Usage") != null)
             assertEquals(Destination.SENTRY in available, sheet.find("Sentry · Performance and errors") != null)
             assertTrue(available.all { home.diagnostics.selected(it) })
-            sheet.tap("Turn off all")
+            assertNull(sheet.find("Turn off all"))
+            if (Destination.POSTHOG in available) {
+                sheet.tap("PostHog · Usage")
+                if (Destination.SENTRY in available) assertTrue(home.diagnostics.selected(Destination.SENTRY))
+            }
+            if (Destination.SENTRY in available) sheet.tap("Sentry · Performance and errors")
+            sheet.tap("Done")
+            assertFalse(ShadowDialog.getLatestDialog().isShowing)
             val saved = Diagnostics(home)
             assertTrue(available.none { saved.selected(it) })
         }

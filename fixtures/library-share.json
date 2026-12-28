@@ -1,0 +1,11 @@
+{
+  "format": "sesle-library-share-1",
+  "library": {
+    "version": 1,
+    "notes": [{"id": "10000000-0000-4000-a000-000000000001", "time": 42, "pinned": true, "text": "Sample note"}],
+    "phrases": [
+      {"trigger": "sample brand", "value": "Example", "snippet": false},
+      {"trigger": "my signoff", "value": "Kind regards", "snippet": true}
+    ]
+  }
+}

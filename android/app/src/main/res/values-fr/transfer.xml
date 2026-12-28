@@ -1,0 +1,33 @@
+<resources>
+    <string name="transfer">Transfert entre appareils</string>
+    <string name="transfer_scope">Choisissez les éléments à transférer. L’historique reste ici.</string>
+    <string name="transfer_share">Partager une copie</string>
+    <string name="transfer_import">Importer une copie partagée</string>
+    <string name="transfer_work">Préparation…</string>
+    <string name="transfer_error">Transfert impossible. Vérifiez le format et les conflits éventuels.</string>
+    <string name="transfer_nothing">Tous les éléments sont déjà sur cet appareil.</string>
+    <string name="transfer_review">Importez uniquement des fichiers fiables. Les notes et entrées sont ajoutées. Les clés absentes du fichier sont conservées.</string>
+    <string name="transfer_add">Importer la sélection</string>
+    <string name="transfer_done">Import terminé</string>
+    <string name="transfer_settings">Modèles, langue et styles</string>
+    <string name="transfer_keys">Toutes les clés API enregistrées</string>
+    <string name="transfer_short">Le code à 4 chiffres offre une protection limitée. Utilisez un canal sûr.</string>
+    <string name="transfer_long">Les clés permettent des dépenses. Un code à 20 caractères protège la copie. Envoyez-la uniquement à votre appareil.</string>
+    <string name="transfer_next">Créer le code</string>
+    <string name="transfer_code">Code de transfert</string>
+    <string name="transfer_guide">Ouvrez le fichier dans Sesle sur l’autre appareil. Scannez le QR ou saisissez le code. Gardez le code à part.</string>
+    <string name="transfer_enter">Scannez le QR de l’appareil source ou saisissez le code.</string>
+    <string name="transfer_retry">Vérifiez le code et le fichier, puis réessayez.</string>
+    <string name="transfer_preview">Vérifier la copie</string>
+    <string name="transfer_apply">Remplacer mes réglages de modèles et d’écriture</string>
+    <string name="transfer_worker">Vérifiez le Worker dans Clés API avant utilisation.</string>
+    <string name="transfer_scan">Scanner le code QR</string>
+    <string name="transfer_expiry">Sesle peut réafficher le code pendant 15 minutes ou jusqu’à la prochaine copie. Le fichier n’expire pas.</string>
+    <string name="transfer_again">Afficher le dernier code</string>
+    <string name="transfer_forget">Oublier le code</string>
+    <string name="transfer_hint">Envoyez ou recevez une copie des notes, du dictionnaire, des raccourcis, des réglages ou des clés API.</string>
+    <string name="transfer_sub">Partager ou importer une copie</string>
+    <string name="transfer_data">Vos données</string>
+    <string name="transfer_replace">Remplacer les clés existantes</string>
+    <string name="transfer_new">Ajouter les nouvelles clés</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="transfer">Cihaza aktar</string>
+    <string name="transfer_scope">Diğer cihaza aktarılacakları seç. Geçmiş burada kalır.</string>
+    <string name="transfer_share">Kopya paylaş</string>
+    <string name="transfer_import">Paylaşılan kopyayı içe aktar</string>
+    <string name="transfer_work">Hazırlanıyor…</string>
+    <string name="transfer_error">Kopya aktarılamadı. Dosya biçimini ve çakışan kayıtları kontrol et.</string>
+    <string name="transfer_nothing">Tüm kayıtlar zaten bu cihazda.</string>
+    <string name="transfer_review">Sadece güvendiğin dosyaları içe aktar. Notlar ve kayıtlar eklenir. Dosyada olmayan anahtarlar cihazda kalır.</string>
+    <string name="transfer_add">Seçilenleri içe aktar</string>
+    <string name="transfer_done">İçe aktarıldı</string>
+    <string name="transfer_settings">Modeller, konuşma dili ve yazım tarzları</string>
+    <string name="transfer_keys">Kayıtlı tüm API anahtarları</string>
+    <string name="transfer_short">4 haneli kod sınırlı koruma sağlar. Güvendiğin bir kanaldan paylaş.</string>
+    <string name="transfer_long">Anahtarlarla hesabından harcama yapılabilir. Bu kopyayı 20 karakterli kod korur. Yalnızca kendi cihazına gönder.</string>
+    <string name="transfer_next">Aktarım kodu oluştur</string>
+    <string name="transfer_code">Aktarım kodu</string>
+    <string name="transfer_guide">Diğer cihazda dosyayı Sesle ile aç. Bu QR kodunu tara veya kodu gir. Kodu dosyadan ayrı tut.</string>
+    <string name="transfer_enter">Gönderen cihazdaki QR kodunu tara veya kodu aşağıya gir.</string>
+    <string name="transfer_retry">Kodu ve dosyayı kontrol edip tekrar dene.</string>
+    <string name="transfer_preview">Kopyayı incele</string>
+    <string name="transfer_apply">Model ve yazım ayarlarımı değiştir</string>
+    <string name="transfer_worker">Kullanmadan önce API anahtarlarından Worker bağlantısını doğrula.</string>
+    <string name="transfer_scan">QR kodunu tara</string>
+    <string name="transfer_expiry">Sesle bu kodu 15 dakika boyunca veya yeni bir kopya oluşturana kadar tekrar gösterebilir. Dosyanın süresi dolmaz.</string>
+    <string name="transfer_again">Son aktarım kodunu göster</string>
+    <string name="transfer_forget">Kodu unut</string>
+    <string name="transfer_hint">Notları, sözlüğü, kısayolları, ayarları veya API anahtarlarını tek seferde gönder ya da al.</string>
+    <string name="transfer_sub">Kopya paylaş veya içe aktar</string>
+    <string name="transfer_data">Verilerin</string>
+    <string name="transfer_replace">Mevcut anahtarları değiştir</string>
+    <string name="transfer_new">Yeni anahtarları ekle</string>
+</resources>

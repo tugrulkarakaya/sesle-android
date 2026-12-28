@@ -8,12 +8,13 @@ import SesleTelemetry
     static let shared = Studio()
     enum Phase { case idle, preparing, recording, processing, retry }
     enum Tab: Hashable { case record, library, settings }
-    enum Route: String, Identifiable { case provider, keyboard, note, language, styles, sync, dictionary, snippets, alerts
+    enum Route: String, Identifiable { case provider, keyboard, note, language, styles, sync, transfer, dictionary, snippets, alerts
         var id: String { rawValue }
     }
     @Published private(set) var data = StudioData()
     @Published var tab = Tab.record
     @Published var sheet: Route?
+    @Published var incomingCopy: URL?
     @Published var mode = Mode.dictate
     @Published private(set) var phase = Phase.idle
     @Published private(set) var level = 0.0

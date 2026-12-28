@@ -8,6 +8,12 @@ final class FirstUseTests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        if alert.waitForExistence(timeout: 3), alert.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS[c] %@", "Notifications")).count > 0 {
+            alert.buttons.element(boundBy: 0).tap()
+        }
     }
 
     private func tap(_ name: String) {

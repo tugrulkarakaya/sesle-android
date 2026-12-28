@@ -9,6 +9,8 @@
     <string name="update_bundled">Dahili</string>
     <string name="update_pending">Bekleniyor</string>
     <string name="update_failed">Kontrol başarısız oldu. Önceki veriler korundu.</string>
-    <string name="updates_info">Sesle, yeni sürümleri ve imzalı model güncellemelerini her gün GitHub üzerinden kontrol eder. Yalnızca uyumlu katalog güncellemeleri otomatik uygulanır.</string>
+    <string name="updates_info">Sesle her gün uygulamanın kurulduğu kaynağı kontrol eder. İmzalı model güncellemeleri her zaman GitHub’dan gelir ve otomatik uygulanır.</string>
     <string name="update_prices">Katalog fiyatları</string>
+    <string name="update_signature">Bu kurulum resmi GitHub APK’sından farklı. Güncellemeden önce paket adını ve imzayı kontrol et. Uygulamayı kaldırırsan yerel veriler silinir.</string>
+    <string name="update_notes">Sürüm notları</string>
 </resources>

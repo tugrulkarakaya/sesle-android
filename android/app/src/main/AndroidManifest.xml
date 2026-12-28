@@ -1,10 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <queries>
+        <package android:name="com.android.vending" />
         <package android:name="com.whatsapp" />
         <package android:name="org.telegram.messenger" />
         <package android:name="org.thoughtcrime.securesms" />
@@ -29,13 +30,27 @@
     <application android:name=".SesleApp" android:localeConfig="@xml/languages" android:enableOnBackInvokedCallback="true" android:label="${sesleLabel}" android:theme="@style/AppTheme"
         android:allowBackup="false" android:dataExtractionRules="@xml/data_rules" android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher" android:resizeableActivity="true">
+        <provider android:name=".ShareProvider" android:authorities="${applicationId}.transfer"
+            android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".MainActivity" android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.sesle.copy"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.sesle.copy"/>
+            </intent-filter>
         </activity>
+        <activity android:name="com.journeyapps.barcodescanner.CaptureActivity" tools:node="remove" />
+        <activity android:name=".TransferScanner" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".ContentReportActivity" android:exported="false"
             android:excludeFromRecents="true" android:theme="@style/ContentReportTheme" />
         <receiver android:name=".AlertReceiver" android:exported="false">

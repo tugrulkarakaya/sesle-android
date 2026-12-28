@@ -9,6 +9,8 @@
     <string name="update_bundled">Intégré</string>
     <string name="update_pending">En attente</string>
     <string name="update_failed">Échec de la vérification. Les données précédentes sont conservées.</string>
-    <string name="updates_info">Chaque jour, Sesle recherche sur GitHub les nouvelles versions et les mises à jour signées des modèles. Seules les mises à jour compatibles du catalogue sont appliquées automatiquement.</string>
+    <string name="updates_info">Sesle vérifie chaque jour la source de l’application. Les mises à jour signées des modèles proviennent toujours de GitHub et sont appliquées automatiquement.</string>
     <string name="update_prices">Tarifs du catalogue</string>
+    <string name="update_signature">Cette installation diffère de l’APK officiel sur GitHub. Vérifiez le paquet et la signature avant la mise à jour. La désinstallation efface les données locales.</string>
+    <string name="update_notes">Notes de version</string>
 </resources>

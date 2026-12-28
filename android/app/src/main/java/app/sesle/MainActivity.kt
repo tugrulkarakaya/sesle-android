@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -72,11 +73,17 @@ class MainActivity : Activity(), Listener {
     private val engine get() = take.engine
     internal val dialogs by lazy { Panels(this) }
     internal val phrases by lazy { PhrasePanel(this) }
+    internal val transfer by lazy { SharePanel(this) }
     internal val fileSync by lazy { SyncPanel(this) }
 
     @Deprecated("Document picker callback for framework Activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == SCAN_COPY) transfer.scanned(data?.getStringExtra("code"))
+        if (requestCode == IMPORT_COPY && resultCode == RESULT_OK) {
+            data?.data?.takeIf { it.scheme == "content" }?.let(transfer::receive)
+            return
+        }
         phrases.onFile(requestCode, resultCode, data?.data)
         fileSync.onFile(requestCode, resultCode, data?.data)
     }
@@ -167,6 +174,11 @@ class MainActivity : Activity(), Listener {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == FIRST_ALERT_PERMISSION && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            val alerts = LocalAlerts(this)
+            if (!prefs.hasKey) alerts.set(Alert.SETUP, true)
+            alerts.set(Alert.WEEK, true)
+        }
         if (requestCode == ALERT_PERMISSION) {
             val reply = onAlertPermission
             onAlertPermission = null
@@ -216,8 +228,18 @@ class MainActivity : Activity(), Listener {
             onAlertSettingsReturn = null
             reply()
         }
-        LocalAlerts(this).refresh()
+        val alerts = LocalAlerts(this)
+        alerts.refresh()
+        if (intent?.action == Intent.ACTION_VIEW || intent?.action == Intent.ACTION_SEND) {
+            val uri = if (intent.action == Intent.ACTION_VIEW) intent.data
+                else intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+            intent.action = null
+            if (idle && !dialogs.showing && uri?.scheme == "content" && uri.authority != "$packageName.transfer") {
+                transfer.receive(uri)
+            }
+        }
         openAlert()
+        if (idle && !dialogs.showing) offerNotifications(alerts)
         scroll.postDelayed(recheck, 800)
     }
 

@@ -9,6 +9,8 @@
     <string name="update_bundled">Integriert</string>
     <string name="update_pending">Ausstehend</string>
     <string name="update_failed">Prüfung fehlgeschlagen. Vorherige Daten bleiben erhalten.</string>
-    <string name="updates_info">Sesle sucht täglich auf GitHub nach neuen Versionen und signierten Modellupdates. Nur kompatible Katalogupdates werden automatisch übernommen.</string>
+    <string name="updates_info">Sesle prüft die Installationsquelle täglich. Signierte Modellupdates kommen immer von GitHub und werden automatisch übernommen.</string>
     <string name="update_prices">Katalogpreise</string>
+    <string name="update_signature">Diese Installation unterscheidet sich von der offiziellen GitHub-APK. Prüfe Paket und Signatur vor dem Update. Bei der Deinstallation gehen lokale Daten verloren.</string>
+    <string name="update_notes">Versionshinweise</string>
 </resources>

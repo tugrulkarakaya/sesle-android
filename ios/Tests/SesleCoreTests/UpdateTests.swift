@@ -27,6 +27,45 @@ final class UpdateTests: XCTestCase {
         XCTAssertEqual(state.release, "0.7.10")
     }
 
+    func testUpdateRoutingIsStorefrontAwareAndExternalStoresHaveNoPublicFeed() throws {
+        XCTAssertEqual(UpdateSource.countryCode("GBR"), "GB")
+        XCTAssertEqual(UpdateSource.countryCode("TUR"), "TR")
+        XCTAssertEqual(UpdateSource.countryCode("US"), "US")
+        let url = try XCTUnwrap(UpdateSource.appStore.lookup(bundle: "org.example.sesle", country: "GBR"))
+        XCTAssertEqual(url.host, "itunes.apple.com")
+        XCTAssertTrue(url.absoluteString.contains("country=GB"))
+        XCTAssertTrue(url.absoluteString.contains("bundleId=org.example.sesle"))
+        XCTAssertEqual(UpdateSource.github.lookup(bundle: "", country: "")?.host, "api.github.com")
+        for source in [UpdateSource.marketplace, .testFlight] {
+            XCTAssertFalse(source.automaticallyChecked)
+            XCTAssertNil(source.lookup(bundle: "org.example.sesle", country: "GBR"))
+        }
+    }
+
+    func testSourceChangeClearsOnlyVersionAndIsolatesStoreResults() throws {
+        var state = UpdateState()
+        state.select(.github)
+        try state.readReleases(Data(#"[{"tag_name":"ios-v2.1.0","draft":false,"prerelease":false}]"#.utf8))
+        XCTAssertEqual(state.destination(over: "1.0.0")?.host, "github.com")
+        state.app.success(Date(), tag: "release")
+        state.models.success(Date(), tag: "signed")
+        state.select(.appStore, country: "GB")
+        XCTAssertNil(state.destination(over: "1.0.0"))
+        XCTAssertNil(state.app.etag)
+        XCTAssertEqual(state.models.etag, "signed")
+        let bytes = Data(#"{"results":[{"bundleId":"org.example.sesle","version":"1.10","trackId":54321,"trackViewUrl":"https://example.org"}]}"#.utf8)
+        XCTAssertThrowsError(try state.readStore(bytes, bundle: "another.bundle"))
+        XCTAssertThrowsError(try state.readStore(Data(#"{"results":[]}"#.utf8), bundle: "org.example.sesle"))
+        try state.readStore(bytes, bundle: "org.example.sesle")
+        XCTAssertEqual(state.destination(over: "1.9.9")?.absoluteString, "https://apps.apple.com/app/id54321")
+        XCTAssertNil(state.destination(over: "1.10.0"))
+        state.select(.appStore, country: "TR")
+        XCTAssertNil(state.release)
+        state.select(.testFlight)
+        XCTAssertNil(state.destination(over: "0.1.0"))
+        XCTAssertEqual(state.models.etag, "signed")
+    }
+
     func testDailyDueDatesAndIndependentRetrySurviveRestart() throws {
         let now = Date()
         var state = UpdateState()

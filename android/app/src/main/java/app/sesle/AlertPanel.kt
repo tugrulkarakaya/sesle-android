@@ -7,6 +7,16 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 internal const val ALERT_PERMISSION = 42
+internal const val FIRST_ALERT_PERMISSION = 43
+
+/** Only the visible host activity can initiate the one-time system request. */
+internal fun MainActivity.offerNotifications(alerts: LocalAlerts) {
+    if (alerts.asked || alerts.offered || alerts.permitted || isFinishing ||
+        Alert.entries.any { alerts.enabled(it) } || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) return
+    alerts.requested()
+    alerts.answered()
+    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), FIRST_ALERT_PERMISSION)
+}
 
 internal fun MainActivity.chooseAlert(alert: Alert, active: Boolean, done: () -> Unit) {
     val alerts = LocalAlerts(this)

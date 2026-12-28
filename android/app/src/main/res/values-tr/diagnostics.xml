@@ -3,5 +3,4 @@
     <string name="diagnostics_body">Gösterilen servisler varsayılan olarak açık. Mod, sağlayıcı, model, süre ve işlem sonucu paylaşılır. Ses, metin, konuşma servislerinin anahtarları ve kalıcı kullanıcı kimliği gönderilmez. Servisler IP adresini görebilir. Ayarlar’dan istediğin zaman değiştirebilirsin.</string>
     <string name="usage_service">PostHog · Kullanım</string>
     <string name="performance_service">Sentry · Performans ve hatalar</string>
-    <string name="disable_all">Tümünü kapat</string>
 </resources>

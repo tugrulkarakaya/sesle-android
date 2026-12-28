@@ -1,4 +1,6 @@
 import SwiftUI
+import MarketplaceKit
+import StoreKit
 import BackgroundTasks
 import SesleCore
 
@@ -12,10 +14,8 @@ private final class NoRedirects: NSObject, URLSessionTaskDelegate {
 private enum Feed {
     case models, app
 
-    func fetch(etag: String?) async throws -> (Data, String?)? {
-        let path = self == .models ? "contents/catalog/v1/manifest.json" : "releases?per_page=30"
+    func fetch(url: URL, etag: String?) async throws -> (Data, String?)? {
         let limit = self == .models ? 65536 : 1048576
-        let url = URL(string: "https://api.github.com/repositories/1512836154/" + path)!
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
         config.httpCookieStorage = nil
@@ -26,8 +26,9 @@ private enum Feed {
         defer { session.invalidateAndCancel() }
         var request = URLRequest(url: url)
         request.setValue("Sesle-Updates", forHTTPHeaderField: "User-Agent")
-        request.setValue(self == .models ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-                         forHTTPHeaderField: "Accept")
+        let accept = url.host == "itunes.apple.com" ? "application/json" :
+            (self == .models ? "application/vnd.github.raw+json" : "application/vnd.github+json")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
@@ -51,6 +52,43 @@ private enum Feed {
     @Published private(set) var state = UpdateState()
     @Published private(set) var checking = false
 
+    @Published private(set) var source: UpdateSource?
+    private let bundleID = Bundle.main.bundleIdentifier ?? ""
+    private var country = ""
+
+    private static func distributor() async throws -> UpdateSource {
+        #if targetEnvironment(simulator)
+        let distributor = AppDistributor.other
+        #else
+        let distributor = try await AppDistributor.current
+        #endif
+        switch distributor {
+        case .appStore: return .appStore
+        case .testFlight: return .testFlight
+        case .marketplace: return .marketplace
+        case .other: return .github
+        default: return .marketplace
+        }
+    }
+
+    private func identifySource() async {
+        do {
+            let channel = try await Self.distributor()
+            if channel == .appStore {
+                let storefront = await Storefront.current
+                country = storefront.flatMap { UpdateSource.countryCode($0.countryCode) }
+                    ?? Locale.current.region?.identifier ?? ""
+            }
+            state.select(channel, country: country)
+            source = channel
+        } catch {
+            // Keep store installs away from GitHub releases even if the OS cannot answer.
+            source = nil
+            state.select(nil)
+            state.app.failed(Date())
+        }
+    }
+
     private init() {
         if let bytes = UserDefaults.standard.data(forKey: key),
            let cached = try? JSONDecoder().decode(UpdateState.self, from: bytes) {
@@ -68,7 +106,8 @@ private enum Feed {
         let scheduler = BGTaskScheduler.shared
         guard !(await scheduler.pendingTaskRequests()).contains(where: { $0.identifier == Self.identifier }) else { return }
         let task = BGAppRefreshTaskRequest(identifier: Self.identifier)
-        let next = [state.models, state.app].map { status in
+        let statuses = source?.automaticallyChecked == false ? [state.models] : [state.models, state.app]
+        let next = statuses.map { status in
             if let failure = status.failure { return failure.addingTimeInterval(3600) }
             return (status.checked ?? .distantPast).addingTimeInterval(86400)
         }.min() ?? .distantPast
@@ -80,20 +119,30 @@ private enum Feed {
         guard !checking else { return }
         checking = true
         defer { checking = false }
+        if source == nil || force || state.app.due(at: Date()) { await identifySource() }
         for feed in [Feed.models, .app] {
             if Task.isCancelled { return }
+            if feed == .app && source?.automaticallyChecked != true { continue }
             var status = feed == .models ? state.models : state.app
             guard force || status.due(at: Date()) else { continue }
             do {
                 var tag = status.etag
-                if let (bytes, etag) = try await feed.fetch(etag: tag) {
+                let target = feed == .models
+                    ? URL(string: "https://api.github.com/repositories/1512836154/contents/catalog/v1/manifest.json")
+                    : source?.lookup(bundle: bundleID, country: country)
+                guard let url = target else { throw URLError(.badURL) }
+                if let (bytes, etag) = try await feed.fetch(url: url, etag: tag) {
                     switch feed {
                     case .models:
                         let candidate = try ModelCatalog.verified(bytes, build: build)
                         try state.accept(candidate, data: bytes)
                         candidate.activate()
                     case .app:
-                        try state.readReleases(bytes)
+                        if source == .appStore {
+                            try state.readStore(bytes, bundle: bundleID)
+                        } else {
+                            try state.readReleases(bytes)
+                        }
                     }
                     tag = etag
                 }
@@ -122,20 +171,43 @@ struct UpdatesSection: View {
         }
     }
 
-    var body: some View {
-        Section {
-            line(s.t("App version"), updates.version, updates.state.app)
+    @ViewBuilder private var appStatus: some View {
+        switch updates.source {
+        case .appStore, .github:
+            let channel = updates.source == .appStore ? "App Store" : "GitHub"
+            line(s.t("App version"), updates.version + " · " + channel, updates.state.app)
             if let version = updates.state.available(over: updates.version),
-               let url = URL(string: "https://github.com/tugrulkarakaya/sesle-android/releases/tag/ios-v" + version) {
+               let url = updates.state.destination(over: updates.version) {
                 Link(s.t("View new version") + " · " + version, destination: url)
             }
+        case .testFlight:
+            LabeledContent(s.t("App version"), value: updates.version + " · TestFlight")
+            Text(s.t("TestFlight manages beta updates.")).font(.footnote).foregroundStyle(.secondary)
+            Button(s.t("Open TestFlight")) {
+                UIApplication.shared.open(URL(string: "itms-beta://")!) { opened in
+                    if !opened { UIApplication.shared.open(URL(string: "https://apps.apple.com/app/id899247664")!) }
+                }
+            }
+        case .marketplace:
+            LabeledContent(s.t("App version"), value: updates.version + " · " + s.t("Original marketplace"))
+            Text(s.t("Updates are managed by the original marketplace.")).font(.footnote).foregroundStyle(.secondary)
+        case nil:
+            LabeledContent(s.t("App version"), value: updates.version)
+            Text(updates.checking ? s.t("Checking…") : s.t("Could not identify the app source. Try again."))
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    var body: some View {
+        Section {
+            appStatus
             let catalog = ModelCatalog.active.map { "v1 · " + String($0.revision) } ?? s.t("Built in")
             line(s.t("Model catalog"), catalog, updates.state.models)
             Button(updates.checking ? s.t("Checking…") : s.t("Check now")) {
                 Task { await updates.check(force: true) }
             }.disabled(updates.checking)
         } header: { Text(s.t("Updates")) } footer: {
-            Text(s.t("Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically."))
+            Text(s.t("Sesle checks your app source daily. Signed model updates always come from GitHub and apply automatically."))
         }
     }
 }

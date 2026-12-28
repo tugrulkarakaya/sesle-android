@@ -47,8 +47,33 @@ enum LocalAlert: String, CaseIterable {
         }
     }
 
-    func checkPermission() {
-        Task { blocked = await center.notificationSettings().authorizationStatus == .denied }
+    /// Only a visible launch can start the system prompt. Never change previous choices.
+    func foreground(_ studio: Studio) {
+        guard !requesting, !studio.blocked else { return }
+        requesting = true
+        Task {
+            defer { requesting = false }
+            let status = await center.notificationSettings().authorizationStatus
+            blocked = status == .denied
+            guard status == .notDetermined, !answered, enabled.isEmpty, !studio.busy,
+                  UIApplication.shared.applicationState == .active else { return }
+            dismissOffer()
+            do {
+                let granted = try await center.requestAuthorization(options: [.alert])
+                blocked = !granted
+                guard granted else { return }
+                enabled.insert(.week)
+                defaults.set(true, forKey: LocalAlert.week.rawValue)
+                if !studio.connected {
+                    enabled.insert(.setup)
+                    defaults.set(true, forKey: LocalAlert.setup.rawValue)
+                    defaults.set(Date().addingTimeInterval(86400), forKey: "alerts.setupDue")
+                }
+                refresh(studio)
+            } catch {
+                studio.message = studio.t("Could not schedule the notification. Try again.")
+            }
+        }
     }
 
     private func remove(_ kind: LocalAlert) {

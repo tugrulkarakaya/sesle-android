@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.13.0 (21) · `app.sesle`
+Android 0.14.0 (22) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
@@ -71,6 +71,14 @@ Sesle keeps saved notes, history, dictionary entries, snippets and aggregate cou
 
 To stop saving transcripts and remove existing history, choose **Library → History → Manage history → Turn off and clear**. **Clear history** deletes existing entries while leaving future recording of results enabled.
 
+## Device transfer
+
+Device transfer is optional and independent of file sync. You can share notes, dictionary entries, snippets, model and writing settings, and provider credentials. All categories start off. Recordings, meetings, history, permissions, analytics settings and sync credentials are excluded. An exported note or snippet can itself contain sensitive text.
+
+The operating system shares an encrypted .seslecopy file with the destination you select. The recipient or share service may keep it. The camera is used only when you choose to scan a transfer QR. Scanning is local. The QR encodes the same code you can type. Treat it as a secret and keep it separate from the file.
+
+A four-digit code offers limited protection. Copies containing API keys require a randomly generated 20-character code. Anyone with the file and code can reuse the keys and incur charges. Share keys only between your own trusted devices. Sesle protects the last code locally and allows you to reopen it for 15 minutes or until you replace or forget it. Expired codes are removed on the next lookup. Copies do not expire. Revoke exposed credentials with the provider.
+
 ## Files and sync
 
 **JSON export** writes dictionary entries and snippets as plain text to the location you select. The exported file can be read by anyone with access. Delete external copies separately.
@@ -89,11 +97,11 @@ Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The se
 
 ## Daily updates
 
-The app checks GitHub for stable releases and signed model catalog changes approximately once a day, including in the background when permitted. You can also check in Settings. GitHub receives normal connection metadata such as your IP address and a cache validator. These checks do not send recordings, text, keys, device identifiers or account data. The app stores public catalog data, release information and check times locally. App installation always requires your action.
+Google Play installations check eligibility through the Play In-App Updates API. Google Play may process app, device and account information under its terms. Other Android installations check public releases on GitHub. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally.
 
 ## Optional local notifications
 
-Notifications start off. Your device schedules any setup reminder, weekly summary or Compose tip you enable in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
+On first launch, Sesle requests notification permission. Granting it enables weekly summaries for active weeks with statistics and a one-time setup reminder if a key is missing. Connecting cancels the reminder. The Compose tip is optional. Change these choices in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
 
 With statistics enabled, the encrypted local counters include recent weekly totals and progress up to ten dictations. Reset counts to erase these totals and progress. Local preferences remember notification choices, scheduled times, whether you dismissed the invitation and whether the Compose tip is still relevant. These settings and counts are excluded from file sync.
 

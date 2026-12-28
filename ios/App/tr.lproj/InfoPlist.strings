@@ -1,1 +1,2 @@
 "NSMicrophoneUsageDescription" = "Seçtiğin sağlayıcıya göndermek ve yazıya çevirmek istediğin konuşmayı kaydetmek için mikrofon kullanılır.";
+"NSCameraUsageDescription" = "Diğer cihazındaki aktarım QR kodunu tara.";

@@ -1,1 +1,2 @@
 "NSMicrophoneUsageDescription" = "Enregistrez les paroles que vous souhaitez envoyer à votre fournisseur pour transcription.";
+"NSCameraUsageDescription" = "Scannez le QR de transfert sur votre autre appareil.";

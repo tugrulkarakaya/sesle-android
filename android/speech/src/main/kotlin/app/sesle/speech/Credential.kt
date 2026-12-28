@@ -7,7 +7,7 @@ private val googleKey = Regex("[!-~]{12,1024}")
 private val workerKey = Regex("[!-~]{32,512}")
 
 /** Check new and previously stored keys locally before connecting to either service. */
-internal fun Provider.checkKey(key: String) {
+fun Provider.checkKey(key: String) {
     val other = key.startsWith("gsk_") || key.startsWith("sk_") || key.startsWith("sk-")
     when (this) {
         Provider.GROQ -> if (!groqKey.matches(key)) throw UserError(SpeechIssue.GROQ_KEY)

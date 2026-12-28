@@ -12,6 +12,11 @@ import SesleCore
                 .environment(\.locale, Locale(identifier: studio.prefs.interface))
                 .tint(.fern)
                 .onOpenURL { url in
+                    if url.isFileURL, url.pathExtension.lowercased() == "seslecopy", !studio.busy, !studio.blocked, !studio.presenting {
+                        studio.incomingCopy = url
+                        studio.sheet = .transfer
+                        return
+                    }
                     guard url.absoluteString == "sesle://note", !studio.busy, !studio.presenting, !studio.blocked else { return }
                     // Opening a widget creates a blank draft. A separate tap starts recording.
                     studio.newNote = ""
@@ -20,7 +25,7 @@ import SesleCore
                 .onChange(of: phase, initial: true) { _, state in
                     if state == .active {
                         studio.foreground()
-                        LocalAlerts.shared.checkPermission()
+                        LocalAlerts.shared.foreground(studio)
                         Task { await DailyUpdates.shared.check() }
                     } else if state == .background {
                         Task { await DailyUpdates.shared.schedule() }
@@ -72,6 +77,7 @@ struct RootView: View {
                             case .dictionary: PhraseView(snippets: false)
                             case .snippets: PhraseView(snippets: true)
                             case .sync: FileSyncView()
+                            case .transfer: TransferView()
                             }
                         }
                         .toolbar {

@@ -14,6 +14,12 @@ Sesle has no developer-operated account. You choose who handles audio and each w
 
 **Local storage.** Credentials and the optional sync passphrase use the device Keychain. The app seals its local library and preferences with AES-GCM using a separate device-only Keychain key. The app excludes that folder from backups. Saved notes, meetings, dictionary and snippets stay until removed. Dictation history starts on, holds up to 30 entries and prunes entries older than seven days on the next relevant app access. Turning it off clears saved history. Compose, meetings and in-note speech skip history. Word and time counters can be reset separately.
 
+Device transfer is optional and independent of file sync. You can share notes, dictionary entries, snippets, model and writing settings, and provider credentials. All categories start off. Recordings, meetings, history, permissions, analytics settings and sync credentials are excluded. An exported note or snippet can itself contain sensitive text.
+
+The operating system shares an encrypted .seslecopy file with the destination you select. The recipient or share service may keep it. The camera is used only when you choose to scan a transfer QR. Scanning is local. The QR encodes the same code you can type. Treat it as a secret and keep it separate from the file.
+
+A four-digit code offers limited protection. Copies containing API keys require a randomly generated 20-character code. Anyone with the file and code can reuse the keys and incur charges. Share keys only between your own trusted devices. Sesle protects the last code locally and allows you to reopen it for 15 minutes or until you replace or forget it. Expired codes are removed on the next lookup. Copies do not expire. Revoke exposed credentials with the provider.
+
 **Temporary content.** File recording uses an iOS-protected temporary WAV, removed on success or discard. An interrupted request can keep the file available for retry within the app process. Old temporary takes are removed at the next clean launch. A crash, suspension, uninstallation or the OS purging temporary storage may interrupt recovery. Streaming audio uses memory buffers. Current Compose drafts and one undo step stay in memory. Copy uses a local clipboard item with a two-minute expiration. Explicit sharing and export can create external copies. Dictionary JSON is plaintext.
 
 **Shortcuts.** Running the iOS 18+ Dictate with Sesle action a second time returns that shortcut recording's completed dictation to Apple Shortcuts. It skips the keyboard transfer. Only use shortcuts you trust. Later actions can copy, store or share the result outside the app. Those actions control their own storage and clipboard settings.
@@ -27,11 +33,11 @@ Removing a key in the app does not revoke it at the provider. Keychain items may
 
 ## Daily updates
 
-The app checks GitHub for stable releases and signed model catalog changes approximately once a day, including in the background when permitted. You can also check in Settings. GitHub receives normal connection metadata such as your IP address and a cache validator. These checks do not send recordings, text, keys, device identifiers or account data. The app stores public catalog data, release information and check times locally. App installation always requires your action.
+App Store installations query Apple with the app bundle ID and storefront country or region. TestFlight and third-party marketplaces manage their own updates. Local development builds check GitHub releases. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally.
 
 ## Optional local notifications
 
-Notifications start off. Your device schedules any setup reminder, weekly summary or Compose tip you enable in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
+On first launch, Sesle requests notification permission. Granting it enables weekly summaries for active weeks with statistics and a one-time setup reminder if a key is missing. Connecting cancels the reminder. The Compose tip is optional. Change these choices in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
 
 With statistics enabled, the encrypted local counters include recent weekly totals and progress up to ten dictations. Reset counts to erase these totals and progress. Local preferences remember notification choices, scheduled times, whether you dismissed the invitation and whether the Compose tip is still relevant. These settings and counts are excluded from file sync.
 

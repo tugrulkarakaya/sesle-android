@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
 import app.sesle.speech.Transcript
+import app.sesle.speech.Provider
+import org.robolectric.shadows.ShadowDialog
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,7 +52,7 @@ class VisualReviewTest {
     }
 
     private fun MainActivity.capture(name: String, vararg actions: Int) {
-        val screen = window.decorView
+        val screen = if (name.startsWith("transfer-")) ShadowDialog.getLatestDialog().window!!.decorView else window.decorView
         val width = dp(resources.configuration.screenWidthDp)
         val height = dp(resources.configuration.screenHeightDp)
         screen.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
@@ -58,7 +60,9 @@ class VisualReviewTest {
         screen.layout(0, 0, width, height)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         try {
-            screen.draw(Canvas(bitmap))
+            val canvas = Canvas(bitmap)
+            if (name.startsWith("transfer-")) canvas.drawColor(0xff929b96.toInt())
+            screen.draw(canvas)
             val file = File("build/test-screens/review-$name.png")
             file.parentFile?.mkdirs()
             file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
@@ -71,11 +75,53 @@ class VisualReviewTest {
             val target = generateSequence(screen.find(label)) { it.parent as? View }
                 .firstOrNull { it.isClickable } ?: error("$name has no action for $label")
             val area = Rect()
-            assertTrue("$name hides $label", target.isEnabled && target.isShown && target.getGlobalVisibleRect(area))
+            if (name.startsWith("transfer-")) {
+                target.getDrawingRect(area)
+                (screen as android.view.ViewGroup).offsetDescendantRectToMyCoords(target, area)
+                assertTrue(target.isEnabled && area.top >= 0 && area.bottom <= height)
+            } else assertTrue("$name hides $label", target.isEnabled && target.isShown && target.getGlobalVisibleRect(area))
             assertTrue("$name clips $label", area.width() >= dp(48) && area.height() >= dp(48))
             assertFalse("$name overlaps $label", bounds.any { Rect.intersects(it, area) })
             bounds += area
         }
+    }
+
+    @Test fun selectiveTransfer() = review("tr") {
+        val sample = LibraryShare.parse(File("../../fixtures/library-share.json").readBytes()).library
+        val options = LibraryShare.parse(File("../../fixtures/settings-share.json").readBytes()).settings
+        val panel = transfer
+        selectPage(Page.SETTINGS)
+        panel.open()
+        capture("transfer-home", R.string.transfer_share, R.string.transfer_import)
+        panel.select(sample, listOf(Provider.GROQ, Provider.OPENROUTER))
+        val view = ShadowDialog.getLatestDialog().window!!.decorView
+        assertFalse(view.find(getString(R.string.transfer_next))!!.isEnabled)
+        view.tap(getString(R.string.lex_dictionary) + " · 1")
+        view.tap(getString(R.string.lex_snippets) + " · 1")
+        view.tap(getString(R.string.transfer_settings))
+        capture("transfer-select", R.string.transfer_next)
+        view.tap(getString(R.string.transfer_keys))
+        assertNotNull(view.find(getString(R.string.transfer_long)))
+        capture("transfer-keys", R.string.transfer_next)
+        val exampleCode = "AJ6K3WHG2T89XB4YUQ5M"
+        val qr = transferQr(exampleCode)
+        val pixels = IntArray(qr.width * qr.height)
+        qr.getPixels(pixels, 0, qr.width, 0, 0, qr.width, qr.height)
+        val source = com.google.zxing.RGBLuminanceSource(qr.width, qr.height, pixels)
+        val binary = com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(source))
+        assertEquals("sesle-copy-v1:" + exampleCode, com.google.zxing.qrcode.QRCodeReader().decode(binary).text)
+        panel.ready(byteArrayOf(), exampleCode)
+        capture("transfer-long", R.string.transfer_share, R.string.personal_done)
+        val chosen = LibraryShare.select(sample, setOf(SharePart.DICTIONARY, SharePart.SNIPPETS))
+        val copy = LibraryShare.Contents(chosen, options, emptyList())
+        val bytes = LibraryShare.seal(copy, "0372")
+        panel.ready(bytes, "0372")
+        capture("transfer-code", R.string.transfer_share, R.string.personal_done)
+        panel.unlock(bytes)
+        capture("transfer-unlock", R.string.transfer_preview)
+        panel.review(SyncLibrary(), chosen, copy)
+        ShadowDialog.getLatestDialog().window!!.decorView.tap(getString(R.string.transfer_apply))
+        capture("transfer-review", R.string.transfer_add)
     }
 
     private fun MainActivity.result(name: String, long: Boolean = false) {

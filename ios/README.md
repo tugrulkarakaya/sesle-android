@@ -2,9 +2,9 @@
 
 The Swift app for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.7.0 (8) development build** · iOS and iPadOS 17.4+ · MIT
+**0.8.0 (9) development build** · iOS and iPadOS 17.4+ · MIT
 
-The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
+The portable tests run on Linux and Mac. CI builds the Apple targets for the simulator. Signing and real-device validation are still required. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
 [All platforms](../README.md) · [Contributing](../CONTRIBUTING.md) · [License](../LICENSE)
 
@@ -40,9 +40,18 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 | Sync | An encrypted document in Files with Android 0.7.1-compatible payloads. Use one device at a time. Test with a disposable file first. Only notes, dictionary and snippets sync. |
 | Languages | The main app defaults to English. Select Turkish, Spanish, German, French or Portuguese independently of dictation. System widgets and the keyboard use the device’s preferred supported localization. |
 
+## Move to another device
+
+1. In **Settings → Device transfer → Share a copy**, select notes, dictionary entries, snippets or model and writing settings. **All saved API keys** is a separate opt-in. History stays on the source device.
+2. Choose **Get transfer code**, then **Share a copy**. Send the file privately. Use only your own devices for API keys. A four-digit code offers limited protection. Copies with keys use 20 characters.
+3. On the receiving device, open the file with Sesle or choose **Settings → Device transfer → Import a shared copy**. Scan the QR on the first screen or enter its code. Review the additions before importing. Settings and credential changes require a separate choice. Absent keys stay untouched.
+4. **Show last transfer code** works for 15 minutes or until a new copy replaces it. Keep the QR and code separate from the file. The file remains usable with its code. Verify any imported Worker connection before use.
+
+**File sync** is a separate two-way merge with a linked, encrypted file. It includes deletions. Keep an independent backup.
+
 ## Optional notifications
 
-In **Settings → Notifications**, choose a weekly summary, a one-time Compose tip, or both. Both start off. The first counted dictation unlocks a dismissible invitation. The permission prompt appears only after you select a notification. If you still need a key, **Remind me tomorrow** on the provider screen schedules one reminder for about 24 hours later. Connecting cancels the reminder.
+On first launch, Sesle requests notification permission once. If granted, weekly summaries are enabled and a single setup reminder is scheduled for about 24 hours later if you have no API key. Connecting cancels the reminder. Use **Settings → Notifications** to change these choices or enable the separate Compose tip. Previous choices survive upgrades. You can decline and still dictate.
 
 Weekly summaries cover the seven days ending Sunday at 19:00 local time. Empty weeks are skipped. A comparison appears only when the preceding week has a positive word count. After ten counted dictations, the Compose tip is scheduled for the following day if you have not used Compose since this version was installed. Completing a Compose request cancels the tip. Pausing statistics stops summaries and tips. Resetting counts clears the weekly totals and progress toward ten. Delivery timing depends on system settings and power management.
 

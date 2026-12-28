@@ -3,5 +3,4 @@
     <string name="diagnostics_body">Enabled by default for the services shown. Shares the mode, provider, model, timing and outcome. No audio, text, speech keys or persistent user ID. Services can see your IP address. Change this anytime in Settings.</string>
     <string name="usage_service">PostHog · Usage</string>
     <string name="performance_service">Sentry · Performance and errors</string>
-    <string name="disable_all">Turn off all</string>
 </resources>

@@ -34,6 +34,7 @@ struct SettingsView: View {
                 }
                 Section {
                     link("Notifications", "bell", .alerts)
+                    link("Device transfer", "arrow.left.arrow.right", .transfer)
                     link("File sync", "arrow.triangle.2.circlepath", .sync)
                     Toggle(s.t("History"), isOn: Binding(get: { s.prefs.history }, set: { enabled in
                         if enabled { s.update { $0.preferences.history = true } }

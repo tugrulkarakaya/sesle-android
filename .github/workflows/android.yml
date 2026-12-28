@@ -5,6 +5,7 @@ on:
     paths:
       - 'android/**'
       - 'catalog/v1/**'
+      - 'fixtures/**'
       - '!android/docs/**'
       - '!android/*.md'
       - 'android/THIRD_PARTY_NOTICES.md'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'android/**'
       - 'catalog/v1/**'
+      - 'fixtures/**'
       - '!android/docs/**'
       - '!android/*.md'
       - 'android/THIRD_PARTY_NOTICES.md'

@@ -10,9 +10,11 @@ Sesle is an open-source dictation app for Android, iPhone and iPad. Bring a prov
 | **Android 13+** | [Install the APK](android/README.md#install-sesle) or [build with Gradle](android/README.md#build-and-test) | [Floating microphone](android/README.md#write-in-other-apps) with your existing keyboard |
 | **iOS and iPadOS 17.4+** | [Set up Xcode on a Mac](ios/docs/Mac.md) · [Features](ios/README.md#what-you-can-do) | [Optional keyboard and Apple Shortcuts](ios/docs/Keyboard.md) |
 
-The Android download and the development branch can differ. See the [Android guide](android/README.md) for versions and signing. The iOS project is available as source and still needs Apple SDK and device validation.
+The Android download and the development branch can differ. See the [Android guide](android/README.md) for versions and signing. The iOS project is available as source and still needs signing and device validation.
 
-In development builds, **Settings → Updates** checks for [stable releases and signed catalog updates](catalog/README.md) daily. Compatible catalog changes apply automatically. You decide when to install a new app version.
+**Settings → Device transfer** sends a selected, code-protected copy to another device. See the [Android](android/README.md#move-to-another-device) and [iOS](ios/README.md#move-to-another-device) instructions. File sync remains separate.
+
+**Settings → Updates** shows the [app update source and daily catalog checks](catalog/README.md). Google Play and App Store installs use their stores. Android APKs installed outside Play and local iOS builds check GitHub Releases. Compatible catalog changes apply automatically. You decide when to install a new app version.
 
 ## From a recording to a message
 

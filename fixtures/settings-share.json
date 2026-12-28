@@ -1,0 +1,13 @@
+{
+  "format": "sesle-library-share-1",
+  "library": {"version": 1, "notes": [], "phrases": []},
+  "settings": {
+    "speech": "OR_TURBO",
+    "priority": "FASTEST",
+    "editor": "openai/gpt-oss-20b",
+    "smart": true,
+    "language": "de",
+    "tones": {"PERSONAL": "VERY_CASUAL", "WORK": "FORMAL", "EMAIL": "EXCITED", "OTHER": "CASUAL"},
+    "writers": {"REVISE": {"provider": "GROQ", "model": "openai/gpt-oss-120b"}}
+  }
+}

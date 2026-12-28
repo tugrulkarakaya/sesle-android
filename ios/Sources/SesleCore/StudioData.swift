@@ -57,6 +57,11 @@ public struct Preferences: Codable, Equatable, Sendable {
     private var workerStamp: String { "2/" + account + "/" + model.rawValue }
     public var requiresWorkerVerification: Bool { model.isWorker && verifiedWorker != workerStamp }
 
+    public mutating func resetWorkerVerification() {
+        verifiedWorker = nil
+        workerModels = nil
+    }
+
     private func candidate(key: String, send: SpeechTransport? = nil) throws -> SpeechClient {
         if model.isRouter && routerEditor == .custom &&
             editorID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { throw SpeechError.invalidModel }

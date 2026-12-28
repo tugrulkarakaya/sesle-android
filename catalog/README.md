@@ -1,17 +1,20 @@
 # Daily updates
 
-Android 0.13.0 (21) and iOS 0.7.0 (8) introduce **Settings → Updates**. Both apps check two public GitHub resources when they become active and a check is due. The system also gets an opportunity to run a background check. The operating system decides when it can run. Each successful check is valid for 24 hours. A failed check can retry after one hour. **Check now** requests both immediately. Each row shows its own last success and any recent failure.
+In Android 0.14.0 (22) and iOS 0.8.0 (9), **Settings → Updates** shows the installation channel, app version, catalog revision and check times. Successful checks are valid for 24 hours. A failure can retry after one hour. **Check now** bypasses these timers. The app requests background time and checks when active. The system decides when it can run.
 
-| Resource | What happens on the device |
+| Installation | Version check and action |
 | --- | --- |
-| [Published releases](https://github.com/tugrulkarakaya/sesle-android/releases) | Show a link to a newer stable release for this platform. Installation always requires the user. |
-| [Signed catalog](v1/manifest.json) | Verify a compatible snapshot and apply the new model choices and cost estimates automatically. |
+| Google Play | Android reports the installer as `com.android.vending`. The Play In-App Updates API checks eligibility for the installed version, account and track. Open the Play listing to update. |
+| Other Android APKs | The system installer, file manager, chat attachment, ADB, alternative installer or unknown source all use GitHub Releases. The original download URL is irrelevant. A different package or signing certificate gets release notes with a compatibility warning. |
+| App Store | MarketplaceKit identifies the distributor. Apple Lookup receives the bundle ID and storefront country from StoreKit, with a locale fallback. Only the matching bundle can produce an App Store link. |
+| TestFlight or another iOS marketplace | The distributor manages updates. TestFlight offers no public beta version check. Open TestFlight from Settings. The app never embeds App Store Connect credentials. |
+| Simulator or iOS builds classified as other | Use GitHub Releases for source updates. Install a newer build using Xcode. |
 
-The two checks are independent. Both use HTTPS, a fixed GitHub repository ID (1512836154), conditional requests and bounded downloads. Checks send no provider keys, audio, text, account details, installed version or device IDs. GitHub receives ordinary network metadata. No GitHub sign-in or personal Worker is required. The iOS keyboard and recording code never initiate these requests.
+The [signed catalog](v1/manifest.json) always comes from GitHub repository ID 1512836154, independently of the version check. Store failures never switch to GitHub releases. Changing the installer clears stale release metadata and preserves the verified catalog. Downloads use bounded HTTPS requests with conditional validators where available. No provider credentials, audio or text enter these checks. The keyboard never initiates them. Updates require user action or the store’s own update policy.
 
-## App releases
+## GitHub releases
 
-Publish a stable GitHub Release with the tag `android-vX.Y.Z` or `ios-vX.Y.Z` when a build is available. Legacy `vX.Y.Z` releases belong to Android. Clients compare three numeric components in the most recent 30 releases, skipping drafts, prereleases and other platforms. Pushing to main, creating a tag alone or increasing an internal build number does not announce a release. GitHub Releases are the source for this check. Neither app queries an app store.
+Publish a stable GitHub Release with the tag `android-vX.Y.Z` or `ios-vX.Y.Z` when a build is available. Legacy `vX.Y.Z` releases belong to Android. Clients compare three numeric components in the most recent 30 releases, skipping drafts, prereleases and other platforms. Pushing to main, creating a tag alone or increasing an internal build number does not announce a release.
 
 ## Catalog v1
 

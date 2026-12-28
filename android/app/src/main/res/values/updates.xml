@@ -9,6 +9,8 @@
     <string name="update_bundled">Built in</string>
     <string name="update_pending">Pending</string>
     <string name="update_failed">Check failed. Previous data kept.</string>
-    <string name="updates_info">Sesle checks GitHub daily for new releases and signed model updates. Only compatible catalog updates apply automatically.</string>
+    <string name="updates_info">Sesle checks your app source daily. Signed model updates always come from GitHub and apply automatically.</string>
     <string name="update_prices">Catalog prices</string>
+    <string name="update_signature">This installation differs from the official GitHub APK. Check the package and signing certificate before updating. Uninstalling erases local data.</string>
+    <string name="update_notes">Release notes</string>
 </resources>

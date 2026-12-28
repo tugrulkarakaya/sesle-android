@@ -1,12 +1,12 @@
-# Sesle 0.13.0 · Android device testing
+# Sesle 0.14.0 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading?** Install version 0.13.0 (code 21) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.14.0 (code 22) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
 
-On a fresh install, expect the Dictate screen with **Connect Groq** and a short explanation of why dictation needs a key. There should be no startup dialog. Open **Get Groq key** from the connection form, check that it takes you to the Groq console, then return to the form without creating a key. Close the form to try the demo.
+On a fresh install, expect the Dictate screen with **Connect Groq** and a short explanation of why dictation needs a key. Expect one system notification request on first launch. Microphone and Accessibility remain separate. Open **Get Groq key** from the connection form, check that it takes you to the Groq console, then return to the form without creating a key. Close the form to try the demo.
 
 In a build with reporting configured, open **Settings → Usage and diagnostics**. Turn off one service, restart the app and check that the switch stays off. Upgrading should preserve existing choices. A build without reporting destinations should hide this setting.
 
@@ -19,10 +19,16 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 
 ## Local notifications
 
-1. On a fresh profile, open **Connect Groq**. No notification permission is requested until you tap **Remind me tomorrow**. Deny it and verify that dictation and key setup still work. Restore permission, schedule a reminder and restart the phone. Verify that the reminder can be cancelled. Saving a connection should cancel it automatically.
-2. Complete a real dictation with counting enabled. Verify the inline invitation and dismiss it. It should stay dismissed on restart. Use **Settings → Notifications** to switch weekly summaries and the Compose tip independently.
+1. Deny notifications on a fresh install. Check setup and recording still work and no prompt repeats on restart. Verify that a previous refusal or a disabled notification stays disabled after upgrade.
+2. Allow notifications on a new profile. Without an API key, expect one setup reminder after about 24 hours. Confirm saving a key cancels it. In **Settings → Notifications**, verify that weekly summaries are enabled and the Compose tip is off. Switch each independently.
 3. With History off, complete a dictation before Sunday 19:00 local time. Check for one summary after the cutoff, with counts only. Tapping it opens stats. A week without dictation should produce nothing. Pause or reset counts before the next cutoff and confirm the pending summary disappears.
 4. On a profile without Compose activity, enable the tip and finish ten dictations. Confirm one tip about a day later. On another run complete a Compose request during that day and verify cancellation. A notification tap never starts the microphone.
+
+## Update source
+
+1. Install from a Play test track. Confirm Google Play is listed in **Settings → Updates**. Use a second eligible version on the same track to test opening the listing.
+2. Install an APK through a file manager. Check for GitHub as the source. A locally signed build should warn about compatibility when a newer public release is available.
+3. In both cases, select **Check now** and verify the signed catalog independently. Test offline and confirm cached results survive. Changing the installer should clear the app check without removing the catalog.
 
 ## Local dictionary and snippets
 
@@ -147,3 +153,10 @@ For a bug report, include the app and Android versions, phone, keyboard, navigat
 - Test both Whisper models on OpenRouter with **Auto**, **Prefer lower cost** and **Prefer speed**. Verify a malformed custom model ID stays on the form. Changing the writing model or routing preference should invalidate revision of an existing draft.
 - With the original Worker v2, check 20B still works and 120B requires an update. [Upgrade the same Worker](../../docs/cloudflare.md#update-an-existing-worker), keep the URL and token, then verify again. Test a 20B edit and a 120B draft. Confirm the cost details show one shared daily Workers AI allowance. A v1 Worker should fail verification.
 - Edit the Worker address with the token field empty. The saved token must never go to the new origin. Check that Scribe Live requires its own ElevenLabs secret on the Worker. Test network and quota errors with disposable data.
+
+## Device transfer on two devices
+
+- Start with disposable data. Open Device transfer and verify that all switches are off. Select only Dictionary and Snippets. Check the QR, manual entry including leading zeros, cancellation and a wrong code. Deny camera access and verify manual entry.
+- Share through the system sheet. Open with Sesle when the sender preserves the MIME type or use Import a shared copy. Check the review counts. Import twice and verify that no notes or duplicate phrases appear. Verify the sync link stays unchanged.
+- Select settings and disposable provider keys. Check the 20-character code, provider names, separate switches for new and existing keys and unchanged credentials for services absent from the copy. Try another model before using the imported Worker and verify it requires a local connection check.
+- Reopen the latest code after closing the screen and restarting. Check replacement, forgetting and expiry after 15 minutes. A previously saved copy and its code can still be used. Remove copies and revoke the disposable keys.

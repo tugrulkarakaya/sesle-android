@@ -52,18 +52,45 @@ class AlertsTest {
     private fun allow() = shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     private fun connect() = app.getSharedPreferences("local",0).edit().putString("secret","fixture").apply()
 
-    @Test fun noStartupRequestAndReminderNeedsPermission() {
+    @Test fun startupRequestsOnlyNotificationsAndDenialDoesNotRepeat() {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val home = controller.get()
-        assertNull(shadowOf(home).lastRequestedPermission)
-        home.window.decorView.tap("Connect Groq")
-        val key = ShadowDialog.getLatestDialog().window!!.decorView
-        key.tap("Remind me tomorrow")
-        assertEquals(ALERT_PERMISSION, shadowOf(home).lastRequestedPermission.requestCode)
-        assertFalse(LocalAlerts(app).enabled(Alert.SETUP))
-        home.onRequestPermissionsResult(ALERT_PERMISSION, arrayOf(Manifest.permission.POST_NOTIFICATIONS), intArrayOf(-1))
-        assertFalse(LocalAlerts(app).enabled(Alert.SETUP))
+        val request = shadowOf(home).lastRequestedPermission
+        assertEquals(FIRST_ALERT_PERMISSION, request.requestCode)
+        assertArrayEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS), request.requestedPermissions)
+        home.onRequestPermissionsResult(FIRST_ALERT_PERMISSION, request.requestedPermissions, intArrayOf(-1))
+        assertTrue(Alert.entries.none { LocalAlerts(app).enabled(it) })
+        controller.pause().stop().destroy()
+        val again = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertNull(shadowOf(again.get()).lastRequestedPermission)
+        again.pause().stop().destroy()
+    }
+
+    @Test fun grantSchedulesSetupAndWeeklyWithoutEnablingTipsOrOverridingSubsequentChoices() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        allow()
+        home.onRequestPermissionsResult(FIRST_ALERT_PERMISSION, arrayOf(Manifest.permission.POST_NOTIFICATIONS), intArrayOf(0))
+        val alerts = LocalAlerts(app)
+        assertTrue(alerts.enabled(Alert.SETUP))
+        assertTrue(alerts.enabled(Alert.WEEK))
+        assertFalse(alerts.enabled(Alert.TIP))
+        assertTrue(alerts.offered)
+        alerts.set(Alert.WEEK, false)
+        controller.pause().stop().destroy()
+        val again = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertFalse(alerts.enabled(Alert.WEEK))
+        assertNull(shadowOf(again.get()).lastRequestedPermission)
+        again.pause().stop().destroy()
+    }
+
+    @Test fun existingNotificationChoiceSurvivesUpgrade() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        LocalAlerts(app).answered()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertNull(shadowOf(controller.get()).lastRequestedPermission)
         controller.pause().stop().destroy()
     }
 

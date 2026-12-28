@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
 <h1 align="center">Sesle for Android</h1>
-<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.13.0 (21) development build · MIT</p>
+<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.14.0 (22) development build · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
 Use Sesle to reply to a message, take a note, or turn a few spoken instructions into an email draft. You can start in Sesle and turn on the floating microphone when you want to dictate in other apps.
@@ -69,9 +69,18 @@ Open **Library → Notes → New note** or edit an existing note. Put the cursor
 - **Move your notes to another phone.** Use **Settings → File sync** to share saved notes, dictionary entries and snippets in an encrypted file you choose. [Set up sync between devices](docs/features.md#sync-between-two-android-devices)
 - **Report an output.** Open **More options → Report content** in a History entry or a Compose or Revise draft. Choose a reason and decide whether to attach the displayed text. [What a report sends](https://sesle-content-reports.tugrul-karakaya.workers.dev/privacy)
 
+## Move to another device
+
+1. In **Settings → Device transfer → Share a copy**, select notes, dictionary entries, snippets or model and writing settings. **All saved API keys** is a separate opt-in. History stays on the source device.
+2. Choose **Get transfer code**, then **Share a copy**. Send the file privately. Use only your own devices for API keys. A four-digit code offers limited protection. Copies with keys use 20 characters.
+3. On the receiving device, open the file with Sesle or choose **Settings → Device transfer → Import a shared copy**. Scan the QR on the first screen or enter its code. Review the additions before importing. Settings and credential changes require a separate choice. Absent keys stay untouched.
+4. **Show last transfer code** works for 15 minutes or until a new copy replaces it. Keep the QR and code separate from the file. The file remains usable with its code. Verify any imported Worker connection before use.
+
+**File sync** is a separate two-way merge with a linked, encrypted file. It includes deletions. Keep an independent backup.
+
 ## Optional notifications
 
-In **Settings → Notifications**, choose a weekly summary, a one-time Compose tip, or both. Both start off. The first counted dictation unlocks a dismissible invitation. The permission prompt appears only after you select a notification. If you still need a key, **Remind me tomorrow** on the provider screen schedules one reminder for about 24 hours later. Connecting cancels the reminder.
+On first launch, Sesle requests notification permission once. If granted, weekly summaries are enabled and a single setup reminder is scheduled for about 24 hours later if you have no API key. Connecting cancels the reminder. Use **Settings → Notifications** to change these choices or enable the separate Compose tip. Previous choices survive upgrades. You can decline and still dictate.
 
 Weekly summaries cover the seven days ending Sunday at 19:00 local time. Empty weeks are skipped. A comparison appears only when the preceding week has a positive word count. After ten counted dictations, the Compose tip is scheduled for the following day if you have not used Compose since this version was installed. Completing a Compose request cancels the tip. Pausing statistics stops summaries and tips. Resetting counts clears the weekly totals and progress toward ten. Delivery timing depends on system settings and power management.
 

@@ -35,8 +35,8 @@ android {
             groovy.json.JsonOutput.toJson(providers.gradleProperty('sesleContentReportUrl').orElse('').get())
         minSdk 33
         targetSdk 36
-        versionCode 21
-        versionName "0.13.0"
+        versionCode 22
+        versionName "0.14.0"
     }
     bundle { language { enableSplit = false } }
     buildFeatures { buildConfig true }
@@ -61,6 +61,9 @@ kotlin {
 }
 
 dependencies {
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.google.android.play:app-update:2.1.0'
     implementation project(':telemetry')
     implementation project(':speech')
     testImplementation 'org.robolectric:robolectric:4.14.1'

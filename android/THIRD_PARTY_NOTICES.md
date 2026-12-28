@@ -6,6 +6,11 @@ Sesle’s own source code is available under the [MIT license](../LICENSE). The 
 
 | Component | Version | License and source |
 | --- | --- | --- |
+| ZXing Android Embedded | 4.3.0 | [Apache 2.0 · JourneyApps](https://github.com/journeyapps/zxing-android-embedded) |
+| ZXing Core | 3.5.3 | [Apache 2.0 · ZXing](https://github.com/zxing/zxing) |
+| Play In-App Updates and Play Core Common | 2.1.0 and 2.0.3 | [Play Core terms](https://developer.android.com/guide/playcore#terms) |
+| Google Play services Basement and Tasks | 18.1.0 and 18.0.2 | [Google APIs terms](https://developers.google.com/terms) |
+| AndroidX support libraries | Transitive versions resolved by Gradle | [Apache 2.0 · AndroidX](https://android.googlesource.com/platform/frameworks/support/) |
 | Kotlin Standard Library | 2.1.20 | [Apache 2.0 · JetBrains](https://github.com/JetBrains/kotlin/tree/v2.1.20) |
 | JetBrains Annotations | 13.0 | [Apache 2.0 · JetBrains](https://github.com/JetBrains/java-annotations) |
 | OkHttp | 4.12.0 | [Apache 2.0 · Square](https://github.com/square/okhttp/tree/parent-4.12.0) |

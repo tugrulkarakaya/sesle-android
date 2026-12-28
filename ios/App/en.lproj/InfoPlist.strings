@@ -1,1 +1,2 @@
 "NSMicrophoneUsageDescription" = "Record speech you choose to send to your selected provider for transcription.";
+"NSCameraUsageDescription" = "Scan a transfer QR code on your other device.";

@@ -18,10 +18,6 @@ internal fun Panels.diagnosticsPanel() {
     panel(getString(R.string.diagnostics)) {
         diagnosticOptions()
         put(action(getString(R.string.personal_done)) { close() }, top = 16)
-        put(action(getString(R.string.disable_all), true) {
-            diagnostics.telemetry.available.forEach { diagnostics.set(it, false) }
-            close()
-        }, top = 8)
     }
 }
 

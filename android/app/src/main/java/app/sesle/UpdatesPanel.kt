@@ -13,7 +13,7 @@ internal fun Panels.updatesPanel(): Unit = panel(getString(R.string.updates)) { 
         for (feed in listOf(Feed.APP, Feed.MODELS)) {
             val app = feed == Feed.APP
             val name = getString(if (app) R.string.update_version else R.string.update_catalog)
-            val value = if (app) BuildConfig.VERSION_NAME else
+            val value = if (app) BuildConfig.VERSION_NAME + " · " + state.source.title else
                 UpdateCatalog.active?.let { "v1 · ${it.revision}" } ?: getString(R.string.update_bundled)
             status.put(label("$name · $value", 16, ink, true), top = 18)
             val checked = state.success(feed)
@@ -21,10 +21,12 @@ internal fun Panels.updatesPanel(): Unit = panel(getString(R.string.updates)) { 
                 .format(Date(checked)) else getString(R.string.update_pending)
             status.put(prose(getString(R.string.update_checked) + " · " + time, dim, 14), top = 4)
             if (state.failed(feed)) status.put(prose(getString(R.string.update_failed), rust, 14), top = 4)
-            if (app) state.available?.let { tag ->
-                status.put(action(getString(R.string.update_available) + " · " + tag.substringAfter("v")) {
-                    openBrowserLink("https://github.com/tugrulkarakaya/sesle-android/releases/tag/$tag")
-                }, top = 10)
+            if (app) state.available?.let { update ->
+                val notesOnly = state.source == InstallSource.GITHUB && !matchesPublicApk()
+                if (notesOnly) status.put(prose(getString(R.string.update_signature), rust, 14), top = 8)
+                val title = if (notesOnly) getString(R.string.update_notes) + " · " + update.version
+                    else update.title(context)
+                status.put(action(title) { openBrowserLink(update.url) }, top = 10)
             }
         }
     }

@@ -125,6 +125,24 @@
 			path = "App/SyncFiles.swift";
 			sourceTree = "SOURCE_ROOT";
 		};
+		0F7D38B93EE62013156FBF3D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/TransferQr.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
+		BAC3A7F78721D75D3BAA5917 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/TransferVault.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
+		082B8DA234B127972179CDD6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/TransferView.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
 		2E84D78568033FD95B109CC6 = {
 			isa = PBXFileReference;
 			lastKnownFileType = "sourcecode.swift";
@@ -278,6 +296,9 @@
 				F5E25722D46BF1D25CCDBCDC,
 				5346F1F4FC53325393F40122,
 				388976CC4B85647CF7CE3FD7,
+				0F7D38B93EE62013156FBF3D,
+				BAC3A7F78721D75D3BAA5917,
+				082B8DA234B127972179CDD6,
 				2E84D78568033FD95B109CC6,
 				402345F06FCA815EE6BB5E91,
 				4BA37309C75FEF1859FA5DD8,
@@ -603,6 +624,18 @@
 			isa = PBXBuildFile;
 			fileRef = 388976CC4B85647CF7CE3FD7;
 		};
+		E6F65C5A333043F6BF398C63 = {
+			isa = PBXBuildFile;
+			fileRef = 0F7D38B93EE62013156FBF3D;
+		};
+		5CDC5F3AC02C0C67026C8781 = {
+			isa = PBXBuildFile;
+			fileRef = BAC3A7F78721D75D3BAA5917;
+		};
+		7938A12D3F61B6887A8C71B1 = {
+			isa = PBXBuildFile;
+			fileRef = 082B8DA234B127972179CDD6;
+		};
 		54F3A0BAE213CE0157D674FA = {
 			isa = PBXBuildFile;
 			fileRef = 2E84D78568033FD95B109CC6;
@@ -643,6 +676,9 @@
 				D2376368CDA86E14AAA6D42F,
 				FBBF316258D67207503B12B9,
 				508569E216A9808D3164EB99,
+				E6F65C5A333043F6BF398C63,
+				5CDC5F3AC02C0C67026C8781,
+				7938A12D3F61B6887A8C71B1,
 				54F3A0BAE213CE0157D674FA,
 				2DC9F7673A083036A8190693,
 				799D09EA56114C7C39F9C939,
@@ -1146,9 +1182,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.7.0";
+				MARKETING_VERSION = "0.8.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1168,9 +1204,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.7.0";
+				MARKETING_VERSION = "0.8.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

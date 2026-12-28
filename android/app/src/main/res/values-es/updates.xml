@@ -9,6 +9,8 @@
     <string name="update_bundled">Integrado</string>
     <string name="update_pending">Pendiente</string>
     <string name="update_failed">Error al comprobar. Se conservan los datos anteriores.</string>
-    <string name="updates_info">Sesle consulta GitHub a diario para buscar nuevas versiones y actualizaciones firmadas de modelos. Solo se aplican automáticamente las actualizaciones de catálogo compatibles.</string>
+    <string name="updates_info">Sesle consulta a diario el origen de la aplicación. Las actualizaciones de modelos firmadas siempre provienen de GitHub y se aplican automáticamente.</string>
     <string name="update_prices">Precios del catálogo</string>
+    <string name="update_signature">Esta instalación difiere del APK oficial de GitHub. Comprueba el paquete y la firma antes de actualizar. La desinstalación borra los datos locales.</string>
+    <string name="update_notes">Notas de la versión</string>
 </resources>
