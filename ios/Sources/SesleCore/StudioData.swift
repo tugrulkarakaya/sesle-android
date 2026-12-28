@@ -178,9 +178,19 @@ public struct Insertion {
         self.range = selection
     }
     public func applying(_ value: String, to current: String, selection: NSRange) -> (String, NSRange)? {
-        guard source.utf16.elementsEqual(current.utf16), range == selection,
-              let span = Range(range, in: source), !value.isEmpty else { return nil }
-        let edited = source.replacingCharacters(in: span, with: value)
+        guard source.utf16.elementsEqual(current.utf16), range == selection, !value.isEmpty,
+              range.location >= 0, range.location <= source.utf16.count,
+              range.length >= 0, range.length <= source.utf16.count - range.location else { return nil }
+        // Some Foundation versions round an offset inside a surrogate pair to a nearby index.
+        // A note edit must preserve complete user-perceived characters at both boundaries.
+        func boundary(_ offset: Int) -> String.Index? {
+            if offset == source.utf16.count { return source.endIndex }
+            let index = String.Index(utf16Offset: offset, in: source)
+            guard index.utf16Offset(in: source) == offset, source.indices.contains(index) else { return nil }
+            return index
+        }
+        guard let start = boundary(range.location), let end = boundary(range.location + range.length) else { return nil }
+        let edited = source.replacingCharacters(in: start..<end, with: value)
         guard edited.utf16.count <= 8192 else { return nil }
         return (edited, NSRange(location: range.location + value.utf16.count, length: 0))
     }

@@ -43,6 +43,16 @@ final class StudioTests: XCTestCase {
         let half = NSRange(location: 1, length: 1)
         XCTAssertNil(Insertion(source: text, selection: half).applying("abc", to: text, selection: half))
     }
+    func testInsertionsRequireWholeCharactersAtBothEnds() {
+        let text = "e\u{301}🎤"
+        for range in [NSRange(location: 0, length: 1), NSRange(location: 1, length: 0),
+                      NSRange(location: 2, length: 1), NSRange(location: NSNotFound, length: 1)] {
+            XCTAssertNil(Insertion(source: text, selection: range).applying("a", to: text, selection: range))
+        }
+        let end = NSRange(location: text.utf16.count, length: 0)
+        XCTAssertEqual(Insertion(source: text, selection: end).applying("!", to: text, selection: end)?.0, text + "!")
+    }
+
     func testUndoBothLanguagesTogether() {
         var draft = Draft(mode: .compose, results: ["Short", "Bref"], previous: ["Long form", "Texte long"])
         draft.undo()
