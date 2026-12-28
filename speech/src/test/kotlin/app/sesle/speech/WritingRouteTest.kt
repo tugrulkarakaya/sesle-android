@@ -203,6 +203,30 @@ class WritingRouteTest {
         }
     }
 
+    @Test fun groqRevisionUsesOneLargeModelRequestWithTheSameKeyAfterTranscription() {
+        val previous = DraftPair(Draft("en", "Previous"))
+        var calls = 0
+        val session = session(recognition()) { provider, host ->
+            assertEquals(Provider.GROQ, provider)
+            assertNull(host)
+            Fake { path, key, bytes ->
+                calls++
+                assertEquals("chat/completions", path)
+                assertEquals(speechKey, key)
+                val body = JSONObject(String(bytes!!))
+                assertEquals("openai/gpt-oss-120b", body.getString("model"))
+                val data = JSONObject(body.getJSONArray("messages").getJSONObject(1).getString("content"))
+                assertEquals("Previous", data.getJSONArray("previous").getJSONObject(0).getString("text"))
+                assertEquals("Hello", data.getString("speech"))
+                chat("""{"drafts":[{"language":"en","text":"Updated"}]}""")
+            }
+        }
+        session.begin(speechKey, SpokenLanguage.AUTO)
+        session.selectWriter(WritingAccess(WritingRoute(Provider.GROQ, "openai/gpt-oss-120b"), speechKey))
+        assertEquals(DraftPair(Draft("en", "Updated")), session.compose(wav, previous) {})
+        assertEquals(1, calls)
+    }
+
     @Test fun modeSwitchLocksExactlyOneWriterAndOnlyItGetsPreviousDrafts() {
         val previous = DraftPair(Draft("en", "Previous"))
         val writer = access(WritingRoute(Provider.ANTHROPIC, haiku))

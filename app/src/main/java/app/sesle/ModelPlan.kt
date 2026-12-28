@@ -13,6 +13,15 @@ internal enum class WritingTask(val label: Int, val detail: Int) {
     val slot get() = "writer_$name"
 }
 
+/** Each recording can trigger at most one writing request. */
+internal fun writingTask(compose: Boolean, hasDraft: Boolean, cleanup: Boolean): WritingTask? = when {
+    compose && hasDraft -> WritingTask.REVISE
+    compose -> WritingTask.COMPOSE
+    cleanup -> WritingTask.EDIT
+    else -> null
+}
+
+internal const val OSS_LARGE = "openai/gpt-oss-120b"
 internal const val WORKER_LARGE = "@cf/openai/gpt-oss-120b"
 internal const val HAIKU = "claude-haiku-5-5"
 internal const val SONNET = "claude-sonnet-5-6"
@@ -20,8 +29,8 @@ internal const val ROUTER_HAIKU = "anthropic/claude-haiku-5.5"
 internal const val ROUTER_SONNET = "anthropic/claude-sonnet-5.6"
 
 internal val Provider.writers: List<WritingRoute> get() = when (this) {
-    Provider.GROQ -> listOf(Model.TURBO.editor, "openai/gpt-oss-120b")
-    Provider.OPENROUTER -> listOf(Model.OR_TURBO.editor, "openai/gpt-oss-120b", "openai/gpt-6-luna",
+    Provider.GROQ -> listOf(Model.TURBO.editor, OSS_LARGE)
+    Provider.OPENROUTER -> listOf(Model.OR_TURBO.editor, OSS_LARGE, "openai/gpt-6-luna",
         ROUTER_HAIKU, ROUTER_SONNET)
     Provider.ANTHROPIC -> listOf(HAIKU, SONNET)
     Provider.OPENAI -> listOf(Model.OPENAI_FULL.editor)
@@ -31,7 +40,7 @@ internal val Provider.writers: List<WritingRoute> get() = when (this) {
 
 internal val WritingRoute.modelName: String get() = when (id) {
     Model.TURBO.editor, Model.CF_TURBO.editor -> "GPT-OSS 20B"
-    "openai/gpt-oss-120b", WORKER_LARGE -> "GPT-OSS 120B"
+    OSS_LARGE, WORKER_LARGE -> "GPT-OSS 120B"
     Model.OPENAI_FULL.editor, "openai/gpt-6-luna" -> "GPT-6 Luna"
     Model.GEMINI_LITE.id -> Model.GEMINI_LITE.title
     Model.GEMINI_FLASH.id -> Model.GEMINI_FLASH.title
@@ -57,11 +66,28 @@ internal val WritingRoute.summary: String get() =
 internal data class ModelPlan(
     val speech: Model,
     val router: RouterOptions,
-    val pinned: Map<WritingTask, WritingRoute>
+    val pinned: Map<WritingTask, WritingRoute>,
+    val workerHasLarge: Boolean = false
 ) {
-    val defaultWriter get() = WritingRoute(speech.provider, if (speech.provider == Provider.OPENROUTER)
+    private val builtInWriter get() = WritingRoute(speech.provider, if (speech.provider == Provider.OPENROUTER)
         router.editor else speech.editor)
-    fun writer(task: WritingTask): WritingRoute = pinned[task] ?: defaultWriter
+    // Upgrade only the standard 20B preset, never a custom OpenRouter editor or a legacy Worker.
+    fun automaticWriter(task: WritingTask): WritingRoute {
+        val base = builtInWriter
+        if (task != WritingTask.REVISE) return base
+        return when (speech.provider) {
+            Provider.GROQ, Provider.OPENROUTER -> if (base.id == Model.TURBO.editor) base.copy(id = OSS_LARGE) else base
+            Provider.CLOUDFLARE -> base.copy(id = WORKER_LARGE)
+            Provider.WORKER -> if (workerHasLarge) base.copy(id = WORKER_LARGE) else base
+            else -> base
+        }
+    }
+
+    fun writer(task: WritingTask): WritingRoute = pinned[task] ?: automaticWriter(task)
+
+    // A speech adapter already has its built-in editor. All other routes require selectWriter().
+    fun separateWriter(task: WritingTask): WritingRoute? = writer(task).takeUnless { it == builtInWriter }
+
     fun withWriter(task: WritingTask, value: WritingRoute?) =
         copy(pinned = if (value == null) pinned - task else pinned + (task to value))
 

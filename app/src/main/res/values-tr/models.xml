@@ -2,7 +2,7 @@
     <string name="quick_start">Groq’a bağlan</string>
     <string name="quick_subtitle">Groq’un sınırlı ücretsiz kotası var. Mevcut anahtarını da kullanabilirsin.</string>
     <string name="quick_help">Groq anahtarın yok mu? Aşağıdaki bağlantıdan giriş yap ve “Create API Key”i seç. Anahtarı kopyalayıp Sesle’ye dön.</string>
-    <string name="quick_defaults">Whisper Turbo söylediklerini yazıya döker. GPT-OSS 20B metni düzenler ve taslak yazar.</string>
+    <string name="quick_defaults">Whisper Turbo sesi yazıya döker. GPT-OSS 20B metni düzenler ve taslak yazar. 120B taslağı düzeltir.</string>
     <string name="models_advanced">Gelişmiş</string>
     <string name="advanced_hint">Başka bir hizmet veya kendi Cloudflare Worker’ını kullan</string>
     <string name="role_speech">Konuşma tanıma</string>
@@ -10,15 +10,15 @@
     <string name="role_compose_detail">Mesaj yazmak veya çevirmek için sesli talebini metin olarak alır.</string>
     <string name="role_revise_detail">Mevcut taslağı ve yeni talimatlarını metin olarak alır.</string>
     <string name="voice_destinations">Sesin yalnızca konuşma tanıma hizmetine gider. Her yazım hizmeti kendi adımı için gereken metni alır.</string>
-    <string name="advanced_guide">Her adım için bir hizmet ve model seç. Özel bir seçim yapmadığın adımlarda konuşma tanıma hizmetinin varsayılan yazım modeli kullanılır.</string>
+    <string name="advanced_guide">Her kayıtta en fazla biri çalışır. Otomatik seçimler ses hizmetine bağlıdır. Sabit seçimler hizmet değişse de korunur.</string>
     <string name="advanced_after">Claude metinle çalışır. Önce bir ses hizmeti seç, ardından Modeller ve maliyet bölümünde istediğin yazım adımına Claude’u ata.</string>
-    <string name="role_default">Ses hizmetinin varsayılanını kullan</string>
+    <string name="role_default">Otomatik seçimi kullan</string>
     <string name="role_linked">Ses hizmetine bağlı</string>
-    <string name="role_custom">Özel</string>
+    <string name="role_custom">Sabit</string>
     <string name="role_apply">%1$s için kullan</string>
-    <string name="writer_change">Yazım modelini değiştir</string>
+    <string name="writer_change">Akıllı düzenleme modelini değiştir</string>
     <string name="role_reset">Yazım modellerini sıfırla</string>
-    <string name="role_reset_detail">Akıllı düzenleme, Anlat → Yaz ve taslak düzeltme için %1$s kullan. Kayıtlı anahtarların ve ses modelin değişmez.</string>
+    <string name="role_reset_detail">Tüm yazım görevlerini Otomatik seçime döndür. Anahtarların ve ses modelin aynı kalır.</string>
     <string name="writer_missing">%1$s için kullandığın hizmete yeniden bağlan veya Modeller ve maliyet bölümünden başka bir model seç.</string>
     <string name="err_writer_disconnected">Yazım hizmeti kullanılamıyor. Modeller ve maliyet bölümünü kontrol et.</string>
     <string name="err_anthropic_key">Anthropic API anahtarını kontrol et. sk-ant- ile başlamalı.</string>
@@ -27,8 +27,7 @@
     <string name="writer_worker_update">GPT-OSS 120B için Worker’ını güncelle ve yeniden doğrula. Mevcut kurulumunla GPT-OSS 20B kullanabilirsin.</string>
     <string name="writer_worker_guide">Worker güncelleme rehberi ↗</string>
     <string name="writer_cost_only">Yalnızca yazım</string>
-    <string name="writer_pinned_notice">Özel olarak seçtiğin yazım modelleri korunur.</string>
-    <string name="writer_following">Varsayılan yazım modeli · %1$s</string>
+    <string name="writer_pinned_notice">Sabit modellerin korunur.</string>
     <string name="writer_invalid">Yeniden bağlan</string>
     <string name="writer_disconnect">Yeniden bağlanana veya başka bir model seçene kadar bu anahtarı kullanan adımlar çalışmaz.</string>
     <string name="writer_split">Taslağı %1$s yazar. Düzeltme istediğinde taslak ve talimatların %2$s hizmetine gönderilir.</string>
@@ -48,7 +47,7 @@
     <string name="cost_source">Fiyatlar ve kaynaklar ↗</string>
     <string name="cost_first">Ücretsiz kotalar bu tutarın bir kısmını veya tamamını karşılayabilir.</string>
     <string name="writer_next">Seçimi gözden geçir</string>
-    <string name="writer_default_label">Varsayılan yazım modeli</string>
+    <string name="writer_default_label">Varsayılan yazım modelleri</string>
     <string name="writer_ai_notice">OpenRouter sesi bir konuşma tanıma hizmetine iletir.</string>
     <string name="cf_account">Hesap kimliği (Account ID)</string>
     <string name="cf_token">Workers AI API tokenı</string>
@@ -59,4 +58,12 @@
     <string name="other_provider">Başka bir sağlayıcı kullan</string>
     <string name="other_provider_hint">OpenRouter, OpenAI, Gemini veya Cloudflare</string>
     <string name="key_return">Yeni veya mevcut Groq anahtarını aşağıya yapıştır, ardından doğrula ve kaydet.</string>
+    <string name="speech_scope">Her kaydı metne dönüştürür.</string>
+    <string name="speech_change_scope">Ses hizmetini değiştirince yalnızca Otomatik yazım modelleri değişir. Sabit seçimlerin korunur.</string>
+    <string name="writing_by_task">Göreve göre yazım</string>
+    <string name="edit_scope">Normal diktede yazımı ve noktalamayı düzeltir.</string>
+    <string name="compose_scope_short">Talimatlarınla yeni taslak yazar.</string>
+    <string name="revise_scope">Mevcut taslağı talimatınla değiştirir.</string>
+    <string name="fixed_scope">Yalnızca %1$s değişir. Ses hizmetini değiştirsen de bu seçim sabit kalır.</string>
+    <string name="automatic_scope">Yalnızca %1$s otomatik seçime döner ve ses hizmetine bağlı olarak değişir.</string>
 </resources>

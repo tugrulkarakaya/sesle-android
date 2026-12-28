@@ -13,7 +13,7 @@
     <string name="router_custom">ID de modelo personalizado</string>
     <string name="router_id_hint">Insira um modelo de chat do OpenRouter</string>
     <string name="router_id_error">Use o formato provedor/modelo para o ID do modelo de texto.</string>
-    <string name="router_oss">Edição diária econômica</string>
+    <string name="router_oss">20B para editar e redigir, 120B para revisar</string>
     <string name="router_luna">Modelo de escrita eficiente da OpenAI</string>
     <string name="router_large">Modelo maior para instruções detalhadas</string>
 </resources>

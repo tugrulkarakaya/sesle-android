@@ -11,8 +11,8 @@
     <string name="guide_transcribe">Para gravações enviadas ao terminar</string>
     <string name="guide_cf">Usa o Cloudflare Workers AI</string>
     <string name="guide_scribe">Envia a gravação para a ElevenLabs ao terminar</string>
-    <string name="guide_change">Trocar modelo</string>
-    <string name="guide_manage">Escolha um serviço para adicionar, substituir ou remover a chave.</string>
+    <string name="speech_model_label">Modelo de voz</string>
+    <string name="guide_manage">Adicione, troque ou remova chaves aqui. Escolha os modelos em Modelos e custo.</string>
     <string name="guide_bubble_ready">Balão ativado</string>
     <string name="guide_enable">Ativar balão</string>
     <string name="guide_access">Permissão de acessibilidade</string>

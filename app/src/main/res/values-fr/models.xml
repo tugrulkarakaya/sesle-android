@@ -2,7 +2,7 @@
     <string name="quick_start">Connecter Groq</string>
     <string name="quick_subtitle">Groq propose un forfait gratuit limité. Tu peux aussi utiliser une clé existante.</string>
     <string name="quick_help">Pas de clé Groq ? Ouvre le lien, connecte-toi et choisis « Create API Key ». Copie la clé et reviens dans Sesle.</string>
-    <string name="quick_defaults">Whisper Turbo transcrit. GPT-OSS 20B corrige et rédige.</string>
+    <string name="quick_defaults">Whisper Turbo transcrit. GPT-OSS 20B corrige et rédige. 120B révise.</string>
     <string name="models_advanced">Avancé</string>
     <string name="advanced_hint">Utilise un autre service ou ton propre Worker Cloudflare</string>
     <string name="role_speech">Reconnaissance vocale</string>
@@ -10,15 +10,15 @@
     <string name="role_compose_detail">Reçoit tes consignes orales sous forme de texte pour rédiger ou traduire un message.</string>
     <string name="role_revise_detail">Reçoit le brouillon actuel et tes nouvelles consignes sous forme de texte.</string>
     <string name="voice_destinations">Seul le service de reconnaissance vocale reçoit l’audio. Chaque service de rédaction reçoit le texte dont il a besoin.</string>
-    <string name="advanced_guide">Choisis un service et un modèle pour chaque étape. La rédaction utilise le service de reconnaissance vocale jusqu’à ce que tu choisisses un modèle pour cette étape.</string>
+    <string name="advanced_guide">Une seule tâche au maximum par enregistrement. Auto suit le service vocal. Fixe conserve votre choix.</string>
     <string name="advanced_after">Claude traite le texte. Choisissez un service de transcription, puis Claude pour la rédaction dans Modèles et coût.</string>
-    <string name="role_default">Utiliser le modèle par défaut du service vocal</string>
+    <string name="role_default">Utiliser la sélection automatique</string>
     <string name="role_linked">Lié au service vocal</string>
-    <string name="role_custom">Personnalisé</string>
+    <string name="role_custom">Fixe</string>
     <string name="role_apply">Utiliser pour « %1$s »</string>
-    <string name="writer_change">Changer de modèle de rédaction</string>
+    <string name="writer_change">Changer le modèle de correction intelligente</string>
     <string name="role_reset">Réinitialiser les modèles de rédaction</string>
-    <string name="role_reset_detail">Utiliser %1$s pour corriger, rédiger et réviser. Tes clés enregistrées et ton modèle de reconnaissance vocale restent inchangés.</string>
+    <string name="role_reset_detail">Rétablissez le mode Auto pour toutes les tâches de rédaction. Les clés et le modèle vocal restent inchangés.</string>
     <string name="writer_missing">Reconnecte le service pour « %1$s » ou choisis un autre modèle dans « Modèles et coût ».</string>
     <string name="err_writer_disconnected">Service de rédaction indisponible. Vérifie « Modèles et coût ».</string>
     <string name="err_anthropic_key">Vérifie ta clé API Anthropic. Elle doit commencer par sk-ant-.</string>
@@ -27,8 +27,7 @@
     <string name="writer_worker_update">Pour utiliser GPT-OSS 120B, mets à jour ton Worker et vérifie-le à nouveau. GPT-OSS 20B reste disponible avec ta configuration actuelle.</string>
     <string name="writer_worker_guide">Guide de mise à jour du Worker ↗</string>
     <string name="writer_cost_only">Rédaction uniquement</string>
-    <string name="writer_pinned_notice">Les modèles de rédaction que tu as choisis restent sélectionnés.</string>
-    <string name="writer_following">Modèle de rédaction par défaut · %1$s</string>
+    <string name="writer_pinned_notice">Les modèles fixes sont conservés.</string>
     <string name="writer_invalid">Reconnecter</string>
     <string name="writer_disconnect">Les étapes qui utilisent cette clé seront suspendues jusqu’à ce que tu reconnectes le service ou choisisses un autre modèle.</string>
     <string name="writer_split">%1$s rédige le brouillon. Pour les révisions, %2$s reçoit le brouillon et tes consignes.</string>
@@ -48,7 +47,7 @@
     <string name="cost_source">Voir les tarifs et les sources ↗</string>
     <string name="cost_first">Les quotas gratuits peuvent couvrir tout ou partie du coût.</string>
     <string name="writer_next">Vérifier la sélection</string>
-    <string name="writer_default_label">Rédaction par défaut</string>
+    <string name="writer_default_label">Modèles de rédaction par défaut</string>
     <string name="writer_ai_notice">OpenRouter transmet l’audio à un service de reconnaissance vocale.</string>
     <string name="cf_account">Identifiant du compte</string>
     <string name="cf_token">Jeton API Workers AI</string>
@@ -59,4 +58,12 @@
     <string name="other_provider">Utiliser un autre fournisseur</string>
     <string name="other_provider_hint">OpenRouter, OpenAI, Gemini ou Cloudflare</string>
     <string name="key_return">Colle ta clé Groq, nouvelle ou existante, puis vérifie-la et enregistre-la.</string>
+    <string name="speech_scope">Transcrit chaque enregistrement.</string>
+    <string name="speech_change_scope">Changer de service vocal met à jour les modèles en mode Auto. Les modèles fixes restent les mêmes.</string>
+    <string name="writing_by_task">Rédaction par tâche</string>
+    <string name="edit_scope">Corrige la dictée simple.</string>
+    <string name="compose_scope_short">Crée un brouillon selon vos consignes.</string>
+    <string name="revise_scope">Modifie un brouillon existant.</string>
+    <string name="fixed_scope">Seule la tâche %1$s change. Ce choix reste fixe si vous changez de service vocal.</string>
+    <string name="automatic_scope">Seule la tâche %1$s repasse en mode Auto et suivra le service vocal.</string>
 </resources>

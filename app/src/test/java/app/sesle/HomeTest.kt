@@ -77,6 +77,9 @@ class HomeTest {
         assertEquals(WritingRoute(Provider.CLOUDFLARE, WORKER_LARGE), prefs.writer(WritingTask.EDIT))
         assertEquals(Model.CF_DIRECT.editor, prefs.writer(WritingTask.COMPOSE).id)
         assertFalse(prefs.available(WritingRoute(Provider.WORKER, WORKER_LARGE)))
+        val revision = WritingRoute(Provider.CLOUDFLARE, WORKER_LARGE)
+        assertEquals(revision, prefs.writer(WritingTask.REVISE))
+        assertEquals(revision, prefs.plan.separateWriter(WritingTask.REVISE))
         captureSheet("cloudflare-models")
         prefs.forget(Provider.CLOUDFLARE)
         assertFalse(prefs.hasKey)
@@ -129,7 +132,7 @@ class HomeTest {
         panel.tap("Close")
         assertEquals(Model.TURBO,home.prefs.model)
         view.tap("Connect Groq")
-        assertNull(panel.find("Change model"))
+        assertNull(panel.find("Speech model"))
         assertNotNull(panel.find("Groq API key"))
         assertNotNull(panel.find("Get Groq key ↗"))
         assertNotNull(panel.find(home.getString(R.string.quick_help)))
@@ -254,6 +257,20 @@ class HomeTest {
         other.pause().stop().destroy()
     }
 
+    @Config(qualifiers = "tr-w320dp-h640dp-xhdpi")
+    @Test fun openRouterShowsTheRoutingChoicesOnCompactScreens() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        try {
+            home.dialogs.key(Model.OR_TURBO)
+            panel.tap(home.getString(R.string.router_route))
+            assertTrue(panel.find(home.getString(R.string.router_cost))!!.isShown)
+            captureSheet("openrouter-compact-tr")
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
     @Test fun openRouterSurfacesEditorAndRoutingWithoutChangingTheProvider() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val home = controller.get()
@@ -261,13 +278,15 @@ class HomeTest {
         panel.tap("Advanced")
         panel.tap("OpenRouter")
         assertNotNull(panel.find(Model.OR_TURBO.title))
-        assertNotNull(panel.find("GPT-OSS 20B"))
+        assertNotNull(panel.find("GPT-OSS 20B + 120B"))
         captureSheet("openrouter")
+        panel.tap("Speech model")
+        captureSheet("openrouter-model")
         panel.tap("Speech provider preference")
         assertNotNull(panel.find("Prefer speed"))
         captureSheet("openrouter-routing")
         panel.tap("Prefer speed")
-        panel.tap("Writing default")
+        panel.tap("Writing defaults")
         captureSheet("openrouter-writing")
         panel.tap("GPT-6 Luna")
         panel.tap("Close")
@@ -426,6 +445,60 @@ class HomeTest {
         controller.pause().stop().destroy()
     }
 
+    @Config(qualifiers = "tr-w320dp-h640dp-xhdpi")
+    @Test fun automaticGroqModelsFitOnACompactScreen() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        try {
+            home.getSharedPreferences("local", 0).edit().putString("secret", "fixture").apply()
+            home.dialogs.models()
+            captureSheet("models-compact-tr")
+            panel.tap(home.getString(R.string.compose_revise))
+            assertNotNull(panel.find("Groq · GPT-OSS 120B"))
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test fun existingOpenRouterAccountHasSeparateModelAndKeyForms() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val home = controller.get()
+        try {
+            val local = home.getSharedPreferences("local", 0)
+            local.edit().putString("routerSecret", "fixture").putString("model", "OR_FULL")
+                .putString("routerRoute", "FASTEST").apply()
+            val start = home.prefs.plan
+            home.dialogs.models()
+            assertNotNull(panel.find("OpenRouter · GPT-OSS 120B"))
+            assertNotNull(panel.find("Speech provider preference · Prefer speed"))
+            panel.tap("API keys")
+            panel.tap("OpenRouter")
+            assertNotNull(panel.find("OpenRouter API key"))
+            assertNull(panel.find("Speech model"))
+            assertNull(panel.find("Speech provider preference"))
+            assertNull(panel.find("Writing defaults"))
+            panel.tap("Back")
+            panel.tap("Back")
+            panel.tap("Speech recognition")
+            panel.tap("OpenRouter")
+            assertNull(panel.find("OpenRouter API key"))
+            assertNull(panel.find("Get OpenRouter key ↗"))
+            assertNotNull(panel.find("Prefer speed"))
+            assertNotNull(panel.find(Model.OR_FULL.title))
+            assertNotNull(panel.find("Writing defaults"))
+            panel.tap("Prefer speed")
+            captureSheet("openrouter-saved")
+            panel.tap("Auto")
+            panel.tap("Writing defaults")
+            panel.tap("GPT-6 Luna")
+            assertTrue(panel.find("GPT-6 Luna")!!.isShown)
+            panel.tap("Back")
+            assertEquals(start, home.prefs.plan)
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
     @Test fun advancedSelectionShowsTheActualModelAndMonthlyCostBeforeSaving() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val home = controller.get()
@@ -454,7 +527,7 @@ class HomeTest {
         captureSheet("choose-worker-120")
         panel.tap("Use for Compose")
         assertEquals(WORKER_LARGE, prefs.writer(WritingTask.COMPOSE).id)
-        assertEquals(Model.CF_TURBO.editor, prefs.writer(WritingTask.REVISE).id)
+        assertEquals(WORKER_LARGE, prefs.writer(WritingTask.REVISE).id)
         panel.tap("Revise")
         panel.tap("Claude")
         panel.tap("Claude Haiku 5.5")
@@ -468,9 +541,10 @@ class HomeTest {
         panel.tap("Cancel")
         assertEquals(2, prefs.plan.pinned.size)
         panel.tap("Reset writing models")
-        panel.tap("Use speech default")
+        panel.tap("Use automatic selection")
         assertTrue(prefs.plan.pinned.isEmpty())
         assertTrue(prefs.connected(Provider.ANTHROPIC))
+        assertEquals(WORKER_LARGE, prefs.plan.separateWriter(WritingTask.REVISE)?.id)
         assertEquals(Model.CF_TURBO, prefs.model)
         controller.pause().stop().destroy()
     }
@@ -495,6 +569,8 @@ class HomeTest {
         assertTrue(prefs.plan.pinned.isEmpty())
         assertTrue(prefs.hasKey)
         assertFalse(prefs.available(WritingRoute(Provider.WORKER, WORKER_LARGE)))
+        assertEquals(Model.CF_TURBO.editor, prefs.writer(WritingTask.REVISE).id)
+        assertNull(prefs.plan.separateWriter(WritingTask.REVISE))
         controller.pause().stop().destroy()
     }
 

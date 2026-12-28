@@ -2,7 +2,6 @@ package app.sesle
 
 import android.content.Context
 import android.view.View
-import android.widget.LinearLayout
 import app.sesle.speech.*
 
 /** Keep the active microphone route and all text destinations on one screen. */
@@ -11,37 +10,49 @@ internal fun Panels.models(): Unit {
     panel(getString(R.string.provider_model)) {
         val plan = prefs.plan
         val back = { models() }
-        put(estimateCard(plan, prefs.cleanup), top = 10)
-        put(label(getString(R.string.models_advanced), 15, dim, true).apply {
+        val speech = plan.speech
+        val speechDetail = if (speech.provider == Provider.OPENROUTER)
+            getString(R.string.router_route) + " · " + getString(plan.router.route.label)
+        else getString(R.string.speech_scope)
+        put(stepRow(getString(R.string.role_speech), speech.title, speech.provider, speechDetail) {
+            providerPicker(false, back)
+        }.apply { background = shape(white, 20, rule) }, top = 10)
+        put(label(getString(R.string.writing_by_task), 16, ink, true).apply {
             isAccessibilityHeading = true
         }, top = 18)
+        put(prose(getString(R.string.advanced_guide), size = 14), top = 5)
         put(column().apply {
             background = shape(white, 20, rule)
-            put(stepRow(getString(R.string.role_speech), plan.speech.title, plan.speech.provider) {
-                providerPicker(false, back)
-            })
             for (task in WritingTask.entries) {
                 val writer = plan.writer(task)
                 val status = when {
                     task == WritingTask.EDIT && !prefs.cleanup -> R.string.nav_off
                     !prefs.available(writer) -> R.string.writer_invalid
                     task in plan.pinned -> R.string.role_custom
-                    else -> null
+                    else -> R.string.home_auto
                 }
-                divider(62)
-                put(stepRow(getString(task.label), writer.summary, writer.provider, status) {
+                if (childCount > 0) divider(62)
+                val hint = when (task) {
+                    WritingTask.EDIT -> R.string.edit_scope
+                    WritingTask.COMPOSE -> R.string.compose_scope_short
+                    WritingTask.REVISE -> R.string.revise_scope
+                }
+                put(stepRow(getString(task.label), writer.summary, writer.provider, getString(hint), status) {
                     chooseWriter(task, back)
                 })
             }
-        }, top = 8)
-        put(prose(getString(R.string.advanced_guide), size = 14), top = 11)
+        }, top = 10)
+        put(estimateCard(plan, prefs.cleanup), top = 14)
         put(option(R.drawable.key, getString(R.string.home_api_keys), getString(R.string.home_manage_connections)) {
             connections(back)
         }.apply { background = shape(white, 18, rule) }, top = 12)
         if (plan.pinned.isNotEmpty()) {
             put(action(getString(R.string.role_reset), true) {
                 panel(getString(R.string.role_reset), back) {
-                    explain(getString(R.string.role_reset_detail, plan.defaultWriter.summary))
+                    val reset = plan.copy(pinned = emptyMap())
+                    explain(getString(R.string.role_reset_detail))
+                    explain(writingSummary(reset, prefs.cleanup))
+                    put(estimateCard(reset, prefs.cleanup, true), top = 12)
                     put(action(getString(R.string.role_default)) {
                         prefs.resetWriters()
                         home.resetError()
@@ -55,19 +66,43 @@ internal fun Panels.models(): Unit {
     }
 }
 
+/** Preview the actual destinations, including overrides, before a change is applied. */
+internal fun Context.writingSummary(plan: ModelPlan, cleanup: Boolean): String =
+    WritingTask.entries.filter { cleanup || it != WritingTask.EDIT }.groupBy { plan.writer(it) }.entries.joinToString("\n") { (writer, tasks) ->
+        val roles = tasks.joinToString(" + ") { getString(it.label) }
+        val model = when {
+            !writer.valid -> getString(R.string.router_id_hint)
+            writer.provider == plan.speech.provider -> writer.modelName
+            else -> writer.summary
+        }
+        "$roles · $model"
+    }
+
 private fun Context.stepRow(
-    title: String, model: String, provider: Provider, status: Int? = null, tap: () -> Unit
+    title: String, model: String, provider: Provider, hint: String, status: Int? = null, tap: () -> Unit
 ) = row().apply {
-    pad(13, 12)
+    pad(13, 13)
     put(providerBadge(provider), 38, 38)
-    val detail = if (status == null) title else "$title · " + getString(status)
+    val state = status?.let { getString(it) }
     put(column().apply {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        put(label(detail, 14, if (status == R.string.writer_invalid) rust else dim))
-        put(label(model, 15, if (status == R.string.nav_off) dim else ink, true), top = 3)
+        put(row().apply {
+            put(label(title, 16, ink, true), 0, weight = 1f)
+            if (state != null) put(label(state, 12, when (status) {
+                R.string.writer_invalid -> rust
+                R.string.role_custom -> green
+                else -> dim
+            }, true).apply {
+                background = shape(if (status == R.string.role_custom) mint else paper, 10)
+                pad(7, 3)
+                maxWidth = dp(110)
+            }, WRAP, left = 5)
+        })
+        put(label(model, 14, if (status == R.string.nav_off) dim else green, true), top = 3)
+        put(label(hint, 13, dim), top = 3)
     }, 0, weight = 1f, left = 11)
     put(icon(R.drawable.right, muted), 18, 18, left = 8)
-    contentDescription = "$detail. $model"
+    contentDescription = listOfNotNull(title, state, model, hint).joinToString(". ")
     press(18, tap)
 }
 
@@ -83,7 +118,7 @@ internal fun Panels.chooseWriter(task: WritingTask, back: () -> Unit): Unit =
                 background = shape(white, 18, rule)
             }, top = 10)
         }
-        put(pickerRow(getString(R.string.role_default), plan.defaultWriter.summary, task !in plan.pinned,
+        put(pickerRow(getString(R.string.role_default), plan.automaticWriter(task).summary, task !in plan.pinned,
             mark = plan.speech.provider.mark) {
             if (task !in plan.pinned) back() else reviewWriter(task, null, here, back)
         }, top = 12)
@@ -122,7 +157,7 @@ private fun Panels.writerChoices(
                 getString(R.string.writer_worker_update)
             else -> getString(R.string.cost_preview) + " · " + monthly(next, prefs.cleanup)
         }
-        put(pickerRow(candidate.modelName, caption, plan.pinned[task] == candidate) {
+        put(pickerRow(candidate.modelName, caption, plan.writer(task) == candidate) {
             reviewWriter(task, candidate, here, done)
         }, top = 10)
     }
@@ -156,7 +191,7 @@ private fun Panels.reviewWriter(
             put(prose(if (requested == null) getString(R.string.role_linked) else writer.id, size = 13), top = 4)
         }, 0, weight = 1f, left = 11)
     }, top = 10)
-    explain(getString(task.detail))
+    explain(getString(if (requested == null) R.string.automatic_scope else R.string.fixed_scope, getString(task.label)))
     put(estimateCard(next, prefs.cleanup, true), top = 12)
     if (task == WritingTask.EDIT && !prefs.cleanup) explain(getString(R.string.cost_edit_off))
     if (writer.provider == Provider.WORKER && writer.id == WORKER_LARGE && !ready && prefs.connected(Provider.WORKER)) {

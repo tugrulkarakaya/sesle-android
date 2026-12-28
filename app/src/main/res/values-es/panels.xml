@@ -18,7 +18,6 @@
     <string name="live_notice">Live envía el audio a ElevenLabs a través de Cloudflare mientras grabas. Cancelar no retira el audio ya enviado.</string>
     <string name="cleanup_notice">La edición inteligente envía el texto a %1$s.</string>
     <string name="provider_model">Modelos y coste</string>
-    <string name="choose_model">Elige un modelo</string>
     <string name="stream_mode">Experimental · Transmisión mientras hablas</string>
     <string name="editor_hint">Editor · %1$s</string>
     <string name="worker_warning">Una dirección de Worker y un token de acceso. Solo Live requiere una clave de ElevenLabs.</string>
@@ -63,4 +62,6 @@
     <string name="help_restricted">Si Android restringe el servicio, consulta el menú de información de la app. Permite los ajustes restringidos solo si confías en el origen de la app.</string>
     <string name="privacy_local">No se guarda el audio. Las notas, el historial, las estadísticas, el diccionario y los atajos se cifran aquí. Las copias, los envíos y las exportaciones salen de Sesle.</string>
     <string name="privacy_remote">La grabación solo comienza al tocar el micrófono. Los proveedores pueden conservar los datos según sus políticas. Sesle no incluye anuncios ni servidores intermediarios del desarrollador. Puedes eliminar las claves guardadas en Ajustes.</string>
+    <string name="choice_expanded">Lista abierta</string>
+    <string name="choice_collapsed">Lista cerrada</string>
 </resources>

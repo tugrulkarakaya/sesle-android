@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.12.0 (19) · `app.sesle`
+Android 0.12.1 (20) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 

@@ -13,7 +13,7 @@
     <string name="router_custom">Custom model ID</string>
     <string name="router_id_hint">Enter a chat model from OpenRouter</string>
     <string name="router_id_error">Enter a text model ID in provider/model format.</string>
-    <string name="router_oss">Low-cost everyday editing</string>
+    <string name="router_oss">20B for editing and Compose, 120B for Revise</string>
     <string name="router_luna">OpenAI’s efficient writing model</string>
     <string name="router_large">Larger model for detailed instructions</string>
 </resources>

@@ -2,7 +2,7 @@
     <string name="quick_start">Connect Groq</string>
     <string name="quick_subtitle">Groq offers a limited free plan. You can also use an existing key.</string>
     <string name="quick_help">New to Groq? Open the link below, sign in and choose Create API Key. Copy the key and return to Sesle.</string>
-    <string name="quick_defaults">Whisper Turbo listens. GPT-OSS 20B edits and writes.</string>
+    <string name="quick_defaults">Whisper Turbo transcribes. GPT-OSS 20B edits and drafts. 120B revises.</string>
     <string name="models_advanced">Advanced</string>
     <string name="advanced_hint">Use another service or your own Cloudflare Worker</string>
     <string name="role_speech">Speech recognition</string>
@@ -10,15 +10,15 @@
     <string name="role_compose_detail">Receives your spoken instructions as text to draft or translate a message.</string>
     <string name="role_revise_detail">Receives the current draft and your new instructions as text.</string>
     <string name="voice_destinations">Only the speech service receives audio. Each writing service gets the text it needs.</string>
-    <string name="advanced_guide">Choose a service and model for each step. Writing follows the speech service until you choose a model for that step.</string>
+    <string name="advanced_guide">Each recording uses at most one of these. Auto follows the speech service. Fixed keeps your choice.</string>
     <string name="advanced_after">Claude handles text. Choose a speech service first, then select Claude for a writing step in Models &amp; cost.</string>
-    <string name="role_default">Use speech default</string>
+    <string name="role_default">Use automatic selection</string>
     <string name="role_linked">Follows speech</string>
-    <string name="role_custom">Custom</string>
+    <string name="role_custom">Fixed</string>
     <string name="role_apply">Use for %1$s</string>
-    <string name="writer_change">Change writing model</string>
+    <string name="writer_change">Change Smart editing model</string>
     <string name="role_reset">Reset writing models</string>
-    <string name="role_reset_detail">Use %1$s for editing, composing and revisions. Your saved keys and speech model will stay as they are.</string>
+    <string name="role_reset_detail">Return all writing tasks to Auto. Your keys and speech model stay the same.</string>
     <string name="writer_missing">Reconnect the service for %1$s or choose another model in Models &amp; cost.</string>
     <string name="err_writer_disconnected">Writing service unavailable. Check Models &amp; cost.</string>
     <string name="err_anthropic_key">Check your Anthropic API key. It should start with sk-ant-.</string>
@@ -27,8 +27,7 @@
     <string name="writer_worker_update">To use GPT-OSS 120B, update your Worker and verify it again. Your current setup still supports GPT-OSS 20B.</string>
     <string name="writer_worker_guide">Worker update guide ↗</string>
     <string name="writer_cost_only">Writing only</string>
-    <string name="writer_pinned_notice">Your custom writing models will stay selected.</string>
-    <string name="writer_following">Default writing model · %1$s</string>
+    <string name="writer_pinned_notice">Fixed models stay the same.</string>
     <string name="writer_invalid">Reconnect</string>
     <string name="writer_disconnect">Steps that use this key will pause until you reconnect or choose another model.</string>
     <string name="writer_split">%1$s writes the draft. For revisions, %2$s receives the draft and your instructions.</string>
@@ -48,7 +47,7 @@
     <string name="cost_source">View rates and sources ↗</string>
     <string name="cost_first">Free allowances may cover some or all of this.</string>
     <string name="writer_next">Review selection</string>
-    <string name="writer_default_label">Writing default</string>
+    <string name="writer_default_label">Writing defaults</string>
     <string name="writer_ai_notice">OpenRouter forwards audio to a speech provider.</string>
     <string name="cf_account">Account ID</string>
     <string name="cf_token">Workers AI API token</string>
@@ -59,4 +58,12 @@
     <string name="other_provider">Use another provider</string>
     <string name="other_provider_hint">OpenRouter, OpenAI, Gemini or Cloudflare</string>
     <string name="key_return">Paste your new or existing Groq key below, then verify and save.</string>
+    <string name="speech_scope">Turns every recording into text.</string>
+    <string name="speech_change_scope">Changing the speech service updates Auto models. Fixed models stay the same.</string>
+    <string name="writing_by_task">Writing by task</string>
+    <string name="edit_scope">Cleans up regular dictation.</string>
+    <string name="compose_scope_short">Writes a new draft from instructions.</string>
+    <string name="revise_scope">Updates an existing draft.</string>
+    <string name="fixed_scope">Only %1$s changes. This choice stays fixed even if you change speech services.</string>
+    <string name="automatic_scope">Only %1$s returns to Auto. It will follow your speech service.</string>
 </resources>

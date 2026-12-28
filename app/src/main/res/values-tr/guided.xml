@@ -11,8 +11,8 @@
     <string name="guide_transcribe">Durdurduğunda gönderilen kayıtlar için</string>
     <string name="guide_cf">Cloudflare Workers AI üzerinde çalışır</string>
     <string name="guide_scribe">Durdurduğunda kaydı ElevenLabs’a gönderir</string>
-    <string name="guide_change">Modeli değiştir</string>
-    <string name="guide_manage">Anahtar eklemek, yenilemek veya kaldırmak için bir hizmet seç.</string>
+    <string name="speech_model_label">Ses tanıma modeli</string>
+    <string name="guide_manage">Burada anahtar ekleyebilir, değiştirebilir veya silebilirsin. Model seçimi için Modeller ve maliyet bölümüne git.</string>
     <string name="guide_bubble_ready">Baloncuk açık</string>
     <string name="guide_enable">Baloncuğu aç</string>
     <string name="guide_access">Erişilebilirlik izni</string>

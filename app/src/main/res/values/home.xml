@@ -12,7 +12,7 @@
     <string name="home_progress_description">Setup steps completed, %1$d out of 2</string>
     <string name="home_choose_provider">Choose provider</string>
     <string name="home_api_keys">API keys</string>
-    <string name="home_manage_connections">Manage connections</string>
+    <string name="home_manage_connections">Add, replace or remove keys</string>
     <string name="home_microphone">Microphone</string>
     <string name="home_mic_granted">Access granted</string>
     <string name="home_mic_allow">Allow audio recording</string>

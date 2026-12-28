@@ -13,7 +13,7 @@
     <string name="router_custom">Eigene Modell-ID</string>
     <string name="router_id_hint">Ein Chatmodell von OpenRouter eingeben</string>
     <string name="router_id_error">Textmodell-ID im Format Anbieter/Modell eingeben.</string>
-    <string name="router_oss">Günstig für den Alltag</string>
+    <string name="router_oss">20B zum Korrigieren und Entwerfen, 120B zum Überarbeiten</string>
     <string name="router_luna">Effizientes Textmodell von OpenAI</string>
     <string name="router_large">Größeres Modell für detaillierte Anweisungen</string>
 </resources>

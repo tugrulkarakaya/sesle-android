@@ -25,14 +25,15 @@ internal class Panels(val home: MainActivity, private val onClose: () -> Unit = 
     fun current(dialog: Dialog) = dialog === sheet && dialog.isShowing && !home.isDestroyed
 
     fun panel(title: String, back: (() -> Unit)? = null,
-              closeOverride: (() -> Unit)? = null, fixed: View? = null, build: LinearLayout.(Dialog) -> Unit) {
+              closeOverride: (() -> Unit)? = null, fixed: View? = null,
+              consumeBack: () -> Boolean = { false }, build: LinearLayout.(Dialog) -> Unit) {
         sheet?.let {
             positions[this.title] = it.scroll()?.scrollY ?: 0
             it.dismiss()
         }
         this.title = title
         val up = back ?: ::close
-        val dialog = home.createSheet(title, up, closeOverride ?: ::close, fixed, build)
+        val dialog = home.createSheet(title, up, closeOverride ?: ::close, fixed, consumeBack, build)
         sheet = dialog
         dialog.setOnCancelListener { if (dialog === sheet && !home.isDestroyed) up() }
         dialog.show()

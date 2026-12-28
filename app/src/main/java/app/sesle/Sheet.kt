@@ -19,9 +19,15 @@ internal fun MainActivity.createSheet(
     back: (() -> Unit)?,
     closeSheet: () -> Unit,
     fixed: View? = null,
+    consumeBack: () -> Boolean = { false },
     build: LinearLayout.(Dialog) -> Unit
 ): Dialog {
-    val dialog = Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
+    val dialog = object : Dialog(this, android.R.style.Theme_Material_Light_NoActionBar) {
+        // System Back and taps on the scrim both cancel a dialog.
+        override fun cancel() {
+            if (!consumeBack()) super.cancel()
+        }
+    }
     val window = requireNotNull(dialog.window)
     window.apply {
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -43,7 +49,9 @@ internal fun MainActivity.createSheet(
     val header = row().apply {
         tag = "sesle-sheet-header"
         setPadding(if (back == null) dp(inset) else gap, dp(10), dp(12), dp(4))
-        if (back != null) put(tool(R.drawable.back, getString(R.string.sheet_back), onTap = back), 48, 48)
+        if (back != null) put(tool(R.drawable.back, getString(R.string.sheet_back)) {
+            if (!consumeBack()) back()
+        }, 48, 48)
         put(heading, 0, weight = 1f)
         put(tool(R.drawable.close, getString(R.string.sheet_close), onTap = closeSheet).apply {
             background = android.graphics.drawable.InsetDrawable(shape(rule, 20), dp(5))

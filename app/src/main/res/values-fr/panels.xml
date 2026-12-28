@@ -18,7 +18,6 @@
     <string name="live_notice">En mode Live, l’audio est envoyé à ElevenLabs via Cloudflare pendant l’enregistrement. Si tu annules, l’audio déjà transmis ne peut pas être rappelé.</string>
     <string name="cleanup_notice">La correction IA envoie le texte à %1$s.</string>
     <string name="provider_model">Modèles et coût</string>
-    <string name="choose_model">Choisir un modèle</string>
     <string name="stream_mode">Expérimental · Envoi pendant la dictée</string>
     <string name="editor_hint">Correction · %1$s</string>
     <string name="worker_warning">Une adresse Worker et un jeton d’accès. Seul Live nécessite une clé ElevenLabs.</string>
@@ -63,4 +62,6 @@
     <string name="help_restricted">Si Android restreint le service, consulte le menu des infos de l’appli. N’autorise les paramètres restreints que si tu fais confiance à la source de l’appli.</string>
     <string name="privacy_local">Aucun fichier audio enregistré. Notes, historique, compteurs locaux, dictionnaire et raccourcis sont chiffrés ici. Les copies, partages et exports quittent Sesle.</string>
     <string name="privacy_remote">L’enregistrement commence uniquement quand tu appuies sur le micro. Les fournisseurs peuvent conserver les données envoyées selon leurs règles. Sesle fonctionne sans publicité et sans relais géré par le développeur. Tu peux supprimer les clés enregistrées dans les paramètres.</string>
+    <string name="choice_expanded">Liste ouverte</string>
+    <string name="choice_collapsed">Liste fermée</string>
 </resources>

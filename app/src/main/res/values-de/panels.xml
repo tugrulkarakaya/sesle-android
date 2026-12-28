@@ -18,7 +18,6 @@
     <string name="live_notice">Im Live-Modus wird der Ton schon während der Aufnahme über Cloudflare an ElevenLabs gesendet. Ein Abbruch macht die Übertragung nicht rückgängig.</string>
     <string name="cleanup_notice">Für die intelligente Korrektur geht der Text an %1$s.</string>
     <string name="provider_model">Modelle &amp; Kosten</string>
-    <string name="choose_model">Modell wählen</string>
     <string name="stream_mode">Experimentell · Übertragung beim Sprechen</string>
     <string name="editor_hint">Korrektur · %1$s</string>
     <string name="worker_warning">Eine Worker-Adresse und ein Zugangscode. Nur Live benötigt einen ElevenLabs-Schlüssel.</string>
@@ -63,4 +62,6 @@
     <string name="help_restricted">Wenn Android den Dienst einschränkt, prüfe das Menü in der App-Info. Erlaube eingeschränkte Einstellungen nur, wenn du der Quelle der App vertraust.</string>
     <string name="privacy_local">Keine Audiodateien. Notizen, Verlauf, lokale Zähler, Wörterbuch und Textbausteine sind hier verschlüsselt. Kopien, geteilte Inhalte und Exporte verlassen Sesle.</string>
     <string name="privacy_remote">Die Aufnahme startet erst nach deinem Tippen. Anbieter können übermittelte Daten gemäß ihren Richtlinien speichern. Sesle enthält keine Werbung und leitet keine Daten über einen Server des Entwicklers weiter. Gespeicherte Schlüssel kannst du in den Einstellungen entfernen.</string>
+    <string name="choice_expanded">Ausgeklappt</string>
+    <string name="choice_collapsed">Eingeklappt</string>
 </resources>

@@ -13,7 +13,7 @@
     <string name="router_custom">Özel model kimliği</string>
     <string name="router_id_hint">OpenRouter’dan bir sohbet modeli gir</string>
     <string name="router_id_error">Metin modeli kimliğini sağlayıcı/model biçiminde gir.</string>
-    <string name="router_oss">Ekonomik günlük düzenleme</string>
+    <string name="router_oss">Düzenleme ve Anlat → Yaz için 20B, Düzelt için 120B</string>
     <string name="router_luna">OpenAI’ın verimli yazı modeli</string>
     <string name="router_large">Ayrıntılı talimatlar için daha büyük model</string>
 </resources>

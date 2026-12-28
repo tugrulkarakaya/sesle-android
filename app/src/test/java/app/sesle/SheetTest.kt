@@ -141,6 +141,12 @@ class SheetTest {
         try {
             home.dialogs.key(Model.OPENAI_FULL)
             checkForm(R.string.verify)
+            home.dialogs.key(Model.OR_TURBO)
+            val form = ShadowDialog.getLatestDialog().view("-scroll")
+            for (selector in listOf(R.string.speech_model_label, R.string.router_route, R.string.writer_default_label)) {
+                form.tap(home.getString(selector))
+                checkForm(R.string.verify)
+            }
             home.dialogs.key(Model.SCRIBE)
             checkForm(R.string.verify)
             home.fileSync.unlock(android.net.Uri.parse("content://example.org/file"), true)

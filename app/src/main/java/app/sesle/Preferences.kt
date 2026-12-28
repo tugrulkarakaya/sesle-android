@@ -93,8 +93,14 @@ class Preferences(context: Context) {
                 put(task, target)
             }
         }
-        return ModelPlan(speech, if (speech.provider == Provider.OPENROUTER) routerOptions else RouterOptions(), pins)
+        return ModelPlan(speech, if (speech.provider == Provider.OPENROUTER) routerOptions else RouterOptions(),
+            pins, speech.worker && WORKER_LARGE in workerEditors)
     }
+
+    internal fun preview(speech: Model, router: RouterOptions = routerOptions) = plan.copy(
+        speech = speech, router = if (speech.provider == Provider.OPENROUTER) router else RouterOptions(),
+        workerHasLarge = speech.worker && WORKER_LARGE in workerEditors
+    )
 
     internal fun writer(task: WritingTask) = plan.writer(task)
 

@@ -11,8 +11,8 @@
     <string name="guide_transcribe">Envoi à la fin de la dictée</string>
     <string name="guide_cf">Fonctionne sur Cloudflare Workers AI</string>
     <string name="guide_scribe">Envoi à ElevenLabs à la fin de la dictée</string>
-    <string name="guide_change">Changer de modèle</string>
-    <string name="guide_manage">Choisis un service pour ajouter, remplacer ou supprimer sa clé.</string>
+    <string name="speech_model_label">Modèle de transcription</string>
+    <string name="guide_manage">Ajoutez, remplacez ou supprimez des clés ici. Choisissez les modèles dans Modèles et coût.</string>
     <string name="guide_bubble_ready">Bulle activée</string>
     <string name="guide_enable">Activer la bulle</string>
     <string name="guide_access">Autorisation d’accessibilité</string>

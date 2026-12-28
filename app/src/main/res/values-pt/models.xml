@@ -2,7 +2,7 @@
     <string name="quick_start">Conectar o Groq</string>
     <string name="quick_subtitle">O Groq oferece um plano gratuito com limites. Você também pode usar uma chave existente.</string>
     <string name="quick_help">Ainda não tem uma chave do Groq? Abra o link, entre na sua conta e escolha “Create API Key”. Copie a chave e volte ao Sesle.</string>
-    <string name="quick_defaults">O Whisper Turbo transcreve. O GPT-OSS 20B corrige e escreve.</string>
+    <string name="quick_defaults">O Whisper Turbo transcreve. O GPT-OSS 20B edita e redige. O 120B revisa.</string>
     <string name="models_advanced">Avançado</string>
     <string name="advanced_hint">Use outro serviço ou seu próprio Worker da Cloudflare</string>
     <string name="role_speech">Reconhecimento de voz</string>
@@ -10,15 +10,15 @@
     <string name="role_compose_detail">Recebe suas instruções de voz em texto para redigir ou traduzir uma mensagem.</string>
     <string name="role_revise_detail">Recebe o rascunho atual e suas novas instruções em texto.</string>
     <string name="voice_destinations">Só o serviço de reconhecimento de voz recebe o áudio. Cada serviço de escrita recebe o texto de que precisa.</string>
-    <string name="advanced_guide">Escolha um serviço e um modelo para cada etapa. A escrita usa o serviço de voz até você escolher um modelo para aquela etapa.</string>
+    <string name="advanced_guide">Cada gravação usa no máximo uma opção. Auto acompanha o serviço de voz. Fixo mantém sua escolha.</string>
     <string name="advanced_after">O Claude processa texto. Escolha um serviço de voz e depois o Claude para uma tarefa de escrita em Modelos e custo.</string>
-    <string name="role_default">Usar o padrão do serviço de voz</string>
+    <string name="role_default">Usar seleção automática</string>
     <string name="role_linked">Segue o serviço de voz</string>
-    <string name="role_custom">Personalizado</string>
+    <string name="role_custom">Fixo</string>
     <string name="role_apply">Usar para “%1$s”</string>
-    <string name="writer_change">Trocar modelo de escrita</string>
+    <string name="writer_change">Alterar o modelo de edição inteligente</string>
     <string name="role_reset">Redefinir modelos de escrita</string>
-    <string name="role_reset_detail">Usar %1$s para corrigir, redigir e revisar. Suas chaves salvas e o modelo de reconhecimento de voz serão mantidos.</string>
+    <string name="role_reset_detail">Volte ao modo Auto em todas as tarefas de escrita. Suas chaves e seu modelo de voz serão mantidos.</string>
     <string name="writer_missing">Reconecte o serviço para “%1$s” ou escolha outro modelo em “Modelos e custo”.</string>
     <string name="err_writer_disconnected">Serviço de escrita indisponível. Confira “Modelos e custo”.</string>
     <string name="err_anthropic_key">Confira sua chave de API da Anthropic. Ela deve começar com sk-ant-.</string>
@@ -27,8 +27,7 @@
     <string name="writer_worker_update">Para usar o GPT-OSS 120B, atualize seu Worker e verifique novamente a conexão. A configuração atual ainda permite usar o GPT-OSS 20B.</string>
     <string name="writer_worker_guide">Guia de atualização do Worker ↗</string>
     <string name="writer_cost_only">Apenas escrita</string>
-    <string name="writer_pinned_notice">Os modelos de escrita que você escolheu continuarão selecionados.</string>
-    <string name="writer_following">Modelo de escrita padrão · %1$s</string>
+    <string name="writer_pinned_notice">Os modelos fixos são mantidos.</string>
     <string name="writer_invalid">Reconectar</string>
     <string name="writer_disconnect">As etapas que usam esta chave ficarão pausadas até você reconectar o serviço ou escolher outro modelo.</string>
     <string name="writer_split">%1$s cria o rascunho. Para revisões, %2$s recebe o rascunho e suas instruções.</string>
@@ -48,7 +47,7 @@
     <string name="cost_source">Ver preços e fontes ↗</string>
     <string name="cost_first">As cotas gratuitas podem cobrir parte ou todo o custo.</string>
     <string name="writer_next">Conferir seleção</string>
-    <string name="writer_default_label">Padrão de escrita</string>
+    <string name="writer_default_label">Modelos de escrita padrão</string>
     <string name="writer_ai_notice">O OpenRouter encaminha o áudio a um provedor de reconhecimento de voz.</string>
     <string name="cf_account">ID da conta</string>
     <string name="cf_token">Token da API do Workers AI</string>
@@ -59,4 +58,12 @@
     <string name="other_provider">Usar outro provedor</string>
     <string name="other_provider_hint">OpenRouter, OpenAI, Gemini ou Cloudflare</string>
     <string name="key_return">Cole sua chave do Groq, nova ou existente, depois verifique e salve.</string>
+    <string name="speech_scope">Converte cada gravação em texto.</string>
+    <string name="speech_change_scope">Mudar o serviço de voz atualiza os modelos em Auto. Os modelos fixos são mantidos.</string>
+    <string name="writing_by_task">Escrita por tarefa</string>
+    <string name="edit_scope">Corrige o ditado comum.</string>
+    <string name="compose_scope_short">Cria um rascunho com suas instruções.</string>
+    <string name="revise_scope">Altera um rascunho existente.</string>
+    <string name="fixed_scope">Só muda a tarefa %1$s. A escolha permanece fixa mesmo ao trocar de serviço de voz.</string>
+    <string name="automatic_scope">Só a tarefa %1$s volta ao modo Auto e acompanha o serviço de voz.</string>
 </resources>

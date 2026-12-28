@@ -84,12 +84,7 @@ class Dictation(
         if (host != null && !validWorker(host)) return listener.failed(context.getString(R.string.err_worker_address))
         val route = prefs.writingRoute
         val clean = prefs.cleanup
-        fun taskFor(writing: Boolean): WritingTask? = when {
-            writing && previous != null -> WritingTask.REVISE
-            writing -> WritingTask.COMPOSE
-            clean -> WritingTask.EDIT
-            else -> null
-        }
+        fun taskFor(writing: Boolean) = writingTask(writing, previous != null, clean)
         val initialTask = taskFor(compose)
         if (initialTask != null && !prefs.available(route.plan.writer(initialTask)))
             return listener.failed(context.getString(R.string.writer_missing, context.getString(initialTask.label)))
@@ -138,15 +133,15 @@ class Dictation(
                 // Only after the bubble seals the mode do we need the corresponding text credential.
                 // No unused provider sees the audio, text or a previous draft.
                 val task = taskFor(writing)
-                val pin = task?.let { route.plan.pinned[it] }
-                if (pin != null) {
-                    if (!prefs.available(pin)) throw RecordingError(R.string.err_writer_disconnected)
-                    val writerHost = route.worker.takeIf { pin.provider == Provider.WORKER }
-                    val secret = if (pin.provider == model.provider) key else try {
-                        prefs.readKey(pin.provider, writerHost)
+                val writer = task?.let { route.plan.separateWriter(it) }
+                if (writer != null) {
+                    if (!prefs.available(writer)) throw RecordingError(R.string.err_writer_disconnected)
+                    val writerHost = route.worker.takeIf { writer.provider == Provider.WORKER }
+                    val secret = if (writer.provider == model.provider) key else try {
+                        prefs.readKey(writer.provider, writerHost)
                     } catch (_: Exception) { throw RecordingError(R.string.err_key_missing) }
                     if (route != prefs.writingRoute) throw RecordingError(R.string.compose_route_changed)
-                    session.speech.selectWriter(WritingAccess(pin, secret, writerHost))
+                    session.speech.selectWriter(WritingAccess(writer, secret, writerHost))
                 }
                 if (writing) {
                     val drafts = session.speech.compose(audio, previous, formatting)

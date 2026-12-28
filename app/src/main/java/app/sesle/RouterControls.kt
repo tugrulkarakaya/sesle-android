@@ -5,17 +5,23 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import app.sesle.speech.RouterRoute
 
+internal val RouterRoute.label get() = when (this) {
+    RouterRoute.AUTO -> R.string.home_auto
+    RouterRoute.CHEAPEST -> R.string.router_cost
+    RouterRoute.FASTEST -> R.string.router_speed
+}
+
 private enum class Editor(val id: String?, val title: String?, val detail: Int) {
-    OSS("openai/gpt-oss-20b", "GPT-OSS 20B", R.string.router_oss),
+    OSS("openai/gpt-oss-20b", "GPT-OSS 20B + 120B", R.string.router_oss),
     LUNA("openai/gpt-6-luna", "GPT-6 Luna", R.string.router_luna),
-    LARGE("openai/gpt-oss-120b", "GPT-OSS 120B", R.string.router_large),
+    LARGE(OSS_LARGE, "GPT-OSS 120B", R.string.router_large),
     HAIKU_MODEL(ROUTER_HAIKU, "Claude Haiku 5.5", R.string.writer_cost_only),
     SONNET_MODEL(ROUTER_SONNET, "Claude Sonnet 5.6", R.string.writer_cost_only),
     CUSTOM(null, null, R.string.router_id_hint)
 }
 
 /** Keep unsaved options in the dialog. Switching a row never persists a partial connection. */
-internal class RouterControls(context: Context, initial: RouterOptions) {
+internal class RouterControls(context: Context, initial: RouterOptions, choices: FormChoices) {
     var onChange: () -> Unit = {}
     private var route = initial.route
     private var editor = Editor.entries.firstOrNull { it.id == initial.editor } ?: Editor.CUSTOM
@@ -32,20 +38,19 @@ internal class RouterControls(context: Context, initial: RouterOptions) {
 
     val view = with(context) {
         column().apply {
-            put(choiceControl(route, RouterRoute.entries, getString(R.string.router_route), { value ->
-                getString(when (value) {
-                    RouterRoute.AUTO -> R.string.home_auto
-                    RouterRoute.CHEAPEST -> R.string.router_cost
-                    RouterRoute.FASTEST -> R.string.router_speed
-                })
+            put(choices.control(route, RouterRoute.entries, getString(R.string.router_route), { value ->
+                getString(value.label)
             }, { value ->
                 getString(when (value) {
                     RouterRoute.AUTO -> R.string.router_auto_hint
                     RouterRoute.CHEAPEST -> R.string.router_cost_hint
                     RouterRoute.FASTEST -> R.string.router_speed_hint
                 })
-            }) { route = it })
-            put(choiceControl(editor, Editor.entries, getString(R.string.writer_default_label),
+            }) {
+                route = it
+                onChange()
+            })
+            put(choices.control(editor, Editor.entries, getString(R.string.writer_default_label),
                 { it.title ?: getString(R.string.router_custom) }, { getString(it.detail) }) {
                 editor = it
                 custom.visibility = if (it == Editor.CUSTOM) View.VISIBLE else View.GONE

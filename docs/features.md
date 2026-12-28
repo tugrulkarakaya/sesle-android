@@ -2,7 +2,7 @@
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 
-**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo and GPT-OSS 20B with one key. **Advanced** offers additional speech providers including [Cloudflare Direct and an optional personal Worker](cloudflare.md).
+**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo, GPT-OSS 20B for editing and drafting, and GPT-OSS 120B for revisions with one key. **Advanced** offers additional speech providers including [Cloudflare Direct and an optional personal Worker](cloudflare.md).
 
 ## Where to start
 
@@ -14,7 +14,7 @@ This comparison uses [Wispr Flow’s Google Play listing](https://play.google.co
 
 In **Settings → Models & cost**, tap **Speech recognition** to change where audio goes. Tap **Smart editing**, **Compose** or **Revise** to choose where that step sends text. For example, keep Groq for speech and editing, then choose Claude Haiku 5.5 for drafts and Claude Sonnet 5.6 for revisions. Claude is available with an Anthropic key or through OpenRouter.
 
-- Each writing step follows the speech provider’s default until you make an explicit selection. Changing speech providers preserves explicit choices. **Use speech default** relinks one step. **Reset writing models** relinks all three after confirmation.
+- Each writing step follows the speech provider’s default until you make an explicit selection. Changing speech providers preserves explicit choices. **Use automatic selection** relinks one step. **Reset writing models** relinks all three after confirmation.
 - **Settings → API keys** shows which steps share a credential. A disconnected service stays unavailable until you reconnect it or select another model.
 - Tap the **Estimated monthly cost** card for a local 30-day example. Review its assumptions and any unpriced models. Actual usage, credits and routing may change the bill. [Prices and calculation](models.md).
 

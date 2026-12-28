@@ -11,8 +11,8 @@
     <string name="guide_transcribe">For recordings sent when you stop</string>
     <string name="guide_cf">Runs on Cloudflare Workers AI</string>
     <string name="guide_scribe">Send the recording to ElevenLabs when you stop</string>
-    <string name="guide_change">Change model</string>
-    <string name="guide_manage">Choose a service to add, replace or remove its key.</string>
+    <string name="speech_model_label">Speech model</string>
+    <string name="guide_manage">Add, replace or remove keys here. Choose models in Models &amp; cost.</string>
     <string name="guide_bubble_ready">Bubble enabled</string>
     <string name="guide_enable">Enable bubble</string>
     <string name="guide_access">Accessibility permission</string>

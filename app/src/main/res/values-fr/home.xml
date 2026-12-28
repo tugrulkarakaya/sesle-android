@@ -12,7 +12,7 @@
     <string name="home_progress_description">Étapes terminées, %1$d sur 2</string>
     <string name="home_choose_provider">Choisir un fournisseur</string>
     <string name="home_api_keys">Clés API</string>
-    <string name="home_manage_connections">Gérer les connexions</string>
+    <string name="home_manage_connections">Ajouter, remplacer ou supprimer des clés</string>
     <string name="home_microphone">Microphone</string>
     <string name="home_mic_granted">Accès autorisé</string>
     <string name="home_mic_allow">Autoriser l’enregistrement audio</string>

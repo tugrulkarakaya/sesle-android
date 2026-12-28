@@ -18,7 +18,6 @@
     <string name="live_notice">Live modunda ses, kayıt sırasında Cloudflare üzerinden ElevenLabs’a gönderilir. İptal edersen gönderilen sesi geri alamazsın.</string>
     <string name="cleanup_notice">Akıllı düzenleme metni %1$s hizmetine gönderir.</string>
     <string name="provider_model">Modeller ve maliyet</string>
-    <string name="choose_model">Model seç</string>
     <string name="stream_mode">Deneysel · Konuşurken ses aktarımı</string>
     <string name="editor_hint">Düzenleyici · %1$s</string>
     <string name="worker_warning">Tek Worker adresi ve tek erişim kodu yeterli. Yalnızca Live için ElevenLabs anahtarı gerekir.</string>
@@ -63,4 +62,6 @@
     <string name="help_restricted">Android hizmeti kısıtlarsa Uygulama bilgileri ekranındaki menüye bak. Kısıtlı ayarlara yalnızca uygulamanın kaynağına güveniyorsan izin ver.</string>
     <string name="privacy_local">Ses dosyası kaydedilmez. Notlar, geçmiş, yerel sayaçlar, sözlük ve kısayollar cihazında şifrelenir. Kopyalar, paylaşımlar ve dışa aktarılan dosyalar Sesle’den çıkar.</string>
     <string name="privacy_remote">Kayıt yalnızca mikrofona dokunduğunda başlar. Sağlayıcılar gönderilen verileri kendi politikalarına göre saklayabilir. Sesle’de reklam veya geliştiriciye ait aracı sunucu yoktur. Kayıtlı anahtarlarını Ayarlar’dan kaldırabilirsin.</string>
+    <string name="choice_expanded">Liste açık</string>
+    <string name="choice_collapsed">Liste kapalı</string>
 </resources>

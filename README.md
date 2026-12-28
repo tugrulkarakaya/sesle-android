@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
 <h1 align="center">Sesle</h1>
-<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.12.0 (19) development build · MIT</p>
+<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.12.1 (20) development build · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
 Use Sesle to reply to a message, take a note, or turn a few spoken instructions into an email draft. You can start in Sesle and turn on the floating microphone when you want to dictate in other apps.
@@ -106,7 +106,7 @@ The [Android app](app/src/main/java/app/sesle) owns the recorder, overlay, inter
 
 ### Providers and costs
 
-One connection can handle the whole workflow. **Connect Groq** defaults to Whisper Turbo for speech and GPT-OSS 20B for writing. Under **Settings → Models & cost**, you can choose separate models for speech recognition, Smart editing, Compose, and Revise. For example, keep Groq for audio and use Claude for drafts. A separate writing service receives text and instructions.
+One connection can handle the whole workflow. **Connect Groq** defaults to Whisper Turbo for speech, GPT-OSS 20B for Smart editing and Compose, and GPT-OSS 120B for Revise. Tap the **Models & cost** card on Dictate or open the same screen in Settings. There, you can choose separate models for speech recognition, Smart editing, Compose, and Revise. For example, keep Groq for audio and use Claude for drafts. A separate writing service receives text and instructions.
 
 | Connection | Tasks |
 |---|---|

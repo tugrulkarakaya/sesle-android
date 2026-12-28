@@ -1,17 +1,17 @@
-# Sesle 0.12.0 · Google Play submission checklist
+# Sesle 0.12.1 · Google Play submission checklist
 
 ## Before public release
 
 - [ ] Test [file sync migration and recovery](testing.md#encrypted-file-sync) with a real storage provider. Check that a linked device rejects stale or conflicting files without changing its local notes, pins, dictionary entries or snippets.
 - [ ] Verify [Turkish letter matching](testing.md#local-dictionary-and-snippets) in search, local tests and imports on Android. Check ambiguous uppercase input with both automatic detection and Turkish selected.
 - [ ] Test the fresh **Connect Groq** setup and **Advanced** alternatives. Follow the [models and cost checks](testing.md#models-and-cost), including writing-only connections, changing speech providers, disconnected keys, drafts and reset behavior.
-- [ ] Verify that the listing and screenshots match the 0.12.0 UI. Explain that the monthly cost is a local estimate based on fictional usage. Check [rates and sources](models.md#price-comparison) at submission. Disclose third-party charges and avoid guaranteed prices or free usage claims.
+- [ ] Verify that the listing and screenshots match the 0.12.1 UI. Explain that the monthly cost is a local estimate based on fictional usage. Check [rates and sources](models.md#price-comparison) at submission. Disclose third-party charges and avoid guaranteed prices or free usage claims.
 
 Use this checklist to prepare a release. It does not indicate that the app has been submitted, reviewed or published.
 
 ## Release and signing
 
-- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 19` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
+- [ ] Before the first upload, check that `app.sesle` is available to the publisher. Play package names are permanent. Verify that `versionCode 20` in [app/build.gradle](../app/build.gradle) exceeds previous uploads. This build uses `minSdk 33` and `targetSdk 36`. Check the [target API requirement](https://developer.android.com/google/play/requirements/target-sdk) on submission day.
 - [ ] Configure [Play App Signing](https://developer.android.com/studio/publish/app-signing) under the publisher’s account. Track the app signing certificate and upload key separately. Back up the upload key securely. Different signing certificates may prevent an in-place update from a test APK. Uninstalling removes local credentials, notes, history and preferences. JSON export covers only the dictionary and snippets.
 - [ ] Run `./gradlew :speech:test :app:testDebugUnitTest :app:lintRelease :app:bundleRelease`. Verify the AAB signed with the publisher’s upload key. Check for personal API keys, Worker tokens and signing secrets before upload.
 

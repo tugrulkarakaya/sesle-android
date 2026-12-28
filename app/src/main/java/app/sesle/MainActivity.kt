@@ -560,14 +560,10 @@ class MainActivity : Activity(), Listener {
         val model = prefs.model
         put(providerBadge(model.provider), 40, 40)
         put(column().apply {
-            val task = when {
-                take.compose && take.writing != null -> WritingTask.REVISE
-                take.compose -> WritingTask.COMPOSE
-                prefs.cleanup -> WritingTask.EDIT
-                else -> null
-            }
+            val task = writingTask(take.compose, take.writing != null, prefs.cleanup)
+            put(label(getString(R.string.provider_model), 13, dim, true))
             val limit = getString(if (model == Model.LIVE) R.string.home_live_limit else R.string.home_limit, LIMIT / 60)
-            put(label(model.title, 15, ink, true))
+            put(label(model.title, 15, ink, true), top = 3)
             if (task != null) {
                 val writer = prefs.writer(task)
                 val target = if (writer.provider == model.provider) writer.modelName else writer.summary
@@ -575,7 +571,7 @@ class MainActivity : Activity(), Listener {
             }
             put(label(limit, 13, dim), top = 3)
         }, 0, weight = 1f, left = 11)
-        put(icon(R.drawable.down, dim), 19, 19, left = 6)
+        put(icon(R.drawable.right, dim), 19, 19, left = 6)
         press { dialogs.models() }
     }
 

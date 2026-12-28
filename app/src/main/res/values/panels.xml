@@ -18,7 +18,6 @@
     <string name="live_notice">Live sends audio to ElevenLabs via Cloudflare during recording. Cancelling cannot recall sent audio.</string>
     <string name="cleanup_notice">Smart editing sends text to %1$s.</string>
     <string name="provider_model">Models &amp; cost</string>
-    <string name="choose_model">Choose a model</string>
     <string name="stream_mode">Experimental · Stream while speaking</string>
     <string name="editor_hint">Editor · %1$s</string>
     <string name="worker_warning">One Worker address and one access token. Only Live needs an ElevenLabs key.</string>
@@ -63,4 +62,6 @@
     <string name="help_restricted">If Android restricts the service, check the menu in App info. Allow restricted settings only if you trust the app source.</string>
     <string name="privacy_local">No audio files are saved. Notes, history, local counts, dictionary and snippets are encrypted on this device. Copies, shares and exported files leave Sesle.</string>
     <string name="privacy_remote">Recording starts only after a tap. Providers may retain submitted data under their policies. Sesle has no ads or developer-operated relay. Remove stored keys in Settings.</string>
+    <string name="choice_expanded">Expanded</string>
+    <string name="choice_collapsed">Collapsed</string>
 </resources>

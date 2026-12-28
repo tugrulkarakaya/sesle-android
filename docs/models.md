@@ -1,12 +1,14 @@
 # Choosing speech and writing models
 
-In Sesle for Android 0.10.0 and iOS 0.4.0, one connection can handle everything, or you can pick a different writing model for each task. Costs below are estimates for comparison. Providers bill your own accounts.
+In Sesle for Android, one connection can handle everything, or you can pick a different writing model for each task. Costs below are estimates for comparison. Providers bill your own accounts.
 
 ## Start with one key
 
-On Android, **Connect Groq** uses Whisper Turbo for speech and GPT-OSS 20B for writing. Get a [Groq key](https://console.groq.com/keys), then verify and save it. To start with another provider, choose **Advanced**. In particular, [OpenRouter](https://openrouter.ai/settings/keys) offers Whisper and Claude with one key. [Cloudflare Direct](cloudflare.md#cloudflare-direct) uses an Account ID and a Workers AI token. A [personal Worker](cloudflare.md#personal-cloudflare-worker) is optional.
+On Android, **Connect Groq** uses Whisper Turbo for speech, GPT-OSS 20B for Smart editing and Compose, and GPT-OSS 120B for Revise. Get a [Groq key](https://console.groq.com/keys), then verify and save it. To start with another provider, choose **Advanced**. In particular, [OpenRouter](https://openrouter.ai/settings/keys) offers Whisper and Claude with one key. [Cloudflare Direct](cloudflare.md#cloudflare-direct) uses an Account ID and a Workers AI token. A [personal Worker](cloudflare.md#personal-cloudflare-worker) is optional.
 
-Once connected, open **Settings → Models & cost** and tap a role to change it.
+The **Models & cost** card on Dictate and **Settings → Models & cost** open the same settings. **API keys** manages credentials. To change audio destinations, tap **Speech recognition** in **Models & cost**. To change only one writing task, tap its row.
+
+Every recording starts with speech recognition. At most one of the three writing tasks runs for that recording.
 
 | Role | Data sent | A choice to try |
 |---|---|---|
@@ -15,14 +17,16 @@ Once connected, open **Settings → Models & cost** and tap a role to change it.
 | Compose | Your transcribed writing instructions | Try GPT-OSS 120B for more involved instructions, or Claude Haiku 5.5 for short drafts. |
 | Revise | New instructions and the current one or two drafts | Use the same model as Compose for consistency or test Claude Sonnet 5.6 on more complex revisions. |
 
-A writing role follows the speech provider's default until you explicitly choose another model. That choice stays in effect when you change speech providers. **Use speech default** relinks one role. **Reset writing models** clears all writing overrides after confirmation. Compose and Revise still make their own writing requests when Smart editing is off.
+**Auto** follows the speech service. Groq, the standard OpenRouter preset and Cloudflare Direct use 20B for editing and drafting and 120B for revisions. A personal Worker uses 120B for revisions only after verification reports support. A 20B-only Worker keeps 20B. Other OpenRouter presets, OpenAI and Gemini keep their selected writing model across automatic roles.
+
+**Fixed** stays with your chosen provider and model even after you change speech services. **Use automatic selection** relinks one role. **Reset writing models** previews each automatic destination and clears all fixed choices after confirmation. Compose and Revise still work with Smart editing off.
 
 **Check where your data goes.** A separate writing service receives text, including the current drafts when revising. The speech provider handles the recording. For example, selecting a direct Groq speech model and direct Claude for Compose requires two keys. Selecting both models through OpenRouter requires one OpenRouter key. Verification checks connection metadata. A short, invented recording followed by Compose and Revise tests actual model access and may incur charges.
 
 ## OpenRouter with one key
 
 - For Whisper Turbo or Whisper V3, **Auto** lets OpenRouter choose the speech provider. A cost preference puts DeepInfra first. A speed preference puts Groq first. Both use `provider.order`, so OpenRouter may fall back to another provider. These preferences do not apply to writing.
-- Choose an available writing model or enter a custom chat model ID. Examples include `anthropic/claude-haiku-5.5`, `anthropic/claude-sonnet-5.6`, `openai/gpt-6-luna`, `openai/gpt-oss-20b` and `openai/gpt-oss-120b`. This field takes a catalog ID. Keep keys and URLs out of it.
+- Open **Models & cost → Speech recognition → OpenRouter** to change the speech model, provider preference or writing defaults. With a saved connection there is no need to paste a key again. Under **Writing defaults**, choose a preset or enter a custom chat model ID. Examples include `anthropic/claude-haiku-5.5`, `anthropic/claude-sonnet-5.6`, `openai/gpt-6-luna`, `openai/gpt-oss-20b` and `openai/gpt-oss-120b`. This field takes a catalog ID. Keep keys and URLs out of it.
 - OpenRouter forwards requests to model providers. Review data preferences, actual provider and per-request charges in its dashboard. See [speech API and routing](https://openrouter.ai/docs/guides/overview/multimodal/stt).
 
 ## Direct providers
@@ -76,7 +80,10 @@ The estimate uses a fixed 30-day example. It does not read your recordings, hist
 
 | Example with editing on | Estimated USD per 30 days |
 |---|---:|
-| Groq Whisper Turbo and GPT-OSS 20B | $0.90 |
+| Groq Whisper Turbo, 20B for editing and Compose, 120B for Revise | $0.96 |
+| Groq Whisper Turbo and GPT-OSS 20B for all writing | $0.90 |
+| OpenRouter Whisper Turbo, 20B for editing and Compose, 120B for Revise | $0.28–$0.70 |
+| Workers AI Whisper Turbo, 20B for editing and Compose, 120B for Revise | $0.00–$0.84 |
 | Groq Whisper V3 and GPT-OSS 120B | $2.25 |
 | OpenRouter Whisper Turbo and Claude Haiku 5.5 | $0.43–$0.86 |
 | Workers AI Whisper Turbo and GPT-OSS 20B | $0.00–$0.78 |
