@@ -24,9 +24,14 @@ internal fun Panels.updatesPanel(): Unit = panel(getString(R.string.updates)) { 
             if (app) state.available?.let { update ->
                 val notesOnly = state.source == InstallSource.GITHUB && !matchesPublicApk()
                 if (notesOnly) status.put(prose(getString(R.string.update_signature), rust, 14), top = 8)
-                val title = if (notesOnly) getString(R.string.update_notes) + " · " + update.version
+                if (!notesOnly && update.apkUrl != null) {
+                    status.put(action(getString(R.string.update_download, update.version)) {
+                        home.downloadApk(update.apkUrl)
+                    }, top = 10)
+                }
+                val title = if (state.source == InstallSource.GITHUB) getString(R.string.update_notes) + " · " + update.version
                     else update.title(context)
-                status.put(action(title) { openBrowserLink(update.url) }, top = 10)
+                status.put(action(title, !notesOnly && update.apkUrl != null) { openBrowserLink(update.url) }, top = 10)
             }
         }
     }

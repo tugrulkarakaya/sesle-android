@@ -14,7 +14,7 @@ internal enum class Alert(val title: Int) {
 }
 
 private const val DAY = 86_400_000L
-private const val CHANNEL = "local_updates"
+internal const val LOCAL_ALERT_CHANNEL = "local_updates"
 
 /** All decisions run on the main thread. Pending intents carry a destination, never user content. */
 internal class LocalAlerts(context: Context) {
@@ -28,7 +28,7 @@ internal class LocalAlerts(context: Context) {
     val tipDone get() = state.getBoolean("tipDone", false)
     val permitted get() = app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED && manager.areNotificationsEnabled() &&
-        manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        manager.getNotificationChannel(LOCAL_ALERT_CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
 
     fun answered() { state.edit().putBoolean("answered", true).apply() }
     fun requested() { state.edit().putBoolean("asked", true).apply() }
@@ -138,11 +138,11 @@ internal class LocalAlerts(context: Context) {
 
     private fun post(alert: Alert, body: String) {
         if (!permitted) return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, app.getString(R.string.alerts),
+        manager.createNotificationChannel(NotificationChannel(LOCAL_ALERT_CHANNEL, app.getString(R.string.alerts),
             NotificationManager.IMPORTANCE_LOW))
         val intent = Intent(app, MainActivity::class.java).setAction(alert.action)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val notification = Notification.Builder(app, CHANNEL)
+        val notification = Notification.Builder(app, LOCAL_ALERT_CHANNEL)
             .setSmallIcon(R.drawable.bell)
             .setContentTitle(app.getString(alert.title))
             .setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))

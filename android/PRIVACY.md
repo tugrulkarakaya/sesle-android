@@ -1,6 +1,6 @@
 # Sesle privacy policy
 
-Android 0.14.0 (22) · `app.sesle`
+Android 0.14.1 (23) · `app.sesle`
 
 Sesle turns speech into text through the provider you choose. The built-in demo uses a sample sentence and makes no recording or network request. Real dictation requires internet access. Sesle has no account system, advertising or developer-operated relay for dictation or writing.
 
@@ -97,11 +97,11 @@ Reports are sent over HTTPS to the Sesle reporting service on Cloudflare. The se
 
 ## Daily updates
 
-Google Play installations check eligibility through the Play In-App Updates API. Google Play may process app, device and account information under its terms. Other Android installations check public releases on GitHub. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally.
+Google Play installations check eligibility through the Play In-App Updates API. Google Play may process app, device and account information under its terms. Other Android installations check public releases on GitHub. The app independently checks GitHub for signed model data roughly once a day and on request. GitHub sees normal connection metadata such as the IP address and a cache validator. These checks never send provider keys, recordings, transcripts or notes. The app caches release metadata, model data and check times locally. It remembers which release it has announced. With notifications allowed, app update alerts default to on. A tap opens Google Play or asks Android Download Manager to fetch the compatible APK from GitHub into Downloads. You confirm installation separately. The file remains in Downloads until you remove it.
 
 ## Optional local notifications
 
-On first launch, Sesle requests notification permission. Granting it enables weekly summaries for active weeks with statistics and a one-time setup reminder if a key is missing. Connecting cancels the reminder. The Compose tip is optional. Change these choices in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
+On first launch, Sesle requests notification permission. Granting it enables app update alerts, weekly summaries for active weeks with statistics and a one-time setup reminder if a key is missing. Connecting cancels the reminder. The Compose tip is optional. Change these choices in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
 
 With statistics enabled, the encrypted local counters include recent weekly totals and progress up to ten dictations. Reset counts to erase these totals and progress. Local preferences remember notification choices, scheduled times, whether you dismissed the invitation and whether the Compose tip is still relevant. These settings and counts are excluded from file sync.
 

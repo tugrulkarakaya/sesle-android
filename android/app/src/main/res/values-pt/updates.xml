@@ -13,4 +13,12 @@
     <string name="update_prices">Preços do catálogo</string>
     <string name="update_signature">Esta instalação difere do APK oficial do GitHub. Confira o pacote e a assinatura antes de atualizar. A desinstalação apaga os dados locais.</string>
     <string name="update_notes">Notas da versão</string>
+    <string name="alert_releases">Atualizações do app</string>
+    <string name="alert_releases_hint">Um aviso por versão. Toque para baixar o APK ou abrir o Google Play.</string>
+    <string name="alert_releases_title">Atualização do Sesle disponível</string>
+    <string name="alert_releases_download">Toque para baixar o APK do GitHub. Abra o arquivo em Downloads para instalar.</string>
+    <string name="alert_releases_play">Toque para atualizar no Google Play.</string>
+    <string name="update_download">Baixar APK · %1$s</string>
+    <string name="update_started">Baixando o Sesle. Abra o APK em Downloads para instalar.</string>
+    <string name="update_retry">Falha ao baixar. Abra Configurações → Atualizações → Notas da versão.</string>
 </resources>

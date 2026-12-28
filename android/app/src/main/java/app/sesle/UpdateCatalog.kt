@@ -86,15 +86,48 @@ internal object AndroidReleases {
         return order.compare(candidate, current) > 0
     }
 
-    fun latest(body: String): String {
+    private const val ROOT = "https://github.com/tugrulkarakaya/sesle-android/releases"
+    data class Release(val tag: String, val build: Int)
+
+    private fun assetUrl(tag: String, build: Int) =
+        "$ROOT/download/$tag/Sesle-${tag.substringAfter("v")}-$build.apk"
+
+    fun update(tag: String, build: Int): AppUpdate? {
+        if (!newer(tag)) return null
+        return AppUpdate("$ROOT/tag/$tag", build, tag.substringAfter("v"),
+            if (build > BuildConfig.VERSION_CODE) assetUrl(tag, build) else null)
+    }
+
+    // Only accept the standard APK on this repository, never Preview or an arbitrary feed URL.
+    private fun apkBuild(item: JSONObject, tag: String): Int {
+        val assets = item.optJSONArray("assets") ?: return 0
+        val prefix = "Sesle-${tag.substringAfter("v")}-"
+        var best = 0
+        for (i in 0 until assets.length()) {
+            val asset = assets.optJSONObject(i) ?: continue
+            val name = asset.optString("name")
+            val code = name.removePrefix(prefix).removeSuffix(".apk").toIntOrNull() ?: continue
+            if (code > best && name == "$prefix$code.apk" && asset.optString("state") == "uploaded" &&
+                asset.optLong("size") > 0 && asset.optString("browser_download_url") == assetUrl(tag, code)) {
+                best = code
+            }
+        }
+        return best
+    }
+
+    fun latest(body: String) = release(body).tag
+
+    fun release(body: String): Release {
         val releases = JSONArray(body)
-        var best = ""
+        var best = Release("", 0)
         for (i in 0 until releases.length()) {
             val item = releases.getJSONObject(i)
             if (item.getBoolean("draft") || item.getBoolean("prerelease")) continue
             val name = item.getString("tag_name")
             val candidate = version(name) ?: continue
-            if (best.isEmpty() || order.compare(candidate, checkNotNull(version(best))) > 0) best = name
+            if (best.tag.isEmpty() || order.compare(candidate, checkNotNull(version(best.tag))) > 0) {
+                best = Release(name, apkBuild(item, name))
+            }
         }
         return best
     }

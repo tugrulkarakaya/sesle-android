@@ -13,4 +13,12 @@
     <string name="update_prices">Catalog prices</string>
     <string name="update_signature">This installation differs from the official GitHub APK. Check the package and signing certificate before updating. Uninstalling erases local data.</string>
     <string name="update_notes">Release notes</string>
+    <string name="alert_releases">App updates</string>
+    <string name="alert_releases_hint">Get one notification per new version. Tap to download the APK or open Google Play.</string>
+    <string name="alert_releases_title">Sesle update available</string>
+    <string name="alert_releases_download">Tap to download the APK from GitHub. Open it in Downloads to install.</string>
+    <string name="alert_releases_play">Tap to update in Google Play.</string>
+    <string name="update_download">Download APK · %1$s</string>
+    <string name="update_started">Downloading Sesle. Open the APK in Downloads to install.</string>
+    <string name="update_retry">Could not start download. Open Settings → Updates → Release notes.</string>
 </resources>

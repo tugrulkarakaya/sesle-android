@@ -13,4 +13,12 @@
     <string name="update_prices">Katalogpreise</string>
     <string name="update_signature">Diese Installation unterscheidet sich von der offiziellen GitHub-APK. Prüfe Paket und Signatur vor dem Update. Bei der Deinstallation gehen lokale Daten verloren.</string>
     <string name="update_notes">Versionshinweise</string>
+    <string name="alert_releases">App-Updates</string>
+    <string name="alert_releases_hint">Ein Hinweis pro neuer Version. Tippe zum Herunterladen der APK oder zum Öffnen von Google Play.</string>
+    <string name="alert_releases_title">Update für Sesle verfügbar</string>
+    <string name="alert_releases_download">Tippe zum Herunterladen der APK von GitHub. Öffne sie zum Installieren in Downloads.</string>
+    <string name="alert_releases_play">Tippe zum Aktualisieren in Google Play.</string>
+    <string name="update_download">APK herunterladen · %1$s</string>
+    <string name="update_started">Sesle wird heruntergeladen. Öffne die APK in Downloads zur Installation.</string>
+    <string name="update_retry">Download fehlgeschlagen. Öffne Einstellungen → Updates → Versionshinweise.</string>
 </resources>

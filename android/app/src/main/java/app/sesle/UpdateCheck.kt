@@ -63,11 +63,11 @@ internal class UpdateCheck(
     val available: AppUpdate? get() {
         if (!sameSource) return null
         return when (source) {
-            InstallSource.PLAY -> if (store.getInt("playCode", 0) > BuildConfig.VERSION_CODE)
-                AppUpdate("https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID) else null
-            InstallSource.GITHUB -> store.getString("tag", "").orEmpty().takeIf { AndroidReleases.newer(it) }?.let {
-                AppUpdate("https://github.com/tugrulkarakaya/sesle-android/releases/tag/$it", it.substringAfter("v"))
+            InstallSource.PLAY -> store.getInt("playCode", 0).takeIf { it > BuildConfig.VERSION_CODE }?.let {
+                AppUpdate("https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID, it)
             }
+            InstallSource.GITHUB -> AndroidReleases.update(store.getString("tag", "").orEmpty(),
+                store.getInt("apkBuild", 0))
         }
     }
 
@@ -76,7 +76,7 @@ internal class UpdateCheck(
 
     private fun resetChangedSource() {
         if (sameSource) return
-        store.edit().putString("installer", source.name).remove("tag").remove("playCode")
+        store.edit().putString("installer", source.name).remove("tag").remove("apkBuild").remove("playCode")
             .remove("APP.ok").remove("APP.attempt").remove("APP.failed").remove("APP.etag").apply()
     }
 
@@ -99,7 +99,11 @@ internal class UpdateCheck(
                 val result = if (feed == Feed.APP && source == InstallSource.PLAY) {
                     edit.putInt("playCode", queryPlay())
                     null
-                } else fetch(feed, store.getString("$feed.etag", "").orEmpty())
+                } else {
+                    // Older clients cached the tag alone. Refresh that response once for asset metadata.
+                    val legacy = feed == Feed.APP && !store.contains("apkBuild")
+                    fetch(feed, if (legacy) "" else store.getString("$feed.etag", "").orEmpty())
+                }
                 var next: UpdateCatalog? = null
                 if (result != null) {
                     when (feed) {
@@ -111,7 +115,10 @@ internal class UpdateCheck(
                             edit.putString("catalog", result.body).putInt("revision", candidate.revision)
                             next = candidate
                         }
-                        Feed.APP -> edit.putString("tag", AndroidReleases.latest(result.body))
+                        Feed.APP -> {
+                            val release = AndroidReleases.release(result.body)
+                            edit.putString("tag", release.tag).putInt("apkBuild", release.build)
+                        }
                     }
                     edit.putString("$feed.etag", result.etag)
                 }
@@ -176,6 +183,7 @@ internal object DailyUpdates {
             } finally {
                 main.post {
                     running = false
+                    runCatching { UpdateAlerts(app).refresh() }
                     val callbacks = waiting.toList()
                     waiting.clear()
                     callbacks.forEach { it() }

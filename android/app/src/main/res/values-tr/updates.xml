@@ -13,4 +13,12 @@
     <string name="update_prices">Katalog fiyatları</string>
     <string name="update_signature">Bu kurulum resmi GitHub APK’sından farklı. Güncellemeden önce paket adını ve imzayı kontrol et. Uygulamayı kaldırırsan yerel veriler silinir.</string>
     <string name="update_notes">Sürüm notları</string>
+    <string name="alert_releases">Uygulama güncellemeleri</string>
+    <string name="alert_releases_hint">Her yeni sürüm için bir kez bildirim al. APK’yı indirmek veya Google Play’i açmak için dokun.</string>
+    <string name="alert_releases_title">Sesle güncellemesi hazır</string>
+    <string name="alert_releases_download">APK’yı GitHub’dan indirmek için dokun. Kurmak için İndirilenler’den aç.</string>
+    <string name="alert_releases_play">Google Play’de güncellemek için dokun.</string>
+    <string name="update_download">APK’yı indir · %1$s</string>
+    <string name="update_started">Sesle indiriliyor. Kurmak için İndirilenler’deki APK’yı aç.</string>
+    <string name="update_retry">İndirme başlatılamadı. Ayarlar → Güncellemeler → Sürüm notlarını aç.</string>
 </resources>

@@ -53,6 +53,7 @@
         <activity android:name=".TransferScanner" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".ContentReportActivity" android:exported="false"
             android:excludeFromRecents="true" android:theme="@style/ContentReportTheme" />
+        <receiver android:name=".ApkDownloadReceiver" android:exported="false" />
         <receiver android:name=".AlertReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

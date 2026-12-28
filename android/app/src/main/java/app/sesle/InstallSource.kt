@@ -35,13 +35,16 @@ internal fun eligiblePlayVersion(availability: Int, code: Int): Int = when (avai
     else -> error("Play could not determine update availability")
 }
 
-internal data class AppUpdate(val url: String, val version: String? = null) {
+internal data class AppUpdate(
+    val url: String, val build: Int, val version: String? = null, val apkUrl: String? = null
+) {
+    val id get() = version?.let { "github-$it" } ?: "play-$build"
     fun title(context: Context) = context.getString(R.string.update_available) + (version?.let { " · $it" } ?: "")
 }
 
-// Public signing certificate of the official app.sesle APK distributed on GitHub and Google Play.
+// Public signing certificate of GitHub APKs starting at 0.14.0. Play uses its own signing key.
 internal fun Context.matchesPublicApk(): Boolean {
-    val digest = "76ceaa5c784d7c2baa337ffb5db6b67513db2bf5b484c4181e3edab4c66d6618"
+    val digest = "4da37b2b67e241b246a0c7a4c7115871f176573d3a641bc0f3fd6c9ee48fd751"
     return packageName == "app.sesle" && runCatching {
         val bytes = digest.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
         packageManager.hasSigningCertificate(packageName, bytes, PackageManager.CERT_INPUT_SHA256)

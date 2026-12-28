@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
 <h1 align="center">Sesle for Android</h1>
-<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.14.0 (22) · MIT</p>
+<p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.14.1 (23) · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
 Use Sesle to reply to a message, take a note, or turn a few spoken instructions into an email draft. You can start in Sesle and turn on the floating microphone when you want to dictate in other apps.
@@ -11,7 +11,7 @@ Sesle is free and open source and will stay that way. The demo works offline wit
 
 ## Install Sesle
 
-1. Download and open the APK on a phone running Android 13 or later. [Download Sesle 0.14.0 (22)](https://github.com/tugrulkarakaya/sesle-android/releases/download/android-v0.14.0/Sesle-0.14.0-22.apk) · [SHA-256](https://github.com/tugrulkarakaya/sesle-android/releases/download/android-v0.14.0/Sesle-0.14.0-22.apk.sha256)
+1. Download and open the APK on a phone running Android 13 or later. [Download Sesle 0.14.1 (23)](https://github.com/tugrulkarakaya/sesle-android/releases/download/android-v0.14.1/Sesle-0.14.1-23.apk) · [SHA-256](https://github.com/tugrulkarakaya/sesle-android/releases/download/android-v0.14.1/Sesle-0.14.1-23.apk.sha256)
 2. If Android prompts for installation permission, tap **Settings** and turn on **Allow from this source** for the browser or file manager that opened the APK. Go back to finish the installation. [Android installation help](https://support.google.com/pixelphone/answer/7391672?hl=en-GB)
 3. Open Sesle and tap **Try a demo**. You’ll see what a dictation result looks like before connecting a provider.
 
@@ -21,9 +21,9 @@ Sesle is free and open source and will stay that way. The demo works offline wit
 <details>
 <summary>Updating an earlier installation</summary>
 
-Open **Settings → Updates → Check now**. Sesle also checks daily when Android allows it to run. A newer release appears in Settings. Tap the release link, download the APK under **Assets**, open it and confirm **Update** in Android. Google Play installations check Play instead.
+Open **Settings → Updates → Check now**. Sesle also checks daily when Android allows it to run. A newer release appears in Settings. Starting with 0.14.1, tap **Download APK** or the update notification to save the compatible GitHub APK in Downloads. Open the file and confirm **Update** in Android. Google Play installations open Play instead.
 
-Android requires the same package and signing certificate. The GitHub 0.14.0 APK and the sideloaded 0.13.0 test APK share a certificate. The older GitHub 0.10.0 APK was signed by Google Play, so it cannot be updated in place with this download. Keep a Play-signed installation on its original channel. Uninstalling clears local data, including keys and notes.
+Android requires the same package and signing certificate. GitHub releases 0.14.0 and 0.14.1 and the sideloaded 0.13.0 test APK share a certificate. The older GitHub 0.10.0 APK was signed by Google Play, so it cannot be updated in place with this download. Keep a Play-signed installation on its original channel. Uninstalling clears local data, including keys and notes.
 
 Version 0.14.0 compares the installed signature against the older Play certificate. It can therefore show a compatibility warning and a **Release notes** link even for a matching GitHub build. Compare the certificate in the [release notes](https://github.com/tugrulkarakaya/sesle-android/releases/tag/android-v0.14.0) before installing. **Sesle Preview** has a separate package ID.
 
@@ -84,7 +84,7 @@ Open **Library → Notes → New note** or edit an existing note. Put the cursor
 
 ## Optional notifications
 
-On first launch, Sesle requests notification permission once. If granted, weekly summaries are enabled and a single setup reminder is scheduled for about 24 hours later if you have no API key. Connecting cancels the reminder. Use **Settings → Notifications** to change these choices or enable the separate Compose tip. Previous choices survive upgrades. You can decline and still dictate.
+On first launch, Sesle requests notification permission once. If granted, app update alerts and weekly summaries are enabled and a single setup reminder is scheduled for about 24 hours later if you have no API key. Connecting cancels the reminder. Use **Settings → Notifications** to change these choices or enable the separate Compose tip. Update alerts are enabled by default with Android notification permission. Sesle alerts once per supported release, with no download until you tap. Previous choices survive upgrades. You can decline and still dictate.
 
 Weekly summaries cover the seven days ending Sunday at 19:00 local time. Empty weeks are skipped. A comparison appears only when the preceding week has a positive word count. After ten counted dictations, the Compose tip is scheduled for the following day if you have not used Compose since this version was installed. Completing a Compose request cancels the tip. Pausing statistics stops summaries and tips. Resetting counts clears the weekly totals and progress toward ten. Delivery timing depends on system settings and power management.
 
@@ -142,7 +142,7 @@ Source builds send no telemetry unless you [configure PostHog or Sentry](#option
 
 ### Build and test
 
-The GitHub 0.14.0 APK omits the PostHog and Sentry project identifiers. Diagnostics are optional for your own builds. To install a separate test copy alongside a differently signed installation, add `-PsesleSideBySide=true` when building. **Sesle Preview** uses its own app ID, permissions, keys and local storage. Use only one dictation bubble at a time.
+The GitHub 0.14.1 APK includes PostHog and Sentry public ingestion identifiers. Both services default to on and can be disabled independently under **Settings → Usage and diagnostics**. Building from source without configuration leaves both services disabled. To install a separate test copy alongside a differently signed installation, add `-PsesleSideBySide=true` when building. **Sesle Preview** uses its own app ID, permissions, keys and local storage. Use only one dictation bubble at a time.
 
 Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or open the `android/` folder in Android Studio. Run the commands below from the repository root.
 
@@ -152,7 +152,7 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On Windows, use `gradlew.bat`. From the repository root with Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 22 release notes](https://github.com/tugrulkarakaya/sesle-android/releases/tag/android-v0.14.0)
+On Windows, use `gradlew.bat`. From the repository root with Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 23 release notes](https://github.com/tugrulkarakaya/sesle-android/releases/tag/android-v0.14.1)
 
 ### Optional PostHog and Sentry setup
 

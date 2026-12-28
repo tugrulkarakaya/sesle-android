@@ -1,8 +1,8 @@
-# Sesle 0.14.0 · Android device testing
+# Sesle 0.14.1 · Android device testing
 
 Use Android 13 or later. Start with a blank draft and fictional text. **The demo, navigation and local writing tools work without an API key.** Real recordings require internet access and may use paid quota. Review the [privacy policy](../PRIVACY.md) before recording.
 
-**Upgrading?** Install version 0.14.0 (code 22) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
+**Upgrading?** Install version 0.14.1 (code 23) over an existing APK signed with the same certificate to keep local settings and data. The Accessibility service class changed in 0.6.0. If the bubble stops appearing, [enable the service again](#dictate-in-another-app). Uninstalling removes local keys, settings, notes, history, counters, dictionary and snippets. Use a separate test device or profile for fresh-install checks.
 
 ## First launch and navigation
 
@@ -160,3 +160,9 @@ For a bug report, include the app and Android versions, phone, keyboard, navigat
 - Share through the system sheet. Open with Sesle when the sender preserves the MIME type or use Import a shared copy. Check the review counts. Import twice and verify that no notes or duplicate phrases appear. Verify the sync link stays unchanged.
 - Select settings and disposable provider keys. Check the 20-character code, provider names, separate switches for new and existing keys and unchanged credentials for services absent from the copy. Try another model before using the imported Worker and verify it requires a local connection check.
 - Reopen the latest code after closing the screen and restarting. Check replacement, forgetting and expiry after 15 minutes. A previously saved copy and its code can still be used. Remove copies and revoke the disposable keys.
+
+## Update notifications
+
+- On a GitHub build signed with the release key, allow notifications. With a newer stable release available, use **Settings → Updates → Check now** twice. Verify one notification and no automatic download. Tap the notification, open the APK from Downloads, confirm the update and check that local data survives.
+- Disable **Settings → Notifications → App updates** and check that the pending update notification is removed. Manual updates should remain available. Repeat with system permission denied.
+- Confirm that Preview and differently signed APKs offer release notes only. A Play-installed build eligible for an update must open the Play listing without queuing any APK.

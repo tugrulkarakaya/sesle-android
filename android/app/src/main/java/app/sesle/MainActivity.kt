@@ -178,6 +178,7 @@ class MainActivity : Activity(), Listener {
             val alerts = LocalAlerts(this)
             if (!prefs.hasKey) alerts.set(Alert.SETUP, true)
             alerts.set(Alert.WEEK, true)
+            UpdateAlerts(this).refresh()
         }
         if (requestCode == ALERT_PERMISSION) {
             val reply = onAlertPermission

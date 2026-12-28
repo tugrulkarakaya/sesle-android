@@ -19,11 +19,15 @@ internal fun MainActivity.offerNotifications(alerts: LocalAlerts) {
 }
 
 internal fun MainActivity.chooseAlert(alert: Alert, active: Boolean, done: () -> Unit) {
+    chooseNotification(active, { LocalAlerts(this).set(alert, it) }, done)
+}
+
+private fun MainActivity.chooseNotification(active: Boolean, save: (Boolean) -> Unit, done: () -> Unit) {
     val alerts = LocalAlerts(this)
     if (active && !alerts.permitted) {
         if (alerts.asked && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
             onAlertSettingsReturn = {
-                if (alerts.permitted) alerts.set(alert, true)
+                if (alerts.permitted) save(true)
                 done()
             }
             startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -32,12 +36,12 @@ internal fun MainActivity.chooseAlert(alert: Alert, active: Boolean, done: () ->
         }
         alerts.requested()
         onAlertPermission = {
-            if (alerts.permitted) alerts.set(alert, true) else toast(getString(R.string.alert_blocked))
+            if (alerts.permitted) save(true) else toast(getString(R.string.alert_blocked))
             done()
         }
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ALERT_PERMISSION)
     } else {
-        alerts.set(alert, active)
+        save(active)
         done()
     }
 }
@@ -63,6 +67,11 @@ internal fun Panels.alertPanel(): Unit {
             }, top = 15)
             put(prose(getString(detail), dim, 14), top = 6)
         }
+        val releases = UpdateAlerts(home)
+        put(switchRow(getString(R.string.alert_releases), releases.enabled && alerts.permitted) { value ->
+            home.chooseNotification(value, releases::set) { if (current(dialog)) alertPanel() }
+        }, top = 15)
+        put(prose(getString(R.string.alert_releases_hint), dim, 14), top = 6)
         toggle(Alert.WEEK, R.string.alert_week, R.string.alert_week_body)
         if (!alerts.tipDone) toggle(Alert.TIP, R.string.alert_tip, R.string.alert_tip_body)
         if (!prefs.hasKey) {

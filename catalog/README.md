@@ -1,6 +1,6 @@
 # Daily updates
 
-In Android 0.14.0 (22) and iOS 0.8.0 (9), **Settings → Updates** shows the installation channel, app version, catalog revision and check times. Successful checks are valid for 24 hours. A failure can retry after one hour. **Check now** bypasses these timers. The app requests background time and checks when active. The system decides when it can run.
+In Android 0.14.1 (23) and iOS 0.8.0 (9), **Settings → Updates** shows the installation channel, app version, catalog revision and check times. Successful checks are valid for 24 hours. A failure can retry after one hour. **Check now** bypasses these timers. The app requests background time and checks when active. The system decides when it can run.
 
 | Installation | Version check and action |
 | --- | --- |
@@ -15,6 +15,8 @@ The [signed catalog](v1/manifest.json) always comes from GitHub repository ID 15
 ## GitHub releases
 
 Publish a stable GitHub Release with the tag `android-vX.Y.Z` or `ios-vX.Y.Z` when a build is available. Legacy `vX.Y.Z` releases belong to Android. Clients compare three numeric components in the most recent 30 releases, skipping drafts, prereleases and other platforms. Pushing to main, creating a tag alone or increasing an internal build number does not announce a release.
+
+Android 0.14.1 and later can notify once per update. For a GitHub release, attach a signed APK as `Sesle-X.Y.Z-N.apk` before publishing, with a higher Android version code `N` and the same certificate as the GitHub 0.14.0 APK. Use a draft to verify the file and its checksum first. The app checks the repository, tag, exact asset URL, upload state, size and build number. An incompatible installation or a missing asset gets a link to the release notes. Android verifies the APK signature at installation. Play installations only use Play.
 
 ## Catalog v1
 
