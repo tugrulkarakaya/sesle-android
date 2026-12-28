@@ -1,6 +1,6 @@
 # Daily updates
 
-In Android 0.14.2 (24) and iOS 0.8.0 (9), **Settings → Updates** shows the installation channel, app version, catalog revision and check times. Successful checks are valid for 24 hours. A failure can retry after one hour. **Check now** bypasses these timers. The app requests background time and checks when active. The system decides when it can run.
+In Android 0.14.3 (25) and iOS 0.8.0 (9), **Settings → Updates** shows the installation channel, app version, catalog revision and check times. Successful checks are valid for 24 hours. A failure can retry after one hour. **Check now** bypasses these timers. The app requests background time and checks when active. The system decides when it can run.
 
 | Installation | Version check and action |
 | --- | --- |
