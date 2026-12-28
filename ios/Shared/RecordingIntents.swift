@@ -36,7 +36,8 @@ struct ToggleSesle: AudioRecordingIntent, LiveActivityIntent {
         #if SESLE_APP
         do {
             try Studio.shared.toggleFromControl()
-            return .result(dialog: Studio.shared.recording ? "Listening" : "Transcribing")
+            if Studio.shared.recording { return .result(dialog: "Listening") }
+            return .result(dialog: "Transcribing")
         } catch {}
         #endif
         return .result(dialog: "Set up the keyboard, microphone and Live Activities in Sesle first.")
