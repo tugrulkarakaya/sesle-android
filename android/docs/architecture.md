@@ -6,7 +6,7 @@ Sesle has two Gradle modules and an optional Cloudflare Worker. The Android clie
 |---|---|
 | [Android app](../app/src/main/java/app/sesle) | Navigation, recording, permissions, accessibility overlay, Android Keystore, local data and file sync |
 | [Speech module](../speech/src/main/kotlin/app/sesle/speech) | Provider catalog, authentication, file and Live transcription, editing checks, draft generation and validation, cancellation |
-| [Personal Worker](../worker) | Optional single-owner gateway using Workers AI, with a separate key only for Scribe Live |
+| [Personal Worker](../../worker) | Optional single-owner gateway using Workers AI, with a separate key only for Scribe Live |
 
 ## Navigation and state
 
@@ -23,9 +23,9 @@ The activity retains the Dictate tab’s recording session and latest result in 
 [ModelPlan](../app/src/main/java/app/sesle/ModelPlan.kt) contains a speech model, OpenRouter options and optional overrides for Smart editing, Compose and Revise. The same plan resolves the UI preview, monthly estimate and recording destination. Automatic roles follow the speech connection. With the standard GPT-OSS preset, Revise selects 120B while the other roles keep 20B. A Worker must have reported 120B support during verification. `separateWriter` selects a text client whenever the effective model or service differs from the speech adapter’s built-in editor, including an automatic 120B revision. An explicit selection persists until the user relinks that role or resets the writing models. [AdvancedModels](../app/src/main/java/app/sesle/AdvancedModels.kt) previews the destination and estimated cost before saving.
 
 - [WritingRoute](../speech/src/main/kotlin/app/sesle/speech/WritingRoute.kt) identifies a provider and text model. A writing-only connection can verify a credential without changing the microphone destination. Direct [Claude](../speech/src/main/kotlin/app/sesle/speech/Claude.kt) uses Anthropic’s Messages API. Claude through OpenRouter uses OpenRouter’s chat interface and credential.
-- [MonthlyCost](../app/src/main/java/app/sesle/MonthlyCost.kt) combines a fixed daily workload with local rates for exact provider and model pairs. It tracks the shared Workers AI allowance separately from Scribe, preserves known costs for unpriced custom IDs and makes no network requests. [Calculation and sources](models.md#how-the-monthly-estimate-works).
+- [MonthlyCost](../app/src/main/java/app/sesle/MonthlyCost.kt) combines a fixed daily workload with local rates for exact provider and model pairs. It tracks the shared Workers AI allowance separately from Scribe, preserves known costs for unpriced custom IDs and makes no network requests. [Calculation and sources](../../docs/models.md#how-the-monthly-estimate-works).
 - [Cloudflare Direct](../speech/src/main/kotlin/app/sesle/speech/Cloudflare.kt) stores the account ID and API token together under a distinct Keystore-backed slot. It accepts only an account-scoped catalog lookup, Whisper Turbo inference and GPT-OSS Responses on the fixed API host.
-- [Worker v2](cloudflare.md#worker-protocol-v2) retains the 20B default in `editor` and adds an `editors` array. A legacy v2 manifest without that array supports only 20B. The Android client checks 120B availability before sending text. The updated Worker rejects unsupported editor IDs before inference.
+- [Worker v2](../../docs/cloudflare.md#worker-protocol-v2) retains the 20B default in `editor` and adds an `editors` array. A legacy v2 manifest without that array supports only 20B. The Android client checks 120B availability before sending text. The updated Worker rejects unsupported editor IDs before inference.
 
 ## Ordinary dictation
 
@@ -79,7 +79,7 @@ The client checks the remote file again before replacement and verifies the writ
 
 Add a speech model in [Model.kt](../speech/src/main/kotlin/app/sesle/speech/Model.kt) and a `SpeechProvider` adapter in the `SpeechSession` dispatch. For text, update `validWritingRoute`, `writer`, `Provider.writers`, display labels and dated rates. A new provider also needs an origin and authentication strategy in `HttpTransport`, a separate credential slot with authenticated context, UI disclosures and translations. Test verification, speech hints, cross-provider credential isolation, cancellation, incomplete responses, price estimates and disconnected roles. Update the [privacy policy](../PRIVACY.md) and [provider list](../README.md#providers-and-costs).
 
-`SpokenLanguage` is independent of the Android locale. Check every provider and the [Worker allowlist](cloudflare.md#language-hints) when adding hints. Android 13’s LocaleManager controls the interface. Update all six resource sets and run `python3 .github/check-translations.py`.
+`SpokenLanguage` is independent of the Android locale. Check every provider and the [Worker allowlist](../../docs/cloudflare.md#language-hints) when adding hints. Android 13’s LocaleManager controls the interface. Update all six resource sets and run `python3 .github/check-translations.py`.
 
 ## Verification boundaries
 

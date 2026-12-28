@@ -70,9 +70,8 @@ dependencies {
 
 // Bundle the exact license texts from the repository, without shipping Gradle or local files.
 def legalAssets = tasks.register('collectLicenses', Sync) {
-    from(rootProject.projectDir) {
-        include 'LICENSE', 'THIRD_PARTY_NOTICES.md'
-    }
+    from(rootProject.file('../LICENSE'))
+    from(rootProject.file('THIRD_PARTY_NOTICES.md'))
     into layout.buildDirectory.dir('generated/legalAssets')
 }
 android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/legalAssets"))

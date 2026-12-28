@@ -1,4 +1,4 @@
-# Copy to telemetry.properties at the repository root. Both integrations are optional.
+# Copy to telemetry.properties next to android/settings.gradle. Both integrations are optional.
 # Only public ingestion values may be embedded in an app.
 POSTHOG_ENABLED=false
 POSTHOG_PROJECT_TOKEN=

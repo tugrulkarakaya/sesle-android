@@ -2,7 +2,7 @@
 
 This comparison uses [Wispr Flow’s Google Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp) and the linked support articles. It covers Android only. The listing’s speed, accuracy and app coverage claims have not been independently verified here.
 
-**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo, GPT-OSS 20B for editing and drafting, and GPT-OSS 120B for revisions with one key. **Advanced** offers additional speech providers including [Cloudflare Direct and an optional personal Worker](cloudflare.md).
+**Sesle runs on Android 13 and later.** Bring your own provider key. Dictation requires internet access and uses your provider quota. No Sesle account is required. Choose **Connect Groq** for Whisper Turbo, GPT-OSS 20B for editing and drafting, and GPT-OSS 120B for revisions with one key. **Advanced** offers additional speech providers including [Cloudflare Direct and an optional personal Worker](../../docs/cloudflare.md).
 
 ## Where to start
 
@@ -16,7 +16,7 @@ In **Settings → Models & cost**, tap **Speech recognition** to change where au
 
 - Each writing step follows the speech provider’s default until you make an explicit selection. Changing speech providers preserves explicit choices. **Use automatic selection** relinks one step. **Reset writing models** relinks all three after confirmation.
 - **Settings → API keys** shows which steps share a credential. A disconnected service stays unavailable until you reconnect it or select another model.
-- Tap the **Estimated monthly cost** card for a local 30-day example. Review its assumptions and any unpriced models. Actual usage, credits and routing may change the bill. [Prices and calculation](models.md).
+- Tap the **Estimated monthly cost** card for a local 30-day example. Review its assumptions and any unpriced models. Actual usage, credits and routing may change the bill. [Prices and calculation](../../docs/models.md).
 
 ## Compose from spoken directions
 
@@ -49,7 +49,7 @@ Only the new recording goes to speech recognition. Smart editing, when enabled, 
 | Pause and hide | Drag the idle bubble to pause it for ten minutes or hide it in the current app. Resume early from Dictate. Manage excluded apps under **Settings → Dictation bubble → Bubble controls**. |
 | [Sensitive fields and banking apps](https://docs.wisprflow.ai/articles/4909908692-banking-app-detection-support-in-wispr-flow) | Sesle hides the bubble in password, numeric and phone fields and in some banking and payment apps. The package list is limited. Banking websites and incorrectly labeled custom fields may go undetected. Avoid sensitive dictation. |
 | [Fillers, corrections and formatting](https://docs.wisprflow.ai/articles/6568835559-why-wispr-flow-sometimes-removes-or-changes-words-on-android-smart-formatting) | Smart editing starts on. The editor is asked to remove redundant fillers, recognize clear self-corrections and format lists and paragraphs while preserving uncertainty. Review names, numbers and negations before sending. |
-| [Multilingual speech](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Choose Auto or one of [36 language hints](cloudflare.md#language-hints). Six interface languages are available independently. Try Auto for mixed English and Turkish. Switching languages within a sentence depends on the model. Sesle has not verified support for 100 or more languages. |
+| [Multilingual speech](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages) | Choose Auto or one of [36 language hints](../../docs/cloudflare.md#language-hints). Six interface languages are available independently. Try Auto for mixed English and Turkish. Switching languages within a sentence depends on the model. Sesle has not verified support for 100 or more languages. |
 | [Dictionary](https://docs.wisprflow.ai/articles/4052411709-teach-flow-your-words-with-the-dictionary) and [snippets](https://docs.wisprflow.ai/articles/5784437944-create-and-use-snippets) | Add, search, edit, test or delete up to 200 terms and 200 snippets. A term can include a common misspelling. Local matching distinguishes dotted and dotless lowercase letters in Turkish. With automatic language detection, Sesle leaves ambiguous uppercase `I` matches unchanged. With Turkish selected as the spoken language, dictation and **Test locally** treat `I` as dotless. Providers receive spoken phrases but no personal lists. |
 | Writing style by app | Choose capitalization and punctuation for Personal, Work, Email and Other. Sesle matches the app on the device. A browser uses its own group even when you open webmail. |
 | [History and stats](https://docs.wisprflow.ai/articles/5096240724-navigating-the-wispr-flow-app-desktop-ios-and-android) | New installations enable encrypted local history. Updates preserve the saved setting. History keeps up to 30 results of at most 8,192 characters each. Entries at least seven days old are removed on the next journal access. Use **Library → History → Manage history → Turn off and clear** to opt out. Word and duration totals start on and can be paused or reset separately. |

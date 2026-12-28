@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-res = Path("app/src/main/res")
+res = Path(__file__).resolve().parents[1] / "android/app/src/main/res"
 formats = re.compile(r"%\d+\$[-+0-9.]*[dfs]")
 
 

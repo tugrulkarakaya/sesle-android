@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/play-screenshots/icon-512.png" width="80" height="80" alt="Sesle app icon"/></p>
-<h1 align="center">Sesle</h1>
+<h1 align="center">Sesle for Android</h1>
 <p align="center"><strong>Speak instead of typing, with the keyboard you already use.</strong><br>Android 13 and later · 0.12.1 (20) development build · MIT</p>
 <p align="center"><a href="#install-sesle">Install</a> · <a href="#your-first-dictation">Get started</a> · <a href="#screenshots">Screenshots</a> · <a href="#technical-details">Technical details</a></p>
 
@@ -115,7 +115,7 @@ One connection can handle the whole workflow. **Connect Groq** defaults to Whisp
 | Cloudflare Direct | Workers AI speech and writing via your account ID and Workers AI token |
 | Personal Cloudflare Worker | Workers AI speech and writing via your Worker URL and access token, with optional ElevenLabs Scribe |
 
-Tap **Estimated monthly cost** to see a local example based on model rates and a sample workload. Your account’s usage, plan, and provider routing determine the bill. [Model options and cost estimates](docs/models.md) · [Cloudflare setup](docs/cloudflare.md)
+Tap **Estimated monthly cost** to see a local example based on model rates and a sample workload. Your account’s usage, plan, and provider routing determine the bill. [Model options and cost estimates](../docs/models.md) · [Cloudflare setup](../docs/cloudflare.md)
 
 ### Data and reporting
 
@@ -129,22 +129,21 @@ Source builds send no telemetry unless you [configure PostHog or Sentry](#option
 
 The main branch includes optional diagnostics. The 0.10.0 download above predates that feature. To install a separate test copy alongside a differently signed installation, add `-PsesleSideBySide=true` when building. **Sesle Preview** uses its own app ID, permissions, keys and local storage. Use only one dictation bubble at a time.
 
-Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or open the project in Android Studio. Check out `v0.10.0` to use the source for the distributed APK.
+Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or open the `android/` folder in Android Studio. Run the commands below from the repository root. The older `v0.10.0` tag for the distributed APK has Gradle at the root, so skip the first line for that version.
 
 ```sh
-git clone https://github.com/tugrulkarakaya/sesle-android.git
-cd sesle-android
+cd android
 ./gradlew :speech:test :telemetry:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On Windows, use `gradlew.bat`. With Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 16 release configuration](https://github.com/tugrulkarakaya/sesle-android/releases/tag/v0.10.0)
+On Windows, use `gradlew.bat`. From the repository root with Node.js 22 or later, run `node --test worker/test.mjs worker/content-reports/test.mjs` to test both Workers. The unit tests use fixtures. Check microphone quality, keyboard behavior, and live provider access on a phone. [Device test guide](docs/testing.md) · [Build 16 release configuration](https://github.com/tugrulkarakaya/sesle-android/releases/tag/v0.10.0)
 
 ### Optional PostHog and Sentry setup
 
 **Skip this section to build without telemetry.** You can enable either service independently. Each service sends data to your own project. Speech provider keys are configured separately in the app.
 
-1. Copy [telemetry.properties.example](telemetry.properties.example) to **`telemetry.properties`** next to `settings.gradle` in the repository root. If the local file exists, edit it in place.
+1. Copy [telemetry.properties.example](telemetry.properties.example) to **`telemetry.properties`** next to `settings.gradle` inside `android/`. If the local file exists, edit it in place.
 2. In **PostHog Cloud → Project settings**, copy the public project token starting with `phc_`. Set the region to `eu` for EU Cloud or `us` for US Cloud.
 3. In **Sentry → Settings → Projects → your Android project → Client Keys (DSN)**, copy the public client DSN. Paste the entire HTTPS DSN.
 
@@ -164,4 +163,4 @@ To verify, dictate a short test sentence. Look for `voice_result` in PostHog and
 
 **Keep the local file out of Git.** It is already ignored. Never enter personal API keys, Sentry auth tokens or passwords here. Public ingestion values can be extracted from a distributed app. [Data fields, supported hosts and testing](docs/telemetry.md)
 
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security reporting](SECURITY.md)
+[Contributing](../CONTRIBUTING.md) · [MIT license](../LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security reporting](../SECURITY.md)

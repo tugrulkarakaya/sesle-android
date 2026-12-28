@@ -37,6 +37,7 @@ jobs:
         run: node --test worker/test.mjs worker/content-reports/test.mjs
 
       - name: Test and build the Android app and speech module
+        working-directory: android
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"

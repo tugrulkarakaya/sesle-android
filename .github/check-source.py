@@ -9,19 +9,20 @@ import sys
 # Gradle 8.13. Verify the JAR and ZIP with services.gradle.org before updating.
 # Normalize CRLF only for the reviewed text files, never for the JAR.
 WRAPPER = {
-    "gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
-    "gradle/wrapper/gradle-wrapper.properties": "2162a5ea7d90940947d72f6792e9c5300cb2484991247484ad738b5cff19c798",
-    "gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
-    "gradlew.bat": "2209f919a22528af59a2af2ad97e8d056cca18e39f7d87aa3fd549a73b180150",
+    "android/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+    "android/gradle/wrapper/gradle-wrapper.properties": "2162a5ea7d90940947d72f6792e9c5300cb2484991247484ad738b5cff19c798",
+    "android/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+    "android/gradlew.bat": "2209f919a22528af59a2af2ad97e8d056cca18e39f7d87aa3fd549a73b180150",
 }
 PRIVATE_FILE = re.compile(
     r"(?:\.env|\.dev\.vars)(?:\..*)?|(?:signing|key|keystore|local|telemetry|secrets)\.properties"
     r"|(?:credentials|service-account.*|google-services)\.json"
-    r"|.+\.(?:pem|p8|p12|pfx|key|jks|keystore|apk|aab|apks|wav|m4a|mp3|ogg|flac)",
+    r"|Local\.xcconfig|.+\.(?:ipa|mobileprovision|cer|pem|p8|p12|pfx|key|jks|keystore|apk|aab|apks|wav|m4a|mp3|ogg|flac)",
     re.I,
 )
 TOKEN = re.compile(
     rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
+    rb"|\bphc_[a-zA-Z0-9_-]{16,}|\b[0-9a-f]{32}@o[0-9]+\.ingest(?:\.[a-z]+)?\.sentry\.io/"
     rb"|\b(?:gsk_|sk[-_]|gh[pousr]_|github_pat_)[a-zA-Z0-9_-]{28,}"
     rb"|\b(?:AIza[a-zA-Z0-9_-]{35}|AQ\.[a-zA-Z0-9_.-]{32,})"
     rb"|\b(?:SESLE_TOKEN|(?:GROQ|ANTHROPIC|OPENAI|OPENROUTER|GEMINI|ELEVENLABS)(?:_API)?_KEY|CLOUDFLARE_API_TOKEN|storePassword|keyPassword)"

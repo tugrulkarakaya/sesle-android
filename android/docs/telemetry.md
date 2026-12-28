@@ -6,7 +6,7 @@ A plain checkout has no reporting destination and needs no telemetry credentials
 
 The separate Gradle module is `:telemetry`. PostHog and Sentry have separate adapters. The module uses OkHttp, already used by the speech library, with its own client.
 
-1. Copy [telemetry.properties.example](../telemetry.properties.example) to `telemetry.properties` in the project root. This local file is ignored by Git.
+1. Copy [telemetry.properties.example](../telemetry.properties.example) to `telemetry.properties` in the Android project root (`android/`). This local file is ignored by Git.
 2. For PostHog, set `POSTHOG_ENABLED=true`, set `POSTHOG_PROJECT_TOKEN` to the project's public token and choose `POSTHOG_REGION=eu` or `us`.
 3. For Sentry, set `SENTRY_ENABLED=true` and paste the full HTTPS public DSN in `SENTRY_DSN`.
 4. Rebuild with `./gradlew :app:assembleDebug`. Release automation can override each file setting with the corresponding environment variable prefixed by `SESLE_`. A disabled service has an empty credential in BuildConfig.

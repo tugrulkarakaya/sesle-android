@@ -35,14 +35,14 @@ On a Galaxy S22 Ultra or another phone with a tall navigation bar, try both gest
 ## Connect and record
 
 1. On a fresh installation, tap **Dictate → Connect Groq**. Check the Whisper Turbo, GPT-OSS 20B and 120B defaults. Tap **Advanced** to see all speech providers. Go back to the Groq form. Check that an empty key shows an inline message.
-2. Enter your own Groq API key and tap **Verify and save**. To test another service, tap **Use another provider** on the home screen. Verification should send no audio. For [Cloudflare Direct](cloudflare.md#cloudflare-direct), enter the account ID and API token. For a personal Worker, use its HTTPS address and `SESLE_TOKEN`.
+2. Enter your own Groq API key and tap **Verify and save**. To test another service, tap **Use another provider** on the home screen. Verification should send no audio. For [Cloudflare Direct](../../docs/cloudflare.md#cloudflare-direct), enter the account ID and API token. For a personal Worker, use its HTTPS address and `SESLE_TOKEN`.
 3. Tap **Microphone**. Try denying access once. Then grant access while using the app. If Android no longer prompts, use **Settings → Microphone → Open app info → Permissions → Microphone**. Dictate should work with the bubble disabled.
 4. With **Auto** and **Smart editing** enabled, tap the mic. Wait for **Listening**, say “I won’t send fifteen pounds on Tuesday” and tap the square. Check the amount, day and negation. If the text changed, switch between **Original** and **Edited**. Verify that **Copy** copies the version on screen.
 5. Open **Settings → Models & cost → Speech recognition** and select another model. Repeat the same sentence several times on the same network with the same editing setting. The time beside the model measures the wait from stop to result. Record errors and timeouts alongside successful attempts.
 
 ### Models and cost
 
-1. In **Settings → Models & cost**, expand the estimate. Check the 30-day workload and [dated rates](models.md#how-the-monthly-estimate-works). With Groq Whisper Turbo, 20B for Smart editing and Compose, and 120B for Revise, expect about $0.96 with Smart editing on and $0.78 with it off. Set Revise to 20B and confirm $0.90 with Smart editing on. Changing local history or word totals should have no effect.
+1. In **Settings → Models & cost**, expand the estimate. Check the 30-day workload and [dated rates](../../docs/models.md#how-the-monthly-estimate-works). With Groq Whisper Turbo, 20B for Smart editing and Compose, and 120B for Revise, expect about $0.96 with Smart editing on and $0.78 with it off. Set Revise to 20B and confirm $0.90 with Smart editing on. Changing local history or word totals should have no effect.
 2. Open **Compose → Groq → GPT-OSS 120B**. Review the prospective estimate. Cancel before applying and verify the original selection and estimate remain. Repeat and apply. Change speech providers. Compose should keep 120B while any unassigned roles follow the new speech default.
 3. Try **Compose → Claude → Claude Haiku 5.5** with a direct Anthropic key or select Claude through OpenRouter. Choose a different provider for Revise. Check the recipient disclosure, then [test a bilingual revision](#compose-and-revise). Only the chosen speech service should receive audio. Check requests by model and provider in your own dashboard.
 4. In **API keys**, inspect the roles using each key. On a disposable profile, remove a writing-only connection. Affected steps should prompt for reconnection without sending text to a replacement service. Reconnect or choose **Use automatic selection** for one role.
@@ -133,10 +133,10 @@ Use fictional details. Record your latest History entry and stats first. With Sm
 
 - Cancel a file-mode recording before tapping stop. No audio should upload and no text should appear. **Live streams during recording** and cancellation cannot recall audio already sent.
 - Test network loss and a rejected key. Check that errors are understandable and a retry works after recovery. Close the key form during verification and check that a late response does not save a new credential or change screens.
-- If your quota allows, record past one minute and then try a full five-minute session. Check the warning at four minutes and automatic processing at five. Update an older [Worker deployment](cloudflare.md) before testing.
+- If your quota allows, record past one minute and then try a full five-minute session. Check the warning at four minutes and automatic processing at five. Update an older [Worker deployment](../../docs/cloudflare.md) before testing.
 - Remove disposable connections in **Settings → API keys → provider → Remove connection → Remove from device**. Revoke test credentials separately at the provider. Remove exported and synced test files separately from their storage locations.
 
-For a bug report, include the app and Android versions, phone, keyboard, navigation mode, model and exact steps with fictional data. Keep credentials and private messages out of reports. Use [private reporting](../SECURITY.md) for security or privacy concerns.
+For a bug report, include the app and Android versions, phone, keyboard, navigation mode, model and exact steps with fictional data. Keep credentials and private messages out of reports. Use [private reporting](../../SECURITY.md) for security or privacy concerns.
 
 ## Provider upgrade tests for 0.10.0
 
@@ -145,5 +145,5 @@ For a bug report, include the app and Android versions, phone, keyboard, navigat
 - On the OpenRouter connection form, enter a dummy key. Open **Speech model**, **Speech provider preference** and **Writing defaults** in turn. Only one list should be open. Tap the heading or press Back to collapse it and check that the key is still present. Clear the dummy key before verification.
 - With OpenRouter connected, open **API keys → OpenRouter**. Only credentials should be editable. Open **Models & cost → Speech recognition → OpenRouter** to edit the three selectors using the saved key. Compare with the **Models & cost** card on Dictate.
 - Test both Whisper models on OpenRouter with **Auto**, **Prefer lower cost** and **Prefer speed**. Verify a malformed custom model ID stays on the form. Changing the writing model or routing preference should invalidate revision of an existing draft.
-- With the original Worker v2, check 20B still works and 120B requires an update. [Upgrade the same Worker](cloudflare.md#update-an-existing-worker), keep the URL and token, then verify again. Test a 20B edit and a 120B draft. Confirm the cost details show one shared daily Workers AI allowance. A v1 Worker should fail verification.
+- With the original Worker v2, check 20B still works and 120B requires an update. [Upgrade the same Worker](../../docs/cloudflare.md#update-an-existing-worker), keep the URL and token, then verify again. Test a 20B edit and a 120B draft. Confirm the cost details show one shared daily Workers AI allowance. A v1 Worker should fail verification.
 - Edit the Worker address with the token field empty. The saved token must never go to the new origin. Check that Scribe Live requires its own ElevenLabs secret on the Worker. Test network and quota errors with disposable data.
