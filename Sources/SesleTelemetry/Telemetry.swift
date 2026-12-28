@@ -77,11 +77,6 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
     }
 
     public var available: [Destination] { Destination.allCases.filter { adapters[$0] != nil } }
-    public var needsNotice: Bool { available.contains { !shown($0) } }
-    private func shown(_ service: Destination) -> Bool { defaults.bool(forKey: "shown.\(service.rawValue)") }
-    public func markShown() {
-        for service in available { defaults.set(true, forKey: "shown.\(service.rawValue)") }
-    }
     public func selected(_ service: Destination) -> Bool {
         !defaults.bool(forKey: "disabled.\(service.rawValue)")
     }
@@ -95,7 +90,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
 
     func requests(_ sample: Measurement) -> [(Destination, URLRequest)] {
         var result: [(Destination, URLRequest)] = []
-        for service in available where shown(service) && selected(service) {
+        for service in available where selected(service) {
             if let requests = try? adapters[service]?.requests(sample) {
                 result += requests.map { (service, $0) }
             }

@@ -17,7 +17,7 @@ Use only PostHog Cloud public project tokens (`phc_`) and Sentry SaaS public DSN
 
 ## Inspect the data
 
-The app shows a short notice when a configured destination first appears. Each available switch defaults to on. Turn off either service under **Settings → Usage and diagnostics**. Choices persist locally. The app suppresses sends before the notice has appeared. Opting out stops future reporting and cannot retract requests already sent.
+Configured services are enabled by default without an opening dialog. Turn off either service under **Settings → Usage and diagnostics**. Choices persist locally. Opting out stops future reporting and cannot retract requests already sent.
 
 - [PostHog Capture](https://posthog.com/docs/api/capture) receives `voice_result`. Chart median and p95 of `stop_to_result_ms` by `provider`, `speech_model` and `mode`. Use the `outcome`, `issue`, `writer` and `platform` fields to narrow results. A fresh random event ID serves as distinct ID. Person profiles and GeoIP enrichment are disabled. Unique user and retention metrics would be misleading.
 - [Sentry envelopes](https://develop.sentry.dev/sdk/data-model/envelopes/) carry a `voice.result` transaction with a `voice.speech` span and, when measured, a `voice.writing` span. A failed attempt or fallback also emits a fixed error message and bounded tags. There is no automatic crash handler, exception stack, session replay or screenshot capture.

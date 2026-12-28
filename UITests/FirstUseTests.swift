@@ -25,9 +25,13 @@ final class FirstUseTests: XCTestCase {
 
     func testOpenConnectionAndReturnToVoice() {
         XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["setup.keyHint"].exists)
+        XCTAssertFalse(app.buttons["Turn off all"].exists)
         capture("First use")
         tap("Connect a provider")
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5))
+        if !app.buttons["Remind me tomorrow"].exists { app.swipeUp() }
+        XCTAssertTrue(app.buttons["Remind me tomorrow"].exists)
         XCTAssertFalse(app.buttons["Verify and save"].isEnabled)
         tap("Done")
         XCTAssertTrue(app.buttons["Connect a provider"].waitForExistence(timeout: 5))
@@ -98,6 +102,22 @@ final class FirstUseTests: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         XCTAssertEqual(editor.value as? String, example)
         tap("Cancel")
+    }
+
+    func testNotificationOptionsDoNotAskForPermissionByDefault() {
+        tap("Settings")
+        let entry = app.buttons["Notifications"].firstMatch
+        if !entry.isHittable { app.swipeUp() }
+        tap("Notifications")
+        for label in ["Weekly summary", "One-time Compose tip"] {
+            let toggle = app.switches[label].firstMatch
+            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+            XCTAssertEqual(toggle.value as? String, "0")
+        }
+        XCTAssertTrue(app.buttons["Remind me tomorrow"].exists)
+        capture("Optional notifications")
+        tap("Done")
+        XCTAssertTrue(app.buttons["Notifications"].waitForExistence(timeout: 5))
     }
 
     func testClosingKeyboardHelpKeepsSettingsAndSharingOff() {

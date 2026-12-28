@@ -2,7 +2,7 @@
 
 An independent Swift project for voice dictation, writing and in-person meeting notes. Bring a provider key. No Sesle account or developer-operated backend is required.
 
-**0.5.0 development build** · iOS and iPadOS 17.4+ · MIT
+**0.6.0 development build** · iOS and iPadOS 17.4+ · MIT
 
 The portable tests run on Linux and Mac. The Apple targets still need their first Xcode build, signing and real-device validation. The project contains no certificates, API keys, account identifiers or prebuilt IPA.
 
@@ -37,6 +37,12 @@ You can write a note, try a dictionary rule, or type with the keyboard without a
 | Library | Search notes, meetings and history. Up to 200 dictionary entries and 200 snippets with local preview and Android-compatible JSON import and export. Optional word and time stats. |
 | Sync | An encrypted document in Files with Android 0.7.1-compatible payloads. Use one device at a time. Test with a disposable file first. Only notes, dictionary and snippets sync. |
 | Languages | The main app defaults to English. Select Turkish, Spanish, German, French or Portuguese independently of dictation. System widgets and the keyboard use the device’s preferred supported localization. |
+
+## Optional notifications
+
+In **Settings → Notifications**, choose a weekly summary, a one-time Compose tip, or both. Both start off. The first counted dictation unlocks a dismissible invitation. The permission prompt appears only after you select a notification. If you still need a key, **Remind me tomorrow** on the provider screen schedules one reminder for about 24 hours later. Connecting cancels the reminder.
+
+Weekly summaries cover the seven days ending Sunday at 19:00 local time. Empty weeks are skipped. A comparison appears only when the preceding week has a positive word count. After ten counted dictations, the Compose tip is scheduled for the following day if you have not used Compose since this version was installed. Completing a Compose request cancels the tip. Pausing statistics stops summaries and tips. Resetting counts clears the weekly totals and progress toward ten. Delivery timing depends on system settings and power management.
 
 ## Read before testing
 

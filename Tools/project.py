@@ -171,8 +171,8 @@ ui_id = add('PBXNativeTarget','target:'+test_name,buildConfigurationList=configs
             productReference=products[test_name], productType='com.apple.product-type.bundle.ui-testing')
 ids.append(ui_id)
 
-flags = dict(CLANG_ENABLE_MODULES='YES',CODE_SIGN_STYLE='Automatic',CURRENT_PROJECT_VERSION='5',
-             IPHONEOS_DEPLOYMENT_TARGET='17.4',MARKETING_VERSION='0.5.0',SDKROOT='iphoneos',
+flags = dict(CLANG_ENABLE_MODULES='YES',CODE_SIGN_STYLE='Automatic',CURRENT_PROJECT_VERSION='7',
+             IPHONEOS_DEPLOYMENT_TARGET='17.4',MARKETING_VERSION='0.6.0',SDKROOT='iphoneos',
              SUPPORTED_PLATFORMS='iphoneos iphonesimulator', SUPPORTS_MACCATALYST='NO',
              SWIFT_VERSION='5.0',TARGETED_DEVICE_FAMILY='1,2',SWIFT_EMIT_LOC_STRINGS='NO')
 root = add('PBXProject','project',attributes=dict(BuildIndependentTargetsInParallel='YES',

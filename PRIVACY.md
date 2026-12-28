@@ -25,8 +25,14 @@ Sesle has no developer-operated account. You choose who handles audio and each w
 Removing a key in the app does not revoke it at the provider. Keychain items may survive uninstall. Before handing over a device, remove credentials, disconnect sync, delete saved content and revoke credentials at the provider if appropriate. Delete external exports separately.
 
 
+## Optional local notifications
+
+Notifications start off. Your device schedules any setup reminder, weekly summary or Compose tip you enable in Settings → Notifications. No notification server or push token is used. Notification previews may show dictation duration, word count and the change since last week on your lock screen. They never include transcripts, notes, audio or API keys. The operating system handles pending and delivered notifications. You can also disable notifications in system settings.
+
+With statistics enabled, the encrypted local counters include recent weekly totals and progress up to ten dictations. Reset counts to erase these totals and progress. Local preferences remember notification choices, scheduled times, whether you dismissed the invitation and whether the Compose tip is still relevant. These settings and counts are excluded from file sync.
+
 ## Optional usage and diagnostics
 
-Source builds without configured reporting services send no telemetry. A configured build shows a first-use notice. Services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
+Source builds without configured reporting services send no telemetry. Configured services start enabled and can be turned off separately in **Settings → Usage and diagnostics**. PostHog receives usage events and Sentry receives performance traces and handled error reports. These include platform, mode, provider, speech model, writing service, elapsed times and result or error categories. The services can see the network IP address and request metadata.
 
 The reports contain no audio, transcripts, drafts, notes, provider credentials, screenshots or persistent user identifier. Disabling reporting stops future events. It cannot recall data already sent. See the [configuration and data fields](docs/telemetry.md), [PostHog privacy policy](https://posthog.com/privacy) and [Sentry privacy policy](https://sentry.io/privacy/).

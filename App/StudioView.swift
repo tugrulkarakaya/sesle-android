@@ -48,6 +48,7 @@ struct StudioView: View {
                         if !s.busy { bottom }
                     }
                 }
+                if !s.busy && s.connected { WeeklyOffer() }
             }
             .foregroundStyle(Color.pen).padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 640).frame(maxWidth: .infinity)
@@ -67,8 +68,11 @@ struct StudioView: View {
                 .frame(width: 100, height: 100).background(Color.coral, in: Circle())
                 .foregroundStyle(Color.pine).padding(.top, 12)
             Text(s.t("Start dictating")).font(.title2.bold()).multilineTextAlignment(.center)
-            Text(s.t("Use your own key. Your chosen provider receives audio and may charge for processing."))
-                .foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(s.t("Sesle is open source. To turn your speech into text, connect a speech service with your own API key."))
+                .multilineTextAlignment(.center)
+            Label(s.t("Groq offers a limited free plan. You can also use an existing key."), systemImage: "key.fill")
+                .font(.subheadline).foregroundStyle(Color.fern)
+                .accessibilityIdentifier("setup.keyHint")
             Button(s.t("Connect a provider")) { s.sheet = .provider }.buttonStyle(ActionStyle())
             Button(s.t("Write a note without a key")) {
                 s.newNote = ""

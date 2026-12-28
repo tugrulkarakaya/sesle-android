@@ -33,6 +33,7 @@ struct SettingsView: View {
                     link("Snippets", "text.quote", .snippets)
                 }
                 Section {
+                    link("Notifications", "bell", .alerts)
                     link("File sync", "arrow.triangle.2.circlepath", .sync)
                     Toggle(s.t("History"), isOn: Binding(get: { s.prefs.history }, set: { enabled in
                         if enabled { s.update { $0.preferences.history = true } }
@@ -73,7 +74,7 @@ struct SettingsView: View {
                     Button(s.t("Cancel"), role: .cancel) {}
                 }
                 .confirmationDialog(s.t("Reset counts?"), isPresented: $resetCounts) {
-                    Button(s.t("Reset counts"), role: .destructive) { s.update { $0.words = 0; $0.seconds = 0 } }
+                    Button(s.t("Reset counts"), role: .destructive) { s.update { $0.words = 0; $0.seconds = 0; $0.weekly = nil } }
                     Button(s.t("Cancel"), role: .cancel) {}
                 }
         }
@@ -185,13 +186,16 @@ struct ConnectionView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Groq", systemImage: "waveform").font(.title2.bold()).foregroundStyle(Color.fern)
-                Text(s.t("One key covers speech and writing.")).font(.headline)
+                Text(s.t("New to Groq? Open the link below, sign in and choose Create API Key. Copy the key and return to Sesle."))
+                    .font(.body)
                 Text(s.t("Audio") + " → Whisper Turbo\n" + s.t("Text") + " → GPT-OSS 20B")
                     .font(.subheadline).foregroundStyle(.secondary)
             }.padding(.vertical, 6)
             Link(destination: URL(string: "https://console.groq.com/keys")!) {
                 Label(s.t("Sign up and create a Groq key"), systemImage: "arrow.up.right.square")
             }
+            Text(s.t("Paste your new or existing Groq key below, then verify and save."))
+                .font(.subheadline).foregroundStyle(.secondary)
             SecureField("gsk_…", text: $key).accessibilityLabel(s.t("API key or Worker token"))
                 .textInputAutocapitalization(.never).autocorrectionDisabled().privacySensitive()
                 .accessibilityIdentifier("provider.key")
@@ -316,6 +320,7 @@ struct ConnectionView: View {
                     }.accessibilityIdentifier("provider.advanced")
                 } footer: { Text(s.t("Other providers and separate writing models")) }
             }
+            if !s.connected { Section { SetupReminder() } }
             if s.phase != .retry { EstimateLink(options: options) }
         }
         .navigationTitle(s.t("Provider & key")).navigationBarTitleDisplayMode(.inline)

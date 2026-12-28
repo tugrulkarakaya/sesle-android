@@ -1,8 +1,8 @@
 import SwiftUI
 import SesleCore
-import SesleTelemetry
 
 @main struct SesleApp: App {
+    @UIApplicationDelegateAdaptor(AlertDelegate.self) private var alertDelegate
     @StateObject private var studio = Studio.shared
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
@@ -18,7 +18,10 @@ import SesleTelemetry
                     studio.sheet = .note
                 }
                 .onChange(of: phase, initial: true) { _, state in
-                    if state == .active { studio.foreground() }
+                    if state == .active {
+                        studio.foreground()
+                        LocalAlerts.shared.checkPermission()
+                    }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
                     studio.foreground()
@@ -28,7 +31,6 @@ import SesleTelemetry
 }
 
 struct RootView: View {
-    @State private var showDiagnostics = false
     @EnvironmentObject var s: Studio
     var body: some View {
         Group {
@@ -54,6 +56,7 @@ struct RootView: View {
                     NavigationStack {
                         Group {
                             switch route {
+                            case .alerts: AlertOptions()
                             case .provider: ConnectionView()
                             case .keyboard: KeyboardHelp()
                             case .language: LanguageView()
@@ -78,8 +81,6 @@ struct RootView: View {
             }
         }
         .studioFeedback(primary: true)
-        .onAppear { showDiagnostics = Telemetry.shared.needsNotice }
-        .sheet(isPresented: $showDiagnostics) { DiagnosticsNotice() }
     }
 }
 

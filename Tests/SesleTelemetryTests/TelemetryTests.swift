@@ -16,26 +16,19 @@ final class TelemetryTests: XCTestCase {
         let invalid = ["SeslePostHogToken": token, "SeslePostHogRegion": "other", "SesleSentryDSN": dsn + "?x"]
         for values in [[:], invalid] {
             let telemetry = Telemetry(settings: values, defaults: .standard)
-            XCTAssertFalse(telemetry.needsNotice)
+            XCTAssertTrue(telemetry.available.isEmpty)
             XCTAssertTrue(telemetry.requests(sample()).isEmpty)
         }
     }
 
-    @MainActor func testIndependentSwitchesAndNoticeSurviveRestart() async throws {
+    @MainActor func testServicesStartEnabledAndOptOutSurvivesRestart() async throws {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let first = Telemetry(settings: ["SesleSentryDSN": dsn], defaults: defaults)
-        XCTAssertTrue(first.needsNotice)
-        XCTAssertTrue(first.requests(sample()).isEmpty)
-        first.markShown()
         XCTAssertEqual(first.requests(sample()).count, 1)
         first.set(.sentry, enabled: false)
         let next = Telemetry(settings: settings, defaults: defaults)
-        XCTAssertTrue(next.needsNotice)
-        XCTAssertTrue(next.requests(sample()).isEmpty)
-        next.markShown()
-        XCTAssertFalse(next.needsNotice)
         XCTAssertEqual(next.requests(sample()).map { $0.0 }, [.posthog])
         next.set(.posthog, enabled: false)
         XCTAssertTrue(next.requests(sample(.failure)).isEmpty)

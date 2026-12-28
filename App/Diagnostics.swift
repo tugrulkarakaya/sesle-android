@@ -27,24 +27,3 @@ struct DiagnosticOptions: View {
         enabled = Set(metrics.available.filter { metrics.selected($0) })
     }
 }
-
-struct DiagnosticsNotice: View {
-    @EnvironmentObject var s: Studio
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        NavigationStack {
-            Form {
-                DiagnosticOptions()
-                Button(s.t("Turn off all")) {
-                    for service in Telemetry.shared.available { Telemetry.shared.set(service, enabled: false) }
-                    dismiss()
-                }
-            }
-            .navigationTitle("Sesle")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(s.t("Done")) { dismiss() } }
-            }
-        }
-        .onAppear { Telemetry.shared.markShown() }
-    }
-}

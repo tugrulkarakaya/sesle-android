@@ -8,7 +8,7 @@ import SesleTelemetry
     static let shared = Studio()
     enum Phase { case idle, preparing, recording, processing, retry }
     enum Tab: Hashable { case record, library, settings }
-    enum Route: String, Identifiable { case provider, keyboard, note, language, styles, sync, dictionary, snippets
+    enum Route: String, Identifiable { case provider, keyboard, note, language, styles, sync, dictionary, snippets, alerts
         var id: String { rawValue }
     }
     @Published private(set) var data = StudioData()
@@ -79,6 +79,7 @@ import SesleTelemetry
         connected = (try? prefs.client()) != nil
         permissionDenied = AVAudioApplication.shared.recordPermission == .denied
         VoiceBridge.purgeExpired()
+        LocalAlerts.shared.refresh(self)
     }
     func foreground() {
         if blocked { load() } else {
@@ -102,7 +103,10 @@ import SesleTelemetry
         guard !blocked else { return false }
         do {
             try Vault.save(state)
+            let changed = data.weekly != state.weekly || data.preferences.statistics != state.preferences.statistics ||
+                data.preferences.interface != state.preferences.interface
             data = state
+            if changed { LocalAlerts.shared.refresh(self) }
             return true
         } catch { report(error); return false }
     }
@@ -429,6 +433,7 @@ import SesleTelemetry
                     let writer = try requestPrefs.writer(previous.isEmpty ? .compose : .revise)
                     let variants = try await writer.compose(text: raw, previous: previous)
                     guard !Task.isCancelled, token == current else { return }
+                    LocalAlerts.shared.composed()
                     present(Draft(mode: .compose, results: variants, previous: previous.isEmpty ? nil : previous))
                 case .dictate:
                     var edited: String? = raw

@@ -123,6 +123,7 @@ public struct StudioData: Codable {
     public var library = LibrarySnapshot()
     public var meetings: [Meeting] = []
     public var link: LinkedFile?
+    public var weekly: WeeklyStats?
     public var words = 0
     public var seconds = 0
     public init() {}
@@ -133,7 +134,11 @@ public struct StudioData: Codable {
     public mutating func count(_ text: String, seconds: Int, privateNote: Bool, now: Date = Date()) {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         if preferences.statistics {
-            words += text.split(whereSeparator: { $0.isWhitespace }).count
+            let added = text.split(whereSeparator: { $0.isWhitespace }).count
+            var totals = weekly ?? WeeklyStats()
+            totals.record(words: added, seconds: max(1, seconds), at: now)
+            weekly = totals
+            words += added
             self.seconds += max(1, seconds)
         }
         if !privateNote && preferences.history && text.utf16.count <= 8192 {

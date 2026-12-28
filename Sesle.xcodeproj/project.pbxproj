@@ -5,6 +5,12 @@
 	};
 	objectVersion = 56;
 	objects = {
+		C7200D0D6CF2E2469F7781A5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/AlertOptions.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
 		96420B1F91BD6CB2374D9CB0 = {
 			isa = PBXFileReference;
 			lastKnownFileType = "text.plist.entitlements";
@@ -51,6 +57,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = "sourcecode.swift";
 			path = "App/LibraryView.swift";
+			sourceTree = "SOURCE_ROOT";
+		};
+		6D7B52E0997CF88AB2C26066 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/LocalAlerts.swift";
 			sourceTree = "SOURCE_ROOT";
 		};
 		9C21B0EACE470525077FEC31 = {
@@ -240,6 +252,7 @@
 			name = App;
 			sourceTree = "<group>";
 			children = (
+				C7200D0D6CF2E2469F7781A5,
 				96420B1F91BD6CB2374D9CB0,
 				4AD441DFB1033D3B6CA64FBE,
 				CEA2D7FC668542859746B872,
@@ -248,6 +261,7 @@
 				F2DFCFA5335FF78B603BB046,
 				E72685212AF966A85FF3F9E9,
 				B496E8E8559756174CAE94C0,
+				6D7B52E0997CF88AB2C26066,
 				9C21B0EACE470525077FEC31,
 				A1032131883BCD34164EF1BD,
 				190B156325615D3BEE8D253F,
@@ -518,6 +532,10 @@
 			package = 0D45F5FD462B8C70BFFB1002;
 			productName = SesleTelemetry;
 		};
+		110DEE48FAAEB689FA54AC6C = {
+			isa = PBXBuildFile;
+			fileRef = C7200D0D6CF2E2469F7781A5;
+		};
 		E36EDED0921A4F8359DCA70D = {
 			isa = PBXBuildFile;
 			fileRef = CEA2D7FC668542859746B872;
@@ -537,6 +555,10 @@
 		93FB74631D7E5F5781CCB025 = {
 			isa = PBXBuildFile;
 			fileRef = B496E8E8559756174CAE94C0;
+		};
+		50A5FE3D6D8DF84DA55578BB = {
+			isa = PBXBuildFile;
+			fileRef = 6D7B52E0997CF88AB2C26066;
 		};
 		3D247AC65F27793C16EB65A3 = {
 			isa = PBXBuildFile;
@@ -594,11 +616,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				110DEE48FAAEB689FA54AC6C,
 				E36EDED0921A4F8359DCA70D,
 				C8A45C97DD40E2CDED6D8781,
 				0A5A40349FC7EB5E31378FFC,
 				B0A27DF4843CD453C498B5BB,
 				93FB74631D7E5F5781CCB025,
+				50A5FE3D6D8DF84DA55578BB,
 				3D247AC65F27793C16EB65A3,
 				EA5AD05B76D3C27121DE8D5C,
 				3C55B714C57AA560C99A388A,
@@ -1110,9 +1134,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.5.0";
+				MARKETING_VERSION = "0.6.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1132,9 +1156,9 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 7;
 				IPHONEOS_DEPLOYMENT_TARGET = "17.4";
-				MARKETING_VERSION = "0.5.0";
+				MARKETING_VERSION = "0.6.0";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
